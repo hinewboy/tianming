@@ -7,7 +7,7 @@ const path = require('node:path');
 const web = path.resolve(__dirname, '../../web');
 const model = 'vendor/models/Xenova/bge-small-zh-v1.5/';
 // The quantized model and tokenizer are pinned by their contents.
-const modelBase = 'https://huggingface.co/Xenova/bge-small-zh-v1.5/resolve/7a21cfa835a0d8cba006e36204e7843b232a1107/';
+const modelBase = 'https://huggingface.co/Xenova/bge-small-zh-v1.5/resolve/75c43b069aac4d136ba6bc1122f995fedcfd2781/';
 const assets = [
   ['config.json', 'd4193ead3a810fd694fa8a31d7fc72fbaebc0668b603e398734bf2f6538ff42f'],
   ['special_tokens_map.json', 'b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3'],
