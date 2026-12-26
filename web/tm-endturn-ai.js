@@ -3994,7 +3994,12 @@
         }
         var mobileRecords = window.TM && window.TM.platform && window.TM.platform.kind === 'capacitor';
         if (mobileRecords && (!P.conf || P.conf.androidNarrativeAPI !== true)) {
-          p1 = _attachSc1RecordFallback(p1, null, true);
+          var localLedger = _attachSc1RecordFallback(p1, null, true);
+          var localChronicle = window.TM.localChronicle;
+          if (localChronicle && (!P.conf || P.conf.androidLocalNarrativeModel !== false)) {
+            var localTitle = await localChronicle.title(localLedger);
+            if (localTitle) localLedger.szj_title = localTitle;
+          }
           return;
         }
         var _sc1dStart = Date.now();

@@ -25,6 +25,9 @@
     modelLoading: false,   // 加载中（防止重复加载）
     pipeline: null,        // transformers.js feature-extraction pipeline
     index: [],             // [{ id, source, turn, text, vec }]
+    indexWorld: null,
+    indexRunId: '',
+    indexTurn: 0,
     lastIndexedTurn: 0,    // 上次索引到的 turn
     modelName: 'Xenova/bge-small-zh-v1.5',
     threshold: 0.45, // S1(2026-06-03): 0.55->0.45 放松(bge-small-zh 0.55 偏严·ST 建议 0.3-0.5)·call-site 可经 P.conf.semanticRecallThreshold 覆盖
@@ -316,6 +319,7 @@
     }
   }
   function status() {
+    _scopeIndex();
     return {
       enabled: STATE.enabled,
       modelReady: STATE.modelReady,
@@ -331,13 +335,13 @@
   }
 
   // ────── 嵌入计算 ──────
-  async function _embed(text) {
+  async function _embed(text, timeoutMs) {
     if (!STATE.modelReady) return null;
     if (!text || typeof text !== 'string') return null;
     text = text.slice(0, 512); // bge-small 最大 512 tokens
     // perf round5: worker 路径·推理在独立线程·主线程只等消息
     if (STATE.workerReady) {
-      var r = await _workerRpc({ cmd: 'embedBatch', texts: [text] }, 120000);
+      var r = await _workerRpc({ cmd: 'embedBatch', texts: [text] }, timeoutMs || 120000);
       return (r && r.ok && r.vecs && r.vecs[0]) ? r.vecs[0] : null;
     }
     if (!STATE.pipeline) return null;
@@ -356,18 +360,36 @@
 
   // ────── 增量索引 ──────
   // 收集本回合新增 + 历史未索引内容
+  function _scopeIndex() {
+    var world = (typeof GM !== 'undefined' && GM) || null;
+    var runId = (world && world._runId) || '';
+    var turn = Number(world && world.turn) || 0;
+    if (world !== STATE.indexWorld || (STATE.indexRunId && runId !== STATE.indexRunId) || turn < STATE.indexTurn) {
+      STATE.index = [];
+      STATE.lastIndexedTurn = 0;
+      STATE._idxLoadTried = false;
+    }
+    STATE.indexWorld = world;
+    STATE.indexRunId = runId;
+    STATE.indexTurn = turn;
+    return world;
+  }
+
   async function buildIndex(opts) {
     opts = opts || {};
     if (!STATE.enabled) return { ok: false, reason: 'disabled' };
     if (!await ensureModel()) return { ok: false, reason: 'model not ready: ' + STATE.error };
-    if (typeof GM === 'undefined' || !GM) return { ok: false, reason: 'no GM' };
+    var world = _scopeIndex();
+    if (!world) return { ok: false, reason: 'no GM' };
     // perf round5: 本会话首次索引前·先尝试吃上一会话的持久化索引（同 campaign 才吃）
     // 不吃则 lastIndexedTurn=0·老存档会全量重嵌一遍（worker 内·不卡主线程但白烧几分钟）
     if (!STATE._idxLoadTried) {
       STATE._idxLoadTried = true;
       try { await loadIndex(); } catch (_li) {}
     }
-    var turn = (GM.turn || 0);
+    if (_scopeIndex() !== world) return { ok: false, reason: 'world changed' };
+    var index = STATE.index;
+    var turn = world.turn || 0;
     var since = STATE.lastIndexedTurn;
     var added = 0;
 
@@ -380,8 +402,10 @@
         var sentences = combined.split(/[。！？\n]/).filter(function(s) { return s && s.length > 8; });
         for (var j = 0; j < sentences.length && j < 30; j++) {
           var vec = await _embed(sentences[j]);
+          _scopeIndex();
+          if (index !== STATE.index) return { ok: false, reason: 'world changed' };
           if (vec) {
-            STATE.index.push({
+            index.push({
               id: 'sj_T' + sh.turn + '_' + j,
               source: 'shiji',
               turn: sh.turn,
@@ -403,8 +427,10 @@
           if (!c || (c.startTurn || 0) <= since) continue;
           var txt = (c.title || '') + '·' + (c.description || c.summary || '');
           var vec2 = await _embed(txt);
+          _scopeIndex();
+          if (index !== STATE.index) return { ok: false, reason: 'world changed' };
           if (vec2) {
-            STATE.index.push({
+            index.push({
               id: 'ch_' + (c.id || k),
               source: 'chronicle',
               turn: c.startTurn || 0,
@@ -425,8 +451,10 @@
         var ft = (fs.content || fs.text || '');
         if (!ft) continue;
         var vec3 = await _embed(ft);
+        _scopeIndex();
+        if (index !== STATE.index) return { ok: false, reason: 'world changed' };
         if (vec3) {
-          STATE.index.push({
+          index.push({
             id: 'fs_' + (fs.turn || 0) + '_' + f,
             source: 'foreshadow',
             turn: fs.turn || 0,
@@ -448,8 +476,10 @@
         var et = (row[2] || '') + ' ' + (row[5] || '');
         if (!et.trim()) continue;
         var vec4 = await _embed(et);
+        _scopeIndex();
+        if (index !== STATE.index) return { ok: false, reason: 'world changed' };
         if (vec4) {
-          STATE.index.push({
+          index.push({
             id: 'eh_' + (row[0] || (rTurn + '_' + e)),
             source: 'eventHistory',
             turn: rTurn,
@@ -471,14 +501,18 @@
   async function search(query, opts) {
     opts = opts || {};
     if (!STATE.enabled || !STATE.modelReady) return [];
-    if (!query) return [];
-    var qVec = await _embed(query);
-    if (!qVec) return [];
+    _scopeIndex();
+    var index = STATE.index;
+    if (!query || !index.length) return [];
+    var mobile = global.TM && global.TM.platform && global.TM.platform.kind === 'capacitor';
+    var qVec = await _embed(query, mobile ? 1200 : undefined);
+    _scopeIndex();
+    if (!qVec || index !== STATE.index) return [];
     var topK = opts.topK || 6;
     var threshold = opts.threshold != null ? opts.threshold : STATE.threshold;
     var scored = [];
-    for (var i = 0; i < STATE.index.length; i++) {
-      var item = STATE.index[i];
+    for (var i = 0; i < index.length; i++) {
+      var item = index[i];
       var sim = _cosineSim(qVec, item.vec);
       if (sim >= threshold) scored.push({ item: item, sim: sim });
     }
@@ -560,19 +594,24 @@
     return '';
   }
   function persistIndex() {
+    _scopeIndex();
     var campaign = _campaignId();
+    if (!campaign) return Promise.resolve({ ok: false, reason: 'no campaign' });
+    var items = STATE.index.slice();
     return _openIdxDB().then(function(db) {
+      if (campaign !== _campaignId()) return { ok: false, reason: 'campaign changed' };
       return new Promise(function(resolve) {
         var tx = db.transaction('idx', 'readwrite');
         var s = tx.objectStore('idx');
         s.clear();
-        s.put({ id: '__meta__', campaign: campaign, savedAt: Date.now(), count: STATE.index.length });
-        STATE.index.forEach(function(it) { s.put(it); });
-        tx.oncomplete = function(){ resolve({ ok: true, count: STATE.index.length }); };
+        s.put({ id: '__meta__', campaign: campaign, savedAt: Date.now(), count: items.length });
+        items.forEach(function(it) { s.put(it); });
+        tx.oncomplete = function(){ resolve({ ok: true, count: items.length }); };
       });
     });
   }
   function loadIndex() {
+    var world = _scopeIndex();
     var campaign = _campaignId();
     return _openIdxDB().then(function(db) {
       return new Promise(function(resolve) {
@@ -582,11 +621,11 @@
           var meta = null, items = [];
           rows.forEach(function(r) { if (r && r.id === '__meta__') meta = r; else if (r) items.push(r); });
           // 无 meta（旧库）或 campaign 不匹配（别的存档）→ 不吃
-          if (!meta || !campaign || meta.campaign !== campaign) {
+          if (_scopeIndex() !== world || !meta || !campaign || meta.campaign !== campaign || campaign !== _campaignId()) {
             resolve({ ok: false, reason: 'campaign mismatch', count: 0 });
             return;
           }
-          STATE.index = items;
+          STATE.index = items.filter(function(item) { return Number(item.turn) <= STATE.indexTurn; });
           if (STATE.index.length > 0) {
             STATE.lastIndexedTurn = STATE.index.reduce(function(m, it) { return Math.max(m, it.turn || 0); }, 0);
           }

@@ -35,6 +35,8 @@ npm run verify:native    # Android 原生 public 是否与当前 web/ 完全一�
 
 ## Android 本地推理
 
-构建机使用 Node.js 22、JDK 17 和 Android SDK Platform 35。Capacitor 同步后会从 `release-version.json` 设置原生版本，并升级新生成壳的编译工具链。生成的 APK 支持 Android 6.0 及以上。执行 `npm run add:android` 或 `npm run sync` 时，staging 会先执行 `npm run prepare:offline-model`。准备命令校验模型与单线程 ONNX Runtime 的 SHA-256。APK 内的模型权重约 24 MB，WASM 约 9 MB。两者随 Web 资源进入 staging 清单。构建机需要联网下载安装依赖，游戏端语义检索可以离线运行。
+构建机使用 Node.js 22、JDK 17 和 Android SDK Platform 35。Capacitor 同步后会从 `release-version.json` 设置原生版本，并升级新生成壳的编译工具链。生成的 APK 支持 Android 6.0 及以上。执行 `npm run add:android` 或 `npm run sync` 时，staging 会先执行 `npm run prepare:offline-model`。准备命令校验模型与单线程 ONNX Runtime 的 SHA-256。APK 内含约 24 MB 的 BGE、约 17.5 MB 的 MiniMind2-Small Q4 和对应的单线程 WASM。构建时按固定版本与 SHA-256 核对并写入 staging 清单。构建机需要联网下载安装依赖，游戏端语义检索可以离线运行。
 
-模型用于中文语义检索。Android WebView 通过独立 Worker 运行，初始化失败时沿用其他记忆检索来源。例行实录和时政摘要默认由结构化账本在本地生成，主推演仍通过配置的 API 运行。商业分发前需核对项目说明中标注为学术用途的 CHGIS 地图数据及其替代方案。
+BGE 用于中文语义检索。有当前存档的索引和待查线索时，Android 优先使用本地检索，省去一次可选的云端检索编排。例行实录和时政摘要由结构化账本在本地生成，MiniMind 可在账本已有的类别内生成标题。模型通过独立 Worker 运行。低内存、超时或运行库不兼容时沿用账本标题。主推演仍通过配置的 API 运行。
+
+天启府州边界原样保留。公开分发包含 CHGIS 数据的 APK 仍受相应数据许可约束，参见仓根 README 的地图数据说明。

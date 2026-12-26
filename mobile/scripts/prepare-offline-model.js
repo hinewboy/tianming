@@ -22,6 +22,14 @@ assets.push([
   'bbdcb6b3c7d294577d806077630460be4e13ca35a345acb5e81188e9649fa74a',
 ]);
 
+const wllama = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@2.4.0/esm/';
+const miniMind = 'https://huggingface.co/jingyaogong/MiniMind2-gguf/resolve/97d25a81aa75a75c74f13ef419307afc63c9e7e9/';
+assets.push(
+  ['vendor/wllama/wllama.js', wllama + 'index.js', '08e0fad5c9efdf4414ca2e27d0d8d5bdfa54d91a8054b40d9d9c90c9ce870b9d'],
+  ['vendor/wllama/wllama.wasm', wllama + 'single-thread/wllama.wasm', 'aced0c759f668e17d618114b8688bf55b32289dbdbd08b6e3254b0bc75838ad5'],
+  ['vendor/models/MiniMind2/small-q4.gguf', miniMind + 'Q4-MiniMind2-Small.gguf', '175aee237f69f00f9f70c56985cd7356d5e81e60df8151e9ae7d542414a02746']
+);
+
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
 async function main() {

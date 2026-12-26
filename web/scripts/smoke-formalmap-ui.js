@@ -30,6 +30,16 @@ ok(/filtered\.length < Math\.max\(4, regions\.length \* 0\.25\)/.test(mapSrc), '
 ok(/want\.indexOf\(regionTier\(r\)\) < 0; \}\)\.concat\(filtered\)/.test(mapSrc), '全量做底+稀疏层后画在上');
 ok(/if \(!filtered\.length\) return regions;/.test(mapSrc), '原零块回落保留');
 
+var vm = require('vm');
+var start = mapSrc.indexOf('  function findPrefecture(');
+var end = mapSrc.indexOf('  function bindPrefectureCellEvents(', start);
+var findPrefecture = vm.runInNewContext(mapSrc.slice(start, end) + '\nfindPrefecture');
+var north = { id: 'north', prefectures: [{ id: 'n1', name: '同名府', level: 'prefecture' }] };
+var south = { id: 'south', data: { children: [null, { id: 's1', name: '同名府', level: 'prefecture' }] } };
+var map = { regions: [north, south] };
+ok(findPrefecture(map, '同名府', 'south', 's1').region === south, '同名府定位到所点击的省');
+ok(findPrefecture(map, '同名府', 'south', 'n1') === null, '不会跳转到其他省的同名府');
+
 console.log('— Y3 · 方志键典与告警 —');
 ok(/registerAccuracy: '造册精度'/.test(mapSrc), '键典 registerAccuracy=造册精度');
 ok(/shortText\(x\.title \|\| '待批奏疏', 14\)/.test(mapSrc), '告警 chips 截断 10→14');

@@ -370,6 +370,18 @@
     var cawt = root.callAIWithTools;
     if (typeof cawt !== 'function') return out;
     var P = root.P || {};
+    var semantic = root.SemanticRecall;
+    if (root.TM.platform && root.TM.platform.kind === 'capacitor' &&
+        !(P.conf && P.conf.androidRecallAPI === true) &&
+        semantic && typeof semantic.status === 'function' &&
+        Array.isArray(ctx.baseQueries) && ctx.baseQueries.length) {
+      var local = semantic.status();
+      if (local.enabled && local.modelReady && local.indexSize > 0) {
+        // The caller applies the current queries across local ledgers and the indexed embeddings.
+        out.fallback = true;
+        return out;
+      }
+    }
     var maxTok = (P.conf && P.conf.agentRecallMaxTok) || 800;
     var resp;
     try {

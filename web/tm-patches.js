@@ -791,6 +791,11 @@ openSettings=function(){
               'onchange="_togglePConf(\'androidNarrativeAPI\',this.checked)" style="margin-top:0.15rem;flex-shrink:0;">' +
             '<div><div style="font-size:0.82rem;color:var(--gold);font-weight:600;">使用 API 撰写实录与时政记</div>' +
               '<div style="font-size:0.7rem;color:var(--txt-d);line-height:1.55;">关闭时从回合账本在本地生成简要纪事。开启后，每回合追加一次史官成文调用。</div></div>' +
+          '</label>' +
+          '<label style="display:flex;align-items:center;gap:0.5rem;padding:0.4rem 0;">' +
+            '<input type="checkbox" id="s-android-local-narrative" ' + (!P.conf || P.conf.androidLocalNarrativeModel !== false ? 'checked ' : '') +
+              'onchange="_togglePConf(\'androidLocalNarrativeModel\',this.checked)">' +
+            '<span>本地小模型生成纪事标题</span>' +
           '</label>' : '') +
         // Phase F3·2026-05-10·NPC 决策精细化开关
         (function(){

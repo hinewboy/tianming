@@ -124,3 +124,6 @@ release-hot/hot-latest.json
 
 # Android offline runtime downloaded by mobile/scripts/prepare-offline-model.js
 /web/vendor/transformers/ort-wasm.wasm
+/web/vendor/wllama/wllama.js
+/web/vendor/wllama/wllama.wasm
+/web/vendor/models/MiniMind2/small-q4.gguf

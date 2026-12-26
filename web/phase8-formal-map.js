@@ -1357,7 +1357,8 @@
       if (!d) return;
       // 2026-08-10·cid 唯一化：中文省名 replace 后为空 → 43 省共用空 id → clipPath 引用错乱(黑块根因)
       var _safe = String(r.id || r.name || '').replace(/[^A-Za-z0-9_-]/g, '') || ('r' + ridx);
-      var cid = 'tmf-pref-clip-' + _safe;
+      var cid = 'tmf-pref-clip-' + _safe + '-' + ridx;
+      var parentKey = String(r.id || r.name || '');
       out += '<clipPath id="' + cid + '"><path d="' + attr(d) + '"></path></clipPath>';
       out += '<g class="tmf-prefecture-block" clip-path="url(#' + cid + ')">';
       // ① 真实 polygon 府（CHGIS 匹配到）·府块 path 在 clip 组内(裁剪贴合省边界)
@@ -1367,7 +1368,7 @@
           if (!p || p.level !== 'prefecture' || !p.name) return;
           var poly = PREFP[p.name];
           if (!poly || !poly.polygon || poly.polygon.length < 4) return;
-          out += '<path class="tmf-pref-cell tmf-pref-real" style="fill:rgba(178,142,74,.07);stroke:rgba(222,196,128,.45);stroke-width:' + _sw + '" data-pref="' + attr(p.name) + '" data-pref-id="' + attr(p.id || '') + '" data-province="' + attr(r.name || '') + '" d="' + polygonPathFrom(poly.polygon) + '"></path>';
+          out += '<path class="tmf-pref-cell tmf-pref-real" style="fill:rgba(178,142,74,.07);stroke:rgba(222,196,128,.45);stroke-width:' + _sw + '" data-pref="' + attr(p.name) + '" data-pref-id="' + attr(p.id || '') + '" data-pref-parent="' + attr(parentKey) + '" data-province="' + attr(r.name || '') + '" d="' + polygonPathFrom(poly.polygon) + '"></path>';
         });
       }
       out += '</g>';
@@ -1378,11 +1379,13 @@
         var poly = PREFP && PREFP[p.name];
         if (!poly || !poly.polygon || poly.polygon.length < 4) return;
         var cc = (poly.label && poly.label.length === 2) ? { x: poly.label[0], y: poly.label[1] } : polygonCentroid(poly.polygon);
-        _globalLabels.push({ name: p.name, x: cc.x, y: cc.y, w: p.name.length * _fs * 1.05, h: _fs * 1.35, pr: polyArea(poly.polygon), rpts: r.points });
+        _globalLabels.push({ name: p.name, prefId: p.id, parentKey: parentKey, x: cc.x, y: cc.y, w: p.name.length * _fs * 1.05, h: _fs * 1.35, pr: polyArea(poly.polygon), rpts: r.points });
       });
       cells.forEach(function(c) {
-        if (PREFP && PREFP[c.name]) return;   // 已有真实边界·跳过
-        _globalLabels.push({ name: c.name, x: c.cx, y: c.cy, w: c.name.length * _fs * 1.05, h: _fs * 1.35, pr: 60, rpts: r.points });
+        var real = PREFP && PREFP[c.name];
+        if (real && Array.isArray(real.polygon) && real.polygon.length >= 4) return;
+        var anchor = pullPointIntoPolygon({ x: c.cx, y: c.cy }, r.points);
+        _globalLabels.push({ name: c.name, prefId: c.prefId, parentKey: parentKey, x: anchor.x, y: anchor.y, w: c.name.length * _fs * 1.05, h: _fs * 1.35, pr: 60, rpts: r.points });
       });
     });
     // ③ 跨省统一防碰撞布局(2026-08-11·治府名堆叠/跨省重合)：所有府名全局贪心·8方向螺旋试探·
@@ -1400,7 +1403,7 @@
       for (var _li = 0; _li < _globalLabels.length; _li++) {
         var _GL = _globalLabels[_li];
         if (!_layout[_li]) continue;
-        out += '<g class="tmf-prefecture-label" data-pref="' + attr(_GL.name) + '" transform="translate(' + _layout[_li].x.toFixed(1) + ' ' + _layout[_li].y.toFixed(1) + ')">'
+        out += '<g class="tmf-prefecture-label" data-pref="' + attr(_GL.name) + '" data-pref-id="' + attr(_GL.prefId || '') + '" data-pref-parent="' + attr(_GL.parentKey) + '" transform="translate(' + _layout[_li].x.toFixed(1) + ' ' + _layout[_li].y.toFixed(1) + ')">'
           + '<text x="0" y="3" style="font-size:' + _fs + 'px;fill:#f2dfad;stroke:rgba(18,12,5,.85);stroke-width:0.18;paint-order:stroke;text-anchor:middle">' + esc(_GL.name) + '</text></g>';
       }
       out += '</g>';
@@ -1799,13 +1802,16 @@
 
   // 2026-08-10·府州地块点击 → 方志（仿省级说明栏）：府数据字段与省级同构(人口/财赋/地形/结构)·
   // 构造"伪 region"(data=府数据·几何继承省)后复用 openRegionDossier 方志册页
-  function findPrefectureByName(map, name){
+  function findPrefecture(map, name, parentKey, prefId){
     if (!map || !name) return null;
     for (var i = 0; i < map.regions.length; i++) {
       var r = map.regions[i];
-      var prefs = (r.data && r.data.children && r.data.children.length) ? r.data.children : (r.prefectures && r.prefectures.length) ? r.prefectures : [];
+      if (!r || (parentKey && String(r.id || r.name || '') !== parentKey)) continue;
+      var prefs = (r.data && r.data.children && r.data.children.length) ? r.data.children : (r.prefectures || []);
       for (var j = 0; j < prefs.length; j++) {
-        if (String(prefs[j].name) === String(name)) return { region: r, pref: prefs[j] };
+        var pref = prefs[j];
+        if (!pref || pref.level !== 'prefecture' || String(pref.name) !== String(name)) continue;
+        if (!prefId || String(pref.id || '') === prefId) return { region: r, pref: pref };
       }
     }
     return null;
@@ -1818,11 +1824,11 @@
         if (state.dragSuppressClick) return;
         e.stopPropagation();
         var name = el.dataset.pref;
-        var hit = findPrefectureByName(map, name);
+        var hit = findPrefecture(map, name, el.dataset.prefParent, el.dataset.prefId);
         if (!hit) return;
         var r = hit.region, p = hit.pref;
         var pseudo = {
-          id: 'pref-' + String(p.id || name),
+          id: 'pref-' + String(p.id || ((r.id || r.name || '') + '-' + name)),
           sourceId: r.sourceId,
           name: p.name,
           title: p.name,

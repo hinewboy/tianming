@@ -2,7 +2,7 @@
   "type": "tianming-hot-update",
   "version": "1.3.4.15",
   "entry": "index.html",
-  "generatedAt": "2026-12-26T16:04:16.115Z",
+  "generatedAt": "2026-12-26T16:22:16.586Z",
   "files": [
     {
       "path": "_app_main.js",
@@ -2136,8 +2136,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "6042c9b87a6dd3b5f79a4ced7dccdbc64b27f798397af772a055bbb5919a2e8b",
-      "size": 66897
+      "sha256": "e39464cab4bd67fa5809af7dcf856f76585118915afe944a7f79a2c2ea554504",
+      "size": 66943
     },
     {
       "path": "INDEX.md",
@@ -2651,8 +2651,8 @@
     },
     {
       "path": "phase8-formal-map.js",
-      "sha256": "2d0c036b4e16eb85c53d2499ea5bbad3c7f245c728b32d46b6b9be59d1f33288",
-      "size": 159518
+      "sha256": "a2f5b1dafd78add377358ab5d92545280809802fb627bf0c5769932bc9c13814",
+      "size": 160186
     },
     {
       "path": "phase8-formal-modules.js",
@@ -4016,8 +4016,8 @@
     },
     {
       "path": "tm-endturn-ai.js",
-      "sha256": "7f0d8a410a9aab18a01c8962c9c3e657e8ae3ba65583e8ad953b087625c1b8c0",
-      "size": 407394
+      "sha256": "5aefdbbe57eff8a3a54faa6fdd6211bd2ba2a148c229b321c6ecb540c6f7457c",
+      "size": 407707
     },
     {
       "path": "tm-endturn-apply-stages.js",
@@ -4736,8 +4736,8 @@
     },
     {
       "path": "tm-memory-agent-tools.js",
-      "sha256": "2bc79ddef6ea1136e3960f2ef8215635686cff89f00fbbf36286c3f802fa8fd9",
-      "size": 17982
+      "sha256": "37a35aa851d0d9751d6c4677c5bcf49cdb93d5072b9e91edf904ae101295d4e1",
+      "size": 18546
     },
     {
       "path": "tm-memory-anchors.js",
@@ -5066,8 +5066,8 @@
     },
     {
       "path": "tm-patches.js",
-      "sha256": "1fbb48e215020feba43ee9eaa7b7bca6f6d95ef05110f69b563f3c968f4bd9df",
-      "size": 197967
+      "sha256": "2657248af20fe03564f5d58aa97c7e27891d42d3200b2f0bb0f0541d810b1096",
+      "size": 198380
     },
     {
       "path": "tm-pause-fab.js",
@@ -5216,8 +5216,8 @@
     },
     {
       "path": "tm-semantic-recall.js",
-      "sha256": "9f6581d9fca80d1920501b6979e7238d8d9866c75927f7d4d93659395996c394",
-      "size": 24654
+      "sha256": "33fcec7fac85e8befac2c7641cc197efb088543aba775e85a5e7121dc0566bdf",
+      "size": 26406
     },
     {
       "path": "tm-semantic-worker.js",
@@ -5558,6 +5558,41 @@
       "path": "vendor/transformers/ort-wasm.wasm",
       "sha256": "bbdcb6b3c7d294577d806077630460be4e13ca35a345acb5e81188e9649fa74a",
       "size": 9223228
+    },
+    {
+      "path": "tm-local-chronicle-worker.js",
+      "sha256": "bfa0a1cae2a82fa5dd9f0b69f6884f3d659b9a3ff3e125af3aaae9dbc2ba72b4",
+      "size": 1651
+    },
+    {
+      "path": "tm-local-chronicle.js",
+      "sha256": "fb26381c1c77b6d2963630ec6998051ee675b6b7b0b0d88577012ba79549a905",
+      "size": 1939
+    },
+    {
+      "path": "vendor/models/MiniMind2/LICENSE.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    },
+    {
+      "path": "vendor/wllama/LICENSE.txt",
+      "sha256": "5866e3bd7e3cbd3f7c8bea6efd8a1e7fa7cc8de68c30f428aff7c6584a0fb720",
+      "size": 1071
+    },
+    {
+      "path": "vendor/wllama/llama.cpp-LICENSE.txt",
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d",
+      "size": 1078
+    },
+    {
+      "path": "vendor/wllama/wllama.js",
+      "sha256": "08e0fad5c9efdf4414ca2e27d0d8d5bdfa54d91a8054b40d9d9c90c9ce870b9d",
+      "size": 275798
+    },
+    {
+      "path": "vendor/wllama/wllama.wasm",
+      "sha256": "aced0c759f668e17d618114b8688bf55b32289dbdbd08b6e3254b0bc75838ad5",
+      "size": 2775862
     }
   ],
   "remove": []
