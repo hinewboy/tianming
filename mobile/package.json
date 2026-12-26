@@ -4,6 +4,9 @@
   "private": true,
   "description": "天命 Android/平板 Capacitor 壳 — web/ 是源码真源，www/ 是带哈希清单的派生 staging",
   "scripts": {
+    "capacitor:sync:after": "node scripts/configure-android.js",
+    "prepare:offline-model": "node scripts/prepare-offline-model.js",
+    "prestage": "npm run prepare:offline-model",
     "stage": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/stage-web-for-cap.ps1",
     "verify:staging": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-staged-web.ps1",
     "verify:native": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-staged-web.ps1 -TargetDir android/app/src/main/assets/public -CapacitorNative",

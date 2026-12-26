@@ -1188,7 +1188,7 @@
         targetCtx.record.playerInner = targetCtx.record.playerInner || src.player_inner || src.playerInner || '';
       }
 
-      function _attachSc1RecordFallback(base, reason) {
+      function _attachSc1RecordFallback(base, reason, localRecords) {
         if (!base || typeof base !== 'object') return base;
         var _turn = (GM && GM.turn) || 1;
         var _dateText = ''; try { _dateText = (typeof getTSText === 'function') ? getTSText(_turn) : ''; } catch(_) {}
@@ -1208,12 +1208,13 @@
         if (base.shizhengji_basis) facts.push(_txt(base.shizhengji_basis));
         facts = facts.concat(_takeList(base.edict_feedback, 5), _takeList(base.events, 5), _takeList(base.fiscal_adjustments, 4), _takeList(base.personnel_changes, 4), _takeList(base.army_changes, 4), _takeList(base.province_changes, 4));
         var brief = facts.join('；').replace(/\s+/g, ' ').slice(0, 900);
-        if (!brief) brief = '本回合结构化账本已生成，但史官成文子调用未返回可用正文，系统暂以保守摘要占位。';
+        if (!brief) brief = localRecords ? '本回合暂无可录事项。' : '本回合结构化账本已生成，但史官成文子调用未返回可用正文，系统暂以保守摘要占位。';
         if (!base.shilu_text) base.shilu_text = (_dateText ? (_dateText + '，') : '') + '是回，' + brief;
         if (!base.szj_title) base.szj_title = '事归案牍，政入时编';
         if (!base.shizhengji) base.shizhengji = brief;
         if (!base.szj_summary) base.szj_summary = brief.slice(0, 140);
         if (!base.zhengwen) base.zhengwen = base.shizhengji;
+        if (localRecords) return base;
         base._sc1dFallback = true;
         base._sc1dFallbackReason = String(reason && (reason.message || reason) || 'sc1d missing').slice(0, 200);
         try {
@@ -3990,6 +3991,11 @@
             army_changes: [], province_changes: [],
             _sc1dSeedFallback: true
           };
+        }
+        var mobileRecords = window.TM && window.TM.platform && window.TM.platform.kind === 'capacitor';
+        if (mobileRecords && (!P.conf || P.conf.androidNarrativeAPI !== true)) {
+          p1 = _attachSc1RecordFallback(p1, null, true);
+          return;
         }
         var _sc1dStart = Date.now();
         showLoading('史官成文', 57);

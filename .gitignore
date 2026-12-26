@@ -121,3 +121,6 @@ release-hot/.env.local
 !release-hot/.env.local.example
 
 release-hot/hot-latest.json
+
+# Android offline runtime downloaded by mobile/scripts/prepare-offline-model.js
+/web/vendor/transformers/ort-wasm.wasm

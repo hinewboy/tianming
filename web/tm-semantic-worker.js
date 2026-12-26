@@ -27,12 +27,15 @@ var _loadSource = '';
 
 function _post(o) { try { self.postMessage(o); } catch (_) {} }
 
-async function _loadTransformers() {
+async function _loadTransformers(bundledOnly) {
   // 加载顺序与 tm-semantic-recall.js 主线程路径一致：本地 vendor → jsdelivr → esm.sh
   var e0, e1;
   try {
     return { mod: await import('./vendor/transformers/transformers.esm.js'), src: 'local-vendor' };
-  } catch (errLocal) { e0 = errLocal; }
+  } catch (errLocal) {
+    if (bundledOnly) throw errLocal;
+    e0 = errLocal;
+  }
   try {
     return { mod: await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/+esm'), src: 'jsdelivr' };
   } catch (errJsd) { e1 = errJsd; }
@@ -45,12 +48,18 @@ async function _loadTransformers() {
 
 async function _init(opts) {
   opts = opts || {};
-  var loaded = await _loadTransformers();
+  var loaded = await _loadTransformers(opts.bundledOnly);
   var transformers = loaded.mod;
   _loadSource = loaded.src;
   // Cache API 的 put 仅支持 http/https 请求·file:///capacitor:// 等非 http 协议下启用会反复抛错并拖住线程·仅 http(s) 启用(2026-06-14)
-  var _tmCacheOk = (typeof location !== 'undefined' && location && (location.protocol === 'http:' || location.protocol === 'https:'));
+  var _tmCacheOk = !opts.bundledOnly && (typeof location !== 'undefined' && location && (location.protocol === 'http:' || location.protocol === 'https:'));
   transformers.env.useBrowserCache = _tmCacheOk;
+  if (opts.bundledOnly) {
+    var wasm = transformers.env.backends.onnx.wasm;
+    wasm.wasmPaths = new URL('./vendor/transformers/', self.location.href).href;
+    wasm.numThreads = 1;
+    wasm.simd = false;
+  }
   if (opts.hasLocalModel) {
     transformers.env.localModelPath = opts.localModelRoot || './vendor/models/';
     transformers.env.allowLocalModels = true;

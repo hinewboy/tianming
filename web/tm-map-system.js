@@ -15,6 +15,7 @@
  * 初始化地图数据结构
  */
 function initMapSystem() {
+  if (!hasRuntimeMapContent(GM.mapData)) getLiveMapData();
   if (!GM.mapData) {
     GM.mapData = {
       cities: {},
@@ -97,8 +98,25 @@ function ensureMapDataScaffold(mapData) {
   return mapData;
 }
 
+function hasRuntimeMapContent(mapData) {
+  return !!mapData && (
+    ['regions', 'items', 'roads'].some(function (key) {
+      return Array.isArray(mapData[key]) && mapData[key].length > 0;
+    }) || ['cities', 'polygons', 'edges'].some(function (key) {
+      return mapData[key] && Object.keys(mapData[key]).length > 0;
+    })
+  );
+}
+
 function getLiveMapData() {
-  if (typeof GM !== 'undefined' && GM && GM.mapData && GM.mapData.regions) return GM.mapData;
+  if (typeof GM !== 'undefined' && GM) {
+    if (hasRuntimeMapContent(GM.mapData)) return GM.mapData;
+    if (hasRuntimeMapContent(GM.map)) {
+      GM.mapData = normalizeGameMapRuntime(cloneMapValue(GM.map)); // arch-ok: migrate the active world's legacy map
+      return GM.mapData;
+    }
+    if (GM.mapData && GM.mapData.regions) return GM.mapData;
+  }
   if (typeof P !== 'undefined' && P && P.map && P.map.regions) return P.map;
   if (typeof P !== 'undefined' && P && P.mapData && P.mapData.regions) return P.mapData;
   return null;
@@ -159,7 +177,7 @@ function normalizeCenter(region, points) {
 }
 
 function findScenarioFactionByMapValue(value, mapData) {
-  if (!value) return null;
+  if (!value) return { id: '', key: '', name: '', color: '' };
   var factions = (typeof GM !== 'undefined' && GM && GM.facs) || (typeof P !== 'undefined' && P && P.factions) || [];
   var mapFactions = (mapData && mapData.factions) || {};
   var directMeta = mapFactions[value] || null;
@@ -245,7 +263,7 @@ function normalizeGameMapRuntime(mapData) {
   });
 
   if ((!mapData.items || mapData.items.length === 0) && mapData.regions.length) {
-    mapData.items = mapData.regions.map(function(region) {
+    mapData.items = mapData.regions.filter(Boolean).map(function(region) {
       return {
         id: region.id,
         name: region.name,
@@ -258,7 +276,7 @@ function normalizeGameMapRuntime(mapData) {
         owner: region.owner || '',
         characters: region.characters || [],
         troops: region.troops || 0,
-        development: region.development || 50,
+        development: region.development ?? 50,
         events: region.events || '',
         color: region.color || '#cccccc'
       };
@@ -299,6 +317,7 @@ function pushMapTurnChange(change) {
 }
 
 function setMapRegionOwner(regionRef, newOwner, opts) {
+  if (newOwner == null) return null;
   opts = opts || {};
   var mapData = opts.mapData || getLiveMapData();
   var region = findMapRegion(mapData, regionRef);
@@ -376,13 +395,14 @@ function applyRuntimeAIMapChanges(aiResponse, mapData) {
 function getMapAIContextData(mapData) {
   mapData = normalizeGameMapRuntime(mapData || getLiveMapData());
   if (!mapData) return null;
+  var regions = mapData.regions.filter(Boolean);
   return {
     id: mapData.id || '',
     name: mapData.name || '',
     width: mapData.width || 0,
     height: mapData.height || 0,
-    regionCount: mapData.regions.length,
-    regions: mapData.regions.map(function(region) {
+    regionCount: regions.length,
+    regions: regions.map(function(region) {
       return {
         id: region.id,
         name: region.name,
@@ -1702,7 +1722,7 @@ function syncGameMapData() {
         owner: region.owner || '',
         characters: region.characters || [],
         troops: region.troops || 0,
-        development: region.development || 50,
+        development: region.development ?? 50,
         events: '',
         color: region.color || '#cccccc'
       };

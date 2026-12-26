@@ -785,6 +785,13 @@ openSettings=function(){
             '<div style="font-size:0.7rem;color:var(--txt-d);line-height:1.55;margin-top:0.15rem;">游戏开始 5 秒后后台加载 bge-small-zh 模型（23 MB）·提供 SC_RECALL 第 5 源语义同义召回。Electron 预打包后秒开·网页端从 hf-mirror 缓存。关闭可省 23 MB 下载。</div>' +
           '</div>' +
         '</label>' +
+        ((window.TM && TM.platform && TM.platform.kind === 'capacitor') ?
+          '<label style="display:flex;align-items:flex-start;gap:0.5rem;padding:0.4rem 0;border-bottom:1px dotted var(--bdr);cursor:pointer;">' +
+            '<input type="checkbox" id="s-android-narrative-api" ' + (P.conf && P.conf.androidNarrativeAPI === true ? 'checked ' : '') +
+              'onchange="_togglePConf(\'androidNarrativeAPI\',this.checked)" style="margin-top:0.15rem;flex-shrink:0;">' +
+            '<div><div style="font-size:0.82rem;color:var(--gold);font-weight:600;">使用 API 撰写实录与时政记</div>' +
+              '<div style="font-size:0.7rem;color:var(--txt-d);line-height:1.55;">关闭时从回合账本在本地生成简要纪事。开启后，每回合追加一次史官成文调用。</div></div>' +
+          '</label>' : '') +
         // Phase F3·2026-05-10·NPC 决策精细化开关
         (function(){
           var _npcAi = !(P.conf && P.conf.npcAiPrecision === false);

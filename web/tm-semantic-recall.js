@@ -100,10 +100,12 @@
       catch (e) { return resolve(null); }
       var settled = false;
       var aliveTimer = setTimeout(function () { finish(null, 'alive timeout'); }, 15000);
+      var initTimer;
       function finish(src, why) {
         if (settled) return;
         settled = true;
         clearTimeout(aliveTimer);
+        clearTimeout(initTimer);
         if (!src) { try { w.terminate(); } catch (_) {} }
         resolve(src || null);
       }
@@ -112,6 +114,7 @@
         var m = ev.data || {};
         if (m.kind === 'alive') {
           clearTimeout(aliveTimer);
+          if (initOpts.bundledOnly) initTimer = setTimeout(function () { finish(null, 'init timeout'); }, 60000);
           w.postMessage({ cmd: 'init', id: '__init__', opts: initOpts });
           return;
         }
@@ -125,7 +128,10 @@
             STATE.worker = w;
             STATE.workerReady = true;
             w.onmessage = _workerOnMessage;
-            w.onerror = function () { _workerDown('runtime error'); };
+            w.onerror = function () {
+              _workerDown('runtime error');
+              if (initOpts.bundledOnly) setSemanticUnavailable('Android semantic worker stopped');
+            };
             finish(m.loadSource || 'worker', 'ok');
           } else {
             finish(null, m.err);
@@ -174,6 +180,8 @@
       while (STATE.modelLoading) await new Promise(function(r){ setTimeout(r, 200); });
       return STATE.modelReady;
     }
+    var mobile = !!(window.TM && window.TM.platform && window.TM.platform.kind === 'capacitor');
+    if (mobile && STATE.loadSource === 'unavailable') return false;
     STATE.modelLoading = true;
     try {
       // P9.1·P9.2 模型加载策略
@@ -183,7 +191,7 @@
       var localModelPath = localModelRoot + STATE.modelName + '/';
       var hasLocalModel = await probeSemanticAsset(localModelPath + 'config.json') &&
                            await probeSemanticAsset(localModelPath + 'tokenizer.json');
-      if (!hasLocalModel && !semanticRemoteFallbackAllowed()) {
+      if (!hasLocalModel && (mobile || !semanticRemoteFallbackAllowed())) {
         return setSemanticUnavailable('local semantic model assets not reachable; remote fallback disabled');
       }
 
@@ -193,7 +201,8 @@
         modelName: STATE.modelName,
         hasLocalModel: hasLocalModel,
         localModelRoot: localModelRoot,
-        remoteFallbackAllowed: semanticRemoteFallbackAllowed()
+        remoteFallbackAllowed: !mobile && semanticRemoteFallbackAllowed(),
+        bundledOnly: mobile
       });
       if (workerSrc) {
         STATE.modelReady = true;
@@ -205,6 +214,7 @@
 
       // —— worker 不可用（环境不支持等）·回退原主线程路径·行为与旧版一致 ——
       // 加载顺序：本地 vendor → jsdelivr → esm.sh（参见 vendor/transformers/README.md）
+      if (mobile) return setSemanticUnavailable('Android semantic worker unavailable');
       var transformers;
       try {
         transformers = await import('./vendor/transformers/transformers.esm.js');

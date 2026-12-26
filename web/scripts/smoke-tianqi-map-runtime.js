@@ -93,6 +93,23 @@ function main() {
   runFile(ctx, 'map-integration.js');
 
   assert(ctx.TMMapRuntime, 'TMMapRuntime missing');
+  const legacy = makeContext(sc);
+  runFile(legacy, 'tm-map-system.js');
+  legacy.GM.map = clone(sc.map);
+  legacy.GM.map.regions[0].development = 0;
+  legacy.GM.map.regions.push(null, { id: 'unclaimed', name: 'Unclaimed' });
+  legacy.GM.map.items = [];
+  legacy.GM.mapData = { regions: [], items: [] };
+  const recovered = legacy.TMMapRuntime.getMap();
+  assert(recovered === legacy.GM.mapData && recovered !== legacy.GM.map, 'legacy map must migrate to world-owned data');
+  assert(recovered.regions[0] !== legacy.GM.map.regions[0], 'legacy region is shared with source');
+  assert(recovered.items[0].development === 0, 'zero development must survive migration');
+  assert(recovered.regions.at(-1).owner === '', 'unclaimed regions should normalize without a faction');
+  const recoveredContext = legacy.TMMapRuntime.toAIContext();
+  assert(recoveredContext.regionCount === 44 && recoveredContext.regions.length === 44, 'sparse legacy regions must not break the AI map view');
+  assert(legacy.TMMapRuntime.setRegionOwner(recovered.regions[0].id, undefined) === null, 'omitted owner must not change region ownership');
+  assert(legacy.TMMapRuntime.getMap() === recovered, 'repeated reads must reuse the recovered map');
+
   ctx.TMMapRuntime.bind(ctx.P.map);
   assert(ctx.GM.mapData && ctx.GM.mapData.regions.length === 43, 'GM.mapData did not receive live map');
   assert(ctx.P.map === ctx.GM.mapData, 'P.map is not aliased to GM.mapData');
