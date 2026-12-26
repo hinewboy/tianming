@@ -1152,7 +1152,7 @@
     return band === 'prefecture' ? 10 : (band === 'realm' ? 1.0 : 1.7);
   }
   function _syncScaleLevelFromZoom(){
-    if (state._zoomLevelLinkOff) return;  // 逃生阀:置真则关 zoom 联动(纯按钮切层)
+    if (state._zoomLevelLinkOff || _mapAnimTo) return;  // 动画途中不从插值比例反推层级
     var sc = (state.mapView && state.mapView.scale) || 1;
     var band = scaleToBand(sc);
     if (band !== state.mapScale){
@@ -1218,9 +1218,9 @@
       v.scale = _mapAnimFrom.scale + (_mapAnimTo.scale - _mapAnimFrom.scale) * e;
       v.tx = _mapAnimFrom.tx + (_mapAnimTo.tx - _mapAnimFrom.tx) * e;
       v.ty = _mapAnimFrom.ty + (_mapAnimTo.ty - _mapAnimFrom.ty) * e;
+      if (t >= 1) { _mapAnimRaf = 0; _mapAnimFrom = _mapAnimTo = null; }
       applyMapTransform();
       if (t < 1) _mapAnimRaf = (window.requestAnimationFrame || function(cb){ return setTimeout(cb, 16); })(step);
-      else { _mapAnimRaf = 0; _mapAnimFrom = _mapAnimTo = null; }
     })();
   }
 
@@ -1340,13 +1340,14 @@
     if (!map || state.mapScale !== 'prefecture') return '';
     // 2026-08-11·府名字号反比 scale(参考省级标签 LOD)：SVG text 随 transform 缩放·
     // 固定字号在 10 倍下 = 100px+ 涂满——字号 = 屏显 9px / scale(用户两次反馈太大:13→11→9)·保持屏显恒定
-    var _fs = Math.max(0.8, Math.round(9 / (Number(state.mapView && state.mapView.scale) || 1) * 100) / 100);
+    var labelScale = Number((_mapAnimTo || state.mapView || {}).scale) || 1;
+    var _fs = Math.max(0.8, Math.round(9 / labelScale * 100) / 100);
     // 2026-08-11·府块线条同样反比 scale：stroke 随 transform 缩放(0.8px×10倍=8px粗线·用户"线条太大"反馈)→
     // 屏显恒定 ~1px 细线·下限 0.05(scale12 时 0.8/12=0.067 不被 0.3 下限抬高成 3px 粗线)
-    var _sw = Math.max(0.05, Math.round(1.0 / (Number(state.mapView && state.mapView.scale) || 1) * 100) / 100);
+    var _sw = Math.max(0.05, Math.round(1.0 / labelScale * 100) / 100);
     // 2026-08-11·真实府州边界(CHGIS V6·tianqi-prefecture-polygons.js)：匹配到的府画真实 polygon·
     // 未匹配府回落网格矩形(tianqi-ming2 剧本含边镇卫所/天启新增府·CHGIS 万历版图未含)
-    var PREFP = (typeof window !== 'undefined') ? (window.TM_MING_PREF_POLYGONS || null) : null;
+    var PREFP = mapIdentity(map) === 'tianqi-ming2' ? (window.TM_MING_PREF_POLYGONS || null) : null;
     var out = '';
     // 2026-08-11·跨省统一防碰撞：所有省的府名锚点收集到全局数组·布局后统一渲染(治跨省重合/堆叠)
     var _globalLabels = [];
@@ -1457,11 +1458,7 @@
     if (!map || !Array.isArray(map.regions) || !map.regions.length) return;
     var need = map.regions.some(function(r){ return !(r.data && r.data.children && r.data.children.length) && !(r.prefectures && r.prefectures.length); });
     if (!need) return;
-    var sc = null;
-    try {
-      if (typeof window !== 'undefined' && window.TMOfficialScenarioBundle && window.TMOfficialScenarioBundle.length) sc = window.TMOfficialScenarioBundle[0].data;
-      else if (typeof P !== 'undefined' && P && P.mapData) sc = { mapData: P.mapData };
-    } catch (_) {}
+    var sc = getActiveScenario();
     if (!sc) return;
     var srcMap = null;
     if (sc.mapData && sc.mapData.regions && sc.mapData.regions.length) srcMap = sc.mapData;
@@ -1472,7 +1469,10 @@
       if (r.prefectures && r.prefectures.length) return;
       var src = null;
       for (var i = 0; i < srcMap.regions.length; i++) {
-        if (srcMap.regions[i].id === r.id || srcMap.regions[i].name === r.name || srcMap.regions[i].sourceId === r.sourceId) { src = srcMap.regions[i]; break; }
+        var candidate = srcMap.regions[i];
+        if (!candidate) continue;
+        if ((r.id && candidate.id === r.id) || (r.name && candidate.name === r.name) ||
+            (r.sourceId && candidate.sourceId === r.sourceId)) { src = candidate; break; }
       }
       if (!src) return;
       if (src.data && src.data.children) {
@@ -1548,7 +1548,11 @@
     var visibleRegions = visibleRegionsForScale(map, state.mapScale);  // 阶段2·按层级(天下/行省/府县)过滤
     // 2026-08-10·府州档无数据提示：数据仅绘至行省时明确告知（非 bug·避免玩家以为坏了）
     if (state.mapScale === 'prefecture' && !state._prefHintShown) {
-      var _hasPref = (map.regions || []).some(function(r){ return ['prefecture','county','district'].indexOf(String(r.level || '')) >= 0; });
+      var _hasPref = map.regions.some(function(r){
+        var children = (r.data && r.data.children && r.data.children.length) ? r.data.children : r.prefectures;
+        return ['prefecture', 'county', 'district'].indexOf(String(r.level || '')) >= 0 ||
+          (Array.isArray(children) && children.some(function(child){ return child && child.level === 'prefecture'; }));
+      });
       if (!_hasPref) {
         state._prefHintShown = true;
         try { if (typeof toast === 'function') toast('本剧本舆图仅绘至行省·暂无府州级区划数据（回显行省为底图）'); } catch(_){}

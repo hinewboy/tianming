@@ -2,7 +2,7 @@
   "type": "tianming-hot-update",
   "version": "1.3.4.15",
   "entry": "index.html",
-  "generatedAt": "2026-12-26T16:22:16.586Z",
+  "generatedAt": "2026-12-26T16:30:38.631Z",
   "files": [
     {
       "path": "_app_main.js",
@@ -2651,8 +2651,8 @@
     },
     {
       "path": "phase8-formal-map.js",
-      "sha256": "a2f5b1dafd78add377358ab5d92545280809802fb627bf0c5769932bc9c13814",
-      "size": 160186
+      "sha256": "6920c4c16233a2f46d1e321cea92997b6485ad0612a6d6184da5c09781818799",
+      "size": 160268
     },
     {
       "path": "phase8-formal-modules.js",
