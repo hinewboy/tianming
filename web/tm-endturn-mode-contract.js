@@ -37,7 +37,8 @@
   function canRunOffline(p) {
     var settings = p || root.P || {};
     return !!(TM.platform && TM.platform.kind === 'capacitor' &&
-      !(settings.ai && String(settings.ai.key || '').trim()));
+      ((root.navigator && root.navigator.onLine === false) ||
+        !(settings.ai && String(settings.ai.key || '').trim())));
   }
 
   function normalizeResult(result, mode) {

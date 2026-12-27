@@ -2406,7 +2406,9 @@ async function sendWendui(){
   chat.scrollTop=chat.scrollHeight;
 
   var ch=findCharByName(name);
-  if(P.ai.key&&ch){
+  var localModel = window.TM && TM.localInference;
+  var localDialogue = ch && localModel && localModel.useForDialogue(msg, P);
+  if(P.ai.key&&ch&&!localDialogue){
     _wenduiSending = true;
     var sendBtn = _$('wd-send-btn');
     if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '…'; }
@@ -2785,8 +2787,28 @@ async function sendWendui(){
     if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '奉旨'; }
   }else{
     var fb=ch&&ch.dialogues&&ch.dialogues[0]?ch.dialogues[0]:'臣谨遵。';
+    if (localDialogue) {
+      var localHistory = GM.wenduiHistory[name];
+      var localSendButton = _$('wd-send-btn');
+      _wenduiSending = true;
+      if (localSendButton) {
+        localSendButton.disabled = true;
+        localSendButton.textContent = '本地推理…';
+      }
+      try {
+        var localReply = await localModel.reply({ name: name, message: msg });
+        if (localReply) fb = localReply;
+      } finally {
+        _wenduiSending = false;
+        if (localSendButton) {
+          localSendButton.disabled = false;
+          localSendButton.textContent = '奉旨';
+        }
+      }
+      if (!GM.wenduiHistory || GM.wenduiHistory[name] !== localHistory) return;
+    }
     GM.wenduiHistory[name].push(_wdFlagVitalConflict({role:'npc',content:fb}));
-    _wdAppendNpcBubble(chat, name, ch, fb);
+    if (chat.isConnected && GM.wenduiTarget === name) _wdAppendNpcBubble(chat, name, ch, fb);
     chat.scrollTop=chat.scrollHeight;
   }
 }

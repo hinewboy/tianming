@@ -14,7 +14,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; media-src 'self' data: blob: https: http:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; media-src 'self' data: blob: https: http:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- 正在运行的包版本·与代码同包同发·footer 与在线版更新提示都读这里（发版工具自动盖戳） -->
 <meta name="tm-version" content="1.3.5.3">
 <title>天命 · AI历史模拟</title>
@@ -618,6 +618,7 @@ console.log('天命游戏脚本开始加载...');
 <script src="tm-ai-result-contract.js?v=20260928-release1353"></script>
 <script src="tm-world.js?v=20260928-release1353"></script>
 <script src="tm-memorials.js?v=20260928-release1353"></script>
+<script src="tm-local-inference.js"></script>
 <script src="tm-wendui.js?v=20260928-release1353"></script>
 <script src="tm-wendui-persona-views.js?v=20260928-release1353"></script>
 <!-- 2026-05-21·狱中问对模式·6 动作 + AI 解析 + 频率限制 + 朝议反应 -->
