@@ -1017,7 +1017,7 @@
 
     // 真 LLM async (若 callAI exposed + AI key)
     if (typeof window !== 'undefined' && typeof window.callAI === 'function' &&
-        typeof P !== 'undefined' && P.ai && P.ai.key) {
+        !(globalThis.TMNetwork && globalThis.TMNetwork.blocked()) && typeof P !== 'undefined' && P.ai && P.ai.key) {
       try {
         var prompt = _kjpHBuildLectureMeetingPrompt(academy, opposingAcademy, template);
         // 时空约束·扫描讲会主稿涉议人物(大儒/山长)·书院讲会纪事(自由文·full)（typeof守卫·防加载序）

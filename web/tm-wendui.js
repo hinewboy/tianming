@@ -440,6 +440,7 @@ function openWenduiModal(name, mode, prefillMsg) {
   // N4: 问对消耗精力
   if (typeof _spendEnergy === 'function' && !_spendEnergy(5, '问对·' + name)) return;
   _wdSessionEpoch++;
+  if (window.TM && TM.localInference && TM.localInference.cancelDialogue) TM.localInference.cancelDialogue();
   _wdTargetEpoch++;
   _wenduiMode = mode || 'formal';
   try { _wdSessionShichenBase = Math.floor(Math.random() * 9); } catch(_) { _wdSessionShichenBase = 0; }
@@ -1345,7 +1346,7 @@ async function _wdNpcInitiateSpeak(name) {
     + '<div class="wendui-npc-bubble wd-selectable" id="wd-init-bubble">\u2026</div></div>';
   chatEl.appendChild(div);
 
-  if (!(typeof P !== 'undefined' && P.ai && P.ai.key && typeof callAIMessagesStream === 'function')) {
+  if ((globalThis.TMNetwork && TMNetwork.blocked()) || !(typeof P !== 'undefined' && P.ai && P.ai.key && typeof callAIMessagesStream === 'function')) {
     _wdCommitAudienceOpening(name, ch, _wdAudienceOpeningFallback(name, ch));
     _wenduiSending = false;
     if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '奉旨'; }
@@ -1885,6 +1886,7 @@ function _wdUpdateEmotionBar(name) {
 }
 
 function closeWenduiModal() {
+  if (window.TM && TM.localInference && TM.localInference.cancelDialogue) TM.localInference.cancelDialogue();
   var _targetName = GM.wenduiTarget;
   var _closingMode = _wenduiMode;   // L4·b2·snapshot 关前 mode
   var _closingCommitGuard = {
@@ -1982,6 +1984,7 @@ function closeWenduiModal() {
 
 /** 问对结束后抽取承诺：AI 读本次对话，产出 NPC 承诺清单 */
 async function _wd_extractCommitments(targetName, guardCtx) {
+  if (globalThis.TMNetwork && globalThis.TMNetwork.blocked()) return;
   if (!P.ai || !P.ai.key || !targetName) return;
   var _wdGuard = guardCtx || {
     gm: GM,
@@ -2363,7 +2366,7 @@ async function sendWendui(){
     // 沉默条目由下方统一入史(msg='（沉默以对）'走通用 push)——此处预写曾双写·AI 上下文与重开渲染出重复条目(2026-07-04 审查定罪)
     // NPC对沉默的反应——按性格不同
     var _silCh = findCharByName(_silName);
-    if (_silCh && P.ai && P.ai.key) {
+    if (_silCh && !(globalThis.TMNetwork && TMNetwork.blocked()) && P.ai && P.ai.key) {
       _wenduiSending = true;
       var _silPrompt = _wdBuildPrompt(_silCh, _silName);
       _silPrompt += '\n【特殊】皇帝沉默以对，不发一言，只是凝视着你。你必须对这种沉默做出反应——紧张者坐立不安，胆大者主动开口，心虚者可能自我暴露。';
@@ -2453,7 +2456,15 @@ async function sendWendui(){
         if (localWorld === GM && localTurn === GM.turn && localEpoch === _wdTargetEpoch &&
             GM.wenduiTarget === name && findCharByName(name) === ch && !ch.dead && ch.alive !== false) {
           if (localReply) rawReply = JSON.stringify(localReply);
-          else toast('本地模型此次未返回有效答复，请重试');
+          else if (streamDiv.isConnected && chat.isConnected) {
+            var notice = document.createElement('div');
+            notice.className = 'wd-local-notice';
+            notice.setAttribute('role', 'status');
+            notice.textContent = [name, ch.officialTitle, ch.location].filter(Boolean).join(' · ') +
+              '｜本地推理未完成，可重试或继续过回合。';
+            chat.appendChild(notice);
+            chat.scrollTop = chat.scrollHeight;
+          }
         }
       } else {
       var sysP = _wdBuildPrompt(ch, name);
@@ -2648,7 +2659,7 @@ async function sendWendui(){
           }
         }
         // 更新气泡为最终版
-        var sd = _$('wd-stream-active');
+        var sd = localDialogue ? streamDiv : _$('wd-stream-active');
         if (sd) {
           sd.id = '';
           var _lF2 = typeof _fmtNum1==='function' ? _fmtNum1 : function(x){return x;};
@@ -2811,11 +2822,11 @@ async function sendWendui(){
           if (GM._eavesdroppedTopics.length > 20) GM._eavesdroppedTopics.shift();
         }
       } else {
-        var sd2 = _$('wd-stream-active'); if (sd2) sd2.remove();
+        var sd2 = localDialogue ? streamDiv : _$('wd-stream-active'); if (sd2) sd2.remove();
       }
     }catch(err){
       console.error('[问对] 流式失败:', err);
-      var sd3 = _$('wd-stream-active'); if (sd3) sd3.remove();
+      var sd3 = localDialogue ? streamDiv : _$('wd-stream-active'); if (sd3) sd3.remove();
       toast('对话失败');
     }
     _wenduiSending = false;

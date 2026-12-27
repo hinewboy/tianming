@@ -665,7 +665,7 @@ startGame=async function(sid){
   // 开场白生成/复核或 AI 统筹。模型能力探测后台刷新配置；开场文本缺失时先用剧本概述兜底。
   // 保留旧链仅供显式诊断开关使用，默认玩家路径不会进入。
   if (window.TM_START_LEGACY_BOOT !== true) {
-    if (P.ai && P.ai.key && typeof detectModelContextSize === 'function') {
+    if (!(globalThis.TMNetwork && globalThis.TMNetwork.blocked()) && P.ai && P.ai.key && typeof detectModelContextSize === 'function') {
       Promise.resolve().then(function(){ return detectModelContextSize(); }).catch(function(e){
         (window.TM && TM.errors && TM.errors.captureSilent) ? TM.errors.captureSilent(e, 'start-model-detect-background') : console.warn('[start-model-detect-background]', e);
       });
@@ -704,7 +704,7 @@ startGame=async function(sid){
   }
 
   // 第二阶段：AI 配置世界（如果配置了 AI）
-  if(P.ai.key){
+  if(!(globalThis.TMNetwork && globalThis.TMNetwork.blocked()) && P.ai.key){
     showLoading("\u63A2\u6D4B\u6A21\u578B\u4E0A\u4E0B\u6587\u7A97\u53E3...",71);
     try {
       var _detK = await detectModelContextSize();
@@ -846,7 +846,7 @@ startGame=async function(sid){
   }
 
     // 7. AI 最终统筹总结（可选，不影响游戏启动）
-    if(P.ai.key){
+    if(!(globalThis.TMNetwork && globalThis.TMNetwork.blocked()) && P.ai.key){
       showLoading("AI\u6700\u7EC8\u7EDF\u7B79\u603B\u7ED3...",88);
       try{
         // 构建统筹提示，让 AI 确认所有数据已正确加载
@@ -1076,7 +1076,7 @@ function _tmShowOpeningCeremony(sc, sid, requestToken) {
 }
 
 function _tmStartPrewarmSessionCurrent(session) {
-  if (!session || typeof GM === 'undefined' || !GM) return false;
+  if ((globalThis.TMNetwork && globalThis.TMNetwork.blocked()) || !session || typeof GM === 'undefined' || !GM) return false;
   return GM === session.gmRef && GM.sid === session.sid && GM.turn === session.turn &&
     (typeof window === 'undefined' || window._tmStartPrewarmEpoch === session.epoch);
 }
@@ -1203,6 +1203,8 @@ function _tmStartCloneScenarioRows(rows, sid) {
 }
 
 function doActualStart(sid, requestToken){
+  if (window.TMNetwork) TMNetwork.cancelCloud();
+  if (window.TM && TM.localInference && TM.localInference.cancelAll) TM.localInference.cancelAll();
   if (!_tmStartRequestCurrent(requestToken)) return;
   // 每次开新局先废止上一局仍在飞行中的 AI 预热结果。
   window._tmStartPrewarmEpoch = Number(window._tmStartPrewarmEpoch || 0) + 1;
@@ -2175,7 +2177,7 @@ function doActualStart(sid, requestToken){
   if (typeof TokenUsageTracker !== 'undefined') TokenUsageTracker.reset();
 
   // 先用剧本文本建立本地摘要并进入游戏；AI 审查/27 次深读/三项规划转后台，绝不阻塞首屏。
-  var _hasStartAI = !!(P.ai && P.ai.key && GM.chars && GM.chars.length > 0);
+  var _hasStartAI = !(globalThis.TMNetwork && globalThis.TMNetwork.blocked()) && !!(P.ai && P.ai.key && GM.chars && GM.chars.length > 0);
   if (typeof _tmPrimeScenarioDigestFromText === 'function') _tmPrimeScenarioDigestFromText(sc);
   showLoading('\u8FDB\u5165\u6E38\u620F\u4E16\u754C...', 95);
   _tmStartRepairRuntimeData(sid, sc, _hasStartAI ? 'before-enter-api' : 'before-enter-local');

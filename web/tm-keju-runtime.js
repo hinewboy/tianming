@@ -203,7 +203,7 @@ async function initKejuSystem(scenario) {
   var _scenarioEnabledExplicit = (scenario.keju && typeof scenario.keju.enabled === 'boolean');
 
   var _scenarioTiersExplicit = !!(scenario.keju && Array.isArray(scenario.keju.tiers));
-  if (!P.ai.key || _scenarioTiersExplicit) {
+  if ((globalThis.TMNetwork && globalThis.TMNetwork.blocked()) || !P.ai.key || _scenarioTiersExplicit) {
     P.keju.enabled = _scenarioEnabledExplicit ? scenario.keju.enabled : (preset ? preset.enabled : isKejuEra(era));
     if (P.keju.enabled) {
       P.keju.examIntervalNote = (scenario.keju && scenario.keju.examIntervalNote) || (preset && preset.examIntervalNote) || '依朝廷所定试期办理';

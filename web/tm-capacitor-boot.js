@@ -321,6 +321,7 @@
   var dl = { active: false, stalled: false, attempts: 0, lastPct: 0, lastAdvanceAt: 0, version: '' };
   var recheckArmed = false;
   function scheduleRecheck() {
+    if (globalThis.TMNetwork && globalThis.TMNetwork.blocked()) return;
     if (recheckArmed) return;
     recheckArmed = true;
     setTimeout(function () { recheckArmed = false; runCheck(false); }, RECHECK_AFTER_FAIL_MS);
@@ -329,6 +330,10 @@
   // ── 主流程：检查 → （有更新则）可视化下载 → set ───────────────────────────
   var busy = false;
   function runCheck(verbose) {
+    if (window.TMNetwork && TMNetwork.blocked()) {
+      if (verbose) ui.toast('离线模式','已暂停检查更新',2200);
+      return Promise.resolve();
+    }
     var U = updater();
     if (!U || typeof U.download !== 'function') {
       if (verbose) ui.fail('更新组件不可用');
@@ -411,6 +416,7 @@
       if (latest.manifest && latest.manifest.length) opt.manifest = latest.manifest;
 
       function attempt() {
+        if (globalThis.TMNetwork && TMNetwork.blocked()) { ui.hide(); return Promise.resolve(); }
         dl.attempts++;
         dl.stalled = false; dl.lastAdvanceAt = now();
         // 接 download 进度事件（每次尝试各自挂/摘·避免旧监听器窜台）
@@ -471,7 +477,7 @@
   // 等主界面起来再确认健康（给游戏 boot 一点时间，避免起得太早 Capgo 误判），随后查热更
   function arm() {
     setTimeout(notifyReady, 1800);
-    setTimeout(function () { runCheck(false); }, 5000); // 自动检查：无更新则静默，有更新弹进度卡
+    if (!(globalThis.TMNetwork && globalThis.TMNetwork.blocked())) setTimeout(function () { runCheck(false); }, 5000); // 自动检查：无更新则静默，有更新弹进度卡
   }
   if (document.readyState === 'complete') arm();
   else window.addEventListener('load', arm);

@@ -60,7 +60,7 @@
     } catch (_) {}
   }
   function _aiOn() {
-    try { return typeof global.callAI === 'function'; } catch (_) { return false; }
+    try { return !(globalThis.TMNetwork && globalThis.TMNetwork.blocked()) && typeof global.callAI === 'function'; } catch (_) { return false; }
   }
   function enabled() {
     try { return !(global.P && global.P.conf && global.P.conf.partyInferenceEnabled === false); }

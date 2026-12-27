@@ -26,7 +26,7 @@
 
   function _shouldAdvance() {
     if (_inProgress) return false;
-    if (!global.GM || !global.P || !global.P.ai || !global.P.ai.key) return false;
+    if ((globalThis.TMNetwork && globalThis.TMNetwork.blocked()) || !global.GM || !global.P || !global.P.ai || !global.P.ai.key) return false;
     if (!Array.isArray(GM.chars) || GM.chars.length === 0) return false;
     var lastTurn = (GM._charArcs && GM._charArcs._lastTurn);
     if (typeof lastTurn !== 'number') lastTurn = -CACHE_REFRESH_INTERVAL_TURNS;

@@ -579,6 +579,7 @@
 
   function hasAnyAiConfig() {
     var ai = global.P && P.ai;
+    if (globalThis.TMNetwork && globalThis.TMNetwork.blocked()) return false;
     return !!((ai && ai.key && ai.url) || hasSecondaryConfig());
   }
 

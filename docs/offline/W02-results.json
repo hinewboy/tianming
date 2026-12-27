@@ -1,0 +1,207 @@
+{
+  "empty": {
+    "profile": "empty",
+    "online": false,
+    "external": {},
+    "model": [
+      {
+        "stage": "dialogue",
+        "mode": 1,
+        "ms": 30944,
+        "chars": 18
+      },
+      {
+        "stage": "turn",
+        "mode": 2,
+        "ms": 3714,
+        "chars": 0
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": false,
+      "ms": 21681
+    },
+    "dialogue": {
+      "ms": 31275,
+      "source": "local-model",
+      "chars": 16
+    },
+    "turn": {
+      "turn": 2,
+      "history": 1,
+      "council": false,
+      "ms": 45553
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "snapshotBytes": 43104559,
+    "court": {
+      "placeholders": 2
+    },
+    "map": {
+      "regions": 307,
+      "unique": 307,
+      "rendered": 307,
+      "missing": [],
+      "band": "prefecture",
+      "panel": 1
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "saved": {
+    "profile": "saved",
+    "online": true,
+    "external": {},
+    "model": [
+      {
+        "stage": "dialogue",
+        "mode": 1,
+        "ms": 31591,
+        "chars": 21
+      },
+      {
+        "stage": "turn",
+        "mode": 2,
+        "ms": 3745,
+        "chars": 0
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": true,
+      "ms": 20821
+    },
+    "dialogue": {
+      "ms": 31822,
+      "source": "local-model",
+      "chars": 19
+    },
+    "turn": {
+      "turn": 2,
+      "history": 1,
+      "council": false,
+      "ms": 42239
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "snapshotBytes": 43108279,
+    "map": {
+      "regions": 307,
+      "unique": 307,
+      "rendered": 307,
+      "missing": [],
+      "band": "prefecture",
+      "panel": 1
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "empty.reload": {
+    "profile": "empty",
+    "online": false,
+    "external": {},
+    "model": [],
+    "errors": [],
+    "restore": {
+      "turn": 2,
+      "sid": "sc-tianqi7-1627",
+      "history": 1,
+      "actors": 233,
+      "dialogue": true
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "saved.reload": {
+    "profile": "saved",
+    "online": false,
+    "external": {},
+    "model": [
+      {
+        "stage": "reload",
+        "mode": 2,
+        "rejected": true
+      }
+    ],
+    "errors": [],
+    "restore": {
+      "turn": 2,
+      "sid": "sc-tianqi7-1627",
+      "history": 1,
+      "actors": 233,
+      "dialogue": true
+    },
+    "afterLoad": {
+      "turn": 3,
+      "history": 2
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "saved.fault": {
+    "profile": "saved",
+    "online": true,
+    "external": {},
+    "model": [
+      {
+        "stage": "dialogue",
+        "mode": 1,
+        "rejected": true
+      },
+      {
+        "stage": "turn",
+        "mode": 2,
+        "rejected": true
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": true,
+      "ms": 16064
+    },
+    "dialogue": {
+      "ms": 227,
+      "source": "player",
+      "chars": 9
+    },
+    "turn": {
+      "turn": 2,
+      "history": 1,
+      "council": false,
+      "ms": 29806
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  }
+}

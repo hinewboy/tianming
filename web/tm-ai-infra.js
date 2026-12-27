@@ -348,8 +348,8 @@ var _aiQueue = (function() {
     enqueue: function(task, priority, options) {
       options = options || {};
       return new Promise(function(resolve, reject) {
-        var signal = options.signal, timer, item;
-        function cleanup() { clearTimeout(timer); if (signal) signal.removeEventListener('abort', cancel); }
+        var signal = options.signal, timer, item, release;
+        function cleanup() { if (release) release(); clearTimeout(timer); if (signal) signal.removeEventListener('abort', cancel); }
         function remove(error) {
           if (!item || item.started || item.cancelled) return;
           item.cancelled = true; var index = queue.indexOf(item); if (index >= 0) queue.splice(index, 1);
@@ -359,6 +359,7 @@ var _aiQueue = (function() {
         function cancel() { remove(_aiCancelledError(signal)); }
         item = { task: task, priority: priority || 'normal', resolve: resolve, reject: reject, seq: seqCounter++, cleanupQueue: cleanup, started: false, cancelled: false };
         if (signal && signal.aborted) { reject(_aiCancelledError(signal)); return; }
+        if (globalThis.TMNetwork) release = globalThis.TMNetwork.track({abort:remove});
         queue.push(item);
         if (signal) signal.addEventListener('abort', cancel, { once: true });
         var wait = Number(options.timeoutMs);
@@ -541,6 +542,7 @@ function checkPromptTokenBudget(promptText, onWarn) {
 })(typeof window !== 'undefined' ? window : this);
 
 async function _aiFetchWithRetryInner(url, body, signal, opts) {
+  if (globalThis.TMNetwork) globalThis.TMNetwork.assertOnline();
   opts = _aiConfiguredCallOptions(opts);
   var maxRetries = (opts.maxRetries != null) ? opts.maxRetries : 3;
   var timeoutMs = _aiFirstResponseTimeout(body && (body.max_completion_tokens || body.max_tokens), opts);
@@ -773,6 +775,7 @@ function _aiEffectiveTierIsSecondary(tier) {
  * @returns {Promise<string>} AI 响应文本
  */
 async function callAI(prompt,maxTok,signal,tier,opts){
+  if (globalThis.TMNetwork) globalThis.TMNetwork.assertOnline();
   if (tier && typeof tier === 'object') {
     opts = tier;
     tier = opts.tier;
@@ -829,6 +832,7 @@ async function callAI(prompt,maxTok,signal,tier,opts){
  *   - fallback: true 表示走了文本→JSON 解析路径
  */
 async function callAIWithTools(prompt, tools, opts) {
+  if (globalThis.TMNetwork) globalThis.TMNetwork.assertOnline();
   var recovery = globalThis.TM && globalThis.TM.Endturn && globalThis.TM.Endturn.ResponseRecovery;
   var execute = function(next) { return globalThis.TM && TM.RecoveryRuntime ? TM.RecoveryRuntime.tools(prompt, tools, next, _callAIWithToolsUncached) : _callAIWithToolsUncached(prompt, tools, next); };
   try { return await (recovery ? recovery.toolRequest(prompt, tools, opts, execute) : execute(opts)); }
@@ -1130,6 +1134,7 @@ async function _callAIWithToolsScoped(prompt, tools, opts) {
  * @returns {Promise<string>}
  */
 async function callAISmart(prompt, maxTok, options) {
+  if (globalThis.TMNetwork) globalThis.TMNetwork.assertOnline();
   options = options || {};
   var minLength = options.minLength || 0; // 期望的最小字符长度
   var maxRetries = (options.maxRetries != null) ? options.maxRetries : 3;
@@ -1203,6 +1208,7 @@ async function callAISmart(prompt, maxTok, options) {
  * @returns {Promise<string>}
  */
 async function callAIMessages(messages,maxTok,signal,tier,opts){
+  if (globalThis.TMNetwork) globalThis.TMNetwork.assertOnline();
   if (tier && typeof tier === 'object') {
     opts = tier;
     tier = opts.tier;
@@ -1262,11 +1268,13 @@ async function callAIMessages(messages,maxTok,signal,tier,opts){
  */
 // Stream transport implementation is owned by the preceding tm-ai-infra-retry.js.
 async function callAIMessagesStream(messages, maxTok, opts) {
+  if (globalThis.TMNetwork) globalThis.TMNetwork.assertOnline();
   var execute = function(next) { return _aiWithStreamScope(next, function(scoped) { return _callAIMessagesStreamQueued(messages, maxTok, scoped); }); };
   var recovery = globalThis.TM && globalThis.TM.Endturn && globalThis.TM.Endturn.ResponseRecovery;
   return recovery ? recovery.streamRequest('messages', messages, maxTok, opts, execute) : execute(opts);
 }
 async function callAIBodyStream(finalizedBody, opts) {
+  if (globalThis.TMNetwork) globalThis.TMNetwork.assertOnline();
   var execute = function(next) { return _aiWithStreamScope(next, function(scoped) { return _callAIBodyStreamQueued(finalizedBody, scoped); }); };
   var recovery = globalThis.TM && globalThis.TM.Endturn && globalThis.TM.Endturn.ResponseRecovery;
   return recovery ? recovery.streamRequest('body', finalizedBody, null, opts, execute) : execute(opts);

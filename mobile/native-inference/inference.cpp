@@ -1,3 +1,4 @@
+#include <atomic>
 #include <jni.h>
 #include <cstdio>
 #include <algorithm>
@@ -20,8 +21,10 @@ void publish(const std::string &value) {
     preview = value;
 }
 
+std::atomic<bool> cancelled{false};
+
 bool expired(void *user) {
-    return Clock::now() >= *static_cast<Clock::time_point *>(user);
+    return cancelled.load() || Clock::now() >= *static_cast<Clock::time_point *>(user);
 }
 
 std::string readBytes(JNIEnv *env, jbyteArray bytes) {
@@ -160,4 +163,9 @@ Java_com_tianming_history_LocalInferencePlugin_unload(JNIEnv *, jclass) {
         model.reset();
         llama_backend_free();
     }
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_tianming_history_LocalInferencePlugin_setCancelled(JNIEnv *, jclass, jboolean value) {
+    cancelled.store(value == JNI_TRUE);
 }

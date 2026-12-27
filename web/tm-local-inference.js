@@ -2,7 +2,14 @@
   'use strict';
 
   var TM = root.TM || (root.TM = {});
-  var busy = false, sequence = 0;
+  var active = null, waiting = null, sequence = 0;
+
+  function cancel(dialogueOnly) {
+    if (waiting) waiting.stop();
+    if (active && (!dialogueOnly || active.mode !== 2)) active.stop();
+  }
+  function cancelAll() { cancel(false); }
+  if (root.addEventListener) root.addEventListener('pagehide', cancelAll);
 
   function available() {
     var cap = root.Capacitor;
@@ -10,7 +17,7 @@
   }
 
   function canUseCloud(settings) {
-    return root.navigator.onLine !== false && !!String(settings && settings.ai && settings.ai.key || '').trim();
+    return !(root.TMNetwork && root.TMNetwork.blocked()) && root.navigator.onLine !== false && !!String(settings && settings.ai && settings.ai.key || '').trim();
   }
 
   function wantsDepth(message) {
@@ -43,11 +50,41 @@
   }
 
   async function complete(system, question, limit, timeout, mode, onText, courtier) {
-    if (!available() || busy) return '';
-    busy = true;
+    if (!available()) return '';
+    var world = root.GM, turn = world && world.turn, generation = root._tmLoadGen;
+    function current() {
+      return root.GM === world && (!world || world.turn === turn) && root._tmLoadGen === generation;
+    }
+    // One worker, one bounded foreground waiter. Never queue background work.
+    if (active || waiting) {
+      if (mode === 2 || waiting) return '';
+      var ready = await new Promise(function (resolve) {
+        var deadline = setTimeout(function () { next.stop(); }, 4500);
+        function finish(ok) {
+          if (waiting !== next) return;
+          clearTimeout(deadline);
+          waiting = null;
+          resolve(ok);
+        }
+        var next = waiting = {stop:function () {finish(false);}, start:function () {finish(true);}};
+      });
+      if (!ready || !current() || active) return '';
+    }
     var timer, poll, reading = false, closed = false;
     var id = Date.now() + '-' + (++sequence);
     var plugin = root.Capacitor.Plugins.LocalInference;
+    var stopped = new Promise(function (resolve) {
+      function stop() {
+        if (closed) return;
+        closed = true;
+        resolve('');
+        try {
+          if (typeof plugin.cancel === 'function') Promise.resolve(plugin.cancel({id:id})).catch(function () {});
+        } catch (_) {}
+      }
+      active = {mode:mode, stop:stop};
+      timer = setTimeout(stop, timeout);
+    });
     if (onText && typeof plugin.progress === 'function') {
       poll = setInterval(async function () {
         if (reading || closed) return;
@@ -55,18 +92,19 @@
         try {
           var update = await plugin.progress({id: id});
           var partial = /^[0-3]\|([^<>]+)/.exec(update.text || '');
-          if (!closed && partial) onText(spoken(partial[1], true, courtier));
+          if (!closed && current() && partial) onText(spoken(partial[1], true, courtier));
         } catch (_) { /* Final completion is independent of preview support. */ }
         finally { reading = false; }
       }, 240);
     }
     var result = Promise.resolve().then(function () {
+      if (closed || !current()) return {};
       return plugin.complete({
         id: id,
         prompt: '<|im_start|>system\n' + system + '<|im_end|>\n<|im_start|>user\n' +
           question + '<|im_end|>\n<|im_start|>assistant\n<think>\n' + (mode === 3 ? '' : '\n</think>\n\n'),
         limit: limit,
-        budgetMs: mode === 3 ? 90000 : mode === 1 ? 60000 : 18000,
+        budgetMs: mode === 3 ? 90000 : mode === 1 ? 60000 : 3500,
         mode: mode
       });
     }).then(function (response) {
@@ -74,17 +112,16 @@
       return snippet(String(response.text || '').split('<|')[0], 1200);
     }).catch(function () {
       return '';
-    }).finally(function () {
-      busy = false;
     });
     try {
-      return await Promise.race([result, new Promise(function (resolve) {
-        timer = setTimeout(function () { resolve(''); }, timeout);
-      })]);
+      var text = await Promise.race([result, stopped]);
+      return !closed && current() ? text : '';
     } finally {
       closed = true;
       clearInterval(poll);
       clearTimeout(timer);
+      active = null;
+      if (waiting) waiting.start();
     }
   }
 
@@ -167,7 +204,7 @@
         snippet(ch.officialTitle, 18) + '，忠' + Math.round(ch.loyalty) + '）';
     });
     var choice = await complete('选一名最需勉励的大臣，只答编号。', options.join('；'),
-      2, 21000, 2);
+      2, 4500, 2);
     if (!/^[12]$/.test(choice)) return null;
     var selected = candidates[Number(choice) - 1];
     if (root.GM !== world || world.turn !== turn || !selected || selected.dead || selected.alive === false || !world.chars.includes(selected) ||
@@ -180,5 +217,6 @@
   }
 
   TM.localInference = { available: available, canUseCloud: canUseCloud,
+    cancelAll:cancelAll, cancelDialogue:function () {cancel(true);},
     reply: reply, useForDialogue: useForDialogue, council: council };
 })(window);

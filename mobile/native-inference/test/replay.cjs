@@ -14,9 +14,10 @@ function checkEgress(){
   assert.deepEqual(report.external,{});
   assert.equal(report.nativeAttempts,0);
   assert.ok(!report.sockets);
+  for (const channel of ['fetch','xhr','native']) assert.equal(report.network[channel],0);
 }
 const root = path.resolve(web);
-const report = {profile, external:{}, model:[], errors:[]};
+const report = {profile, online:process.env.START_ONLINE==="1", external:{}, model:[], errors:[]};
 fs.mkdirSync(out,{recursive:true});
 const started = Date.now();
 function write() {
@@ -65,8 +66,8 @@ const server = http.createServer((req, res) => {
       const k=stage+' '+site+' '+frames.join(' ');
       report.nativeSites[k]=(report.nativeSites[k]||0)+1;
     });
-    await context.addInitScript(saved => {
-      Object.defineProperty(navigator,'onLine',{value:false});
+    await context.addInitScript(({saved,online}) => {
+      Object.defineProperty(navigator,'onLine',{value:online});
       if(saved) localStorage.setItem('tm_api',JSON.stringify({key:'synthetic-offline',url:'https://w01.invalid/v1',model:'offline-test'}));
       window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',
         isPluginAvailable:n=>n==='LocalInference',Plugins:{
@@ -78,7 +79,7 @@ const server = http.createServer((req, res) => {
             throw Error('blocked');
           }},
           LocalInference:{complete:r=>window.runJNI(r)}}};
-    },profile==='saved');
+    },{saved:profile==='saved',online:process.env.START_ONLINE==='1'});
     await context.routeWebSocket('**/*',socket=>{report.sockets=(report.sockets||0)+1;socket.close();});
     await context.route(url=>url.origin!==origin,route=>{
       const u=new URL(route.request().url());
@@ -103,22 +104,54 @@ const server = http.createServer((req, res) => {
         };
       }
     });
+    if(process.env.REQUIRE_ZERO_EGRESS==='1') {
+      const mode=page.locator('#tm-network-mode');
+      await mode.waitFor({state:'visible'});
+      assert.equal(await mode.textContent(),'纯离线');
+      assert.equal(await page.locator('.home-tools > button').count(),5);
+    }
     if(reload) {
       stage='reload';
       const archive=fs.readFileSync(path.join(out,profile+'.save.json.gz'));
       await page.route(origin+'/w01-archive',r=>r.fulfill({body:archive,contentType:'application/gzip'}));
       page.on('dialog',d=>d.accept());
-      report.restore=await page.evaluate(async()=>{
+      const switching=process.env.REQUIRE_ZERO_EGRESS==='1';
+      report.restore=await page.evaluate(async switching=>{
         const raw=await fetch('/w01-archive');
         const save=await new Response(raw.body.pipeThrough(new DecompressionStream('gzip'))).json();
         if(save.P.ai?.key) throw Error('Unexpected credentials');
+        let late, pending, plugin, original;
+        if (switching) {
+          plugin=Capacitor.Plugins.LocalInference;
+          original=plugin.complete;
+          plugin.complete=()=>new Promise(resolve=>{late=resolve;});
+          pending=TM.localInference.reply({character:{name:'甲'},message:'可好？',history:[]});
+          await Promise.resolve();
+        }
         await fullLoadGame({gameState:save},{source:"w01-reload"});
+        if (switching) {
+          plugin.complete=original;
+          late({mode:1,text:'0|旧回答。'});
+          if (await pending) throw Error('Late dialogue survived load');
+        }
         return {turn:GM.turn,sid:GM.sid,history:GM.shijiHistory.length,actors:GM.chars.length,
           dialogue:Object.values(GM.wenduiHistory).flat().some(x=>x.source==='local-model')};
-      });
+      },switching);
       assert.equal(report.restore.turn,2);
       assert.equal(report.restore.sid,'sc-tianqi7-1627');
       assert.ok(report.restore.dialogue && report.restore.history>0 && report.restore.actors>0);
+      if (switching && profile==='saved') {
+        await page.evaluate(()=>{window.endTurn();});
+        await page.evaluate(()=>_postTurnCourtChoose(false));
+        const until=Date.now()+120000;
+        while (!await page.evaluate(()=>GM.turn===3 && !GM.busy && !GM._endTurnCommitPending)) {
+          if (Date.now()>until) throw Error('Restored turn did not commit');
+          await page.waitForTimeout(250);
+        }
+        report.afterLoad=await page.evaluate(()=>({turn:GM.turn,history:GM.shijiHistory.length}));
+        assert.equal(report.afterLoad.history,report.restore.history+1);
+      }
+      report.network=await page.evaluate(()=>window.TMNetwork?.counts());
       assert.deepEqual(report.errors,[]);
       report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
       report.completed=true;
@@ -160,6 +193,10 @@ const server = http.createServer((req, res) => {
     });
     const {name,...meta}=dialogue;
     report.dialogue=meta;
+    if (process.env.REQUIRE_ZERO_EGRESS==='1') {
+      assert.ok(await page.evaluate(()=>window.TMNetwork?.offlineOnly()));
+      if (variant==='fault') assert.equal(await page.locator('.wd-local-notice').count(),1);
+    }
     write();
     stage='turn';
     const turnStart=Date.now();
@@ -186,6 +223,7 @@ const server = http.createServer((req, res) => {
     }
     report.turn=await page.evaluate(()=>({turn:GM.turn,history:GM.shijiHistory.length,
       council:/朝廷召勉/.test(GM.shijiHistory.at(-1)?.shizhengji||'')}));
+    report.network=await page.evaluate(()=>window.TMNetwork?.counts());
     report.turn.ms=Date.now()-turnStart;
     write();
     if(variant==='fault'){

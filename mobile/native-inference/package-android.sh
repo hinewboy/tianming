@@ -32,16 +32,12 @@ cp "$engine" lib/arm64-v8a/libtianming_local.so
 cp "$llama/LICENSE" assets/public/vendor/models/llama.cpp-LICENSE.txt
 cp "${APACHE_LICENSE_FILE:-/usr/share/common-licenses/Apache-2.0}" assets/public/vendor/models/Qwen3-LICENSE.txt
 ln -s "$model" assets/public/vendor/models/Qwen3.5-4B-Q4_K_S.gguf
-web_files=(
-  index.html tm-court-meter.js tm-endturn-ai-infer.js tm-endturn-core.js
-  tm-endturn-mode-contract.js tm-endturn-pipeline-steps.js tm-endturn-validity.js
-  tm-help-social.js tm-keju-runtime.js tm-local-inference.js tm-wendui.js
-)
+source "$repo/mobile/native-inference/web-files.sh"
 replace=(assets/capacitor.plugins.json)
 add=(assets/capacitor.plugins.json classes6.dex assets/public/vendor/models/llama.cpp-LICENSE.txt assets/public/vendor/models/Qwen3-LICENSE.txt)
 for name in "${web_files[@]}"; do
   cp "$repo/web/$name" "assets/public/$name"
-  [[ "$name" == tm-local-inference.js ]] || replace+=("assets/public/$name")
+  [[ "$name" == tm-local-inference.js || "$name" == tm-network-policy.js ]] || replace+=("assets/public/$name")
   add+=("assets/public/$name")
 done
 python3 - "$baseline" <<'PYTHON'

@@ -14,12 +14,23 @@ offset=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["modelOf
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 unzip -q "$apk" 'assets/public/*' -x '*.gguf' -d "$stage"
+if [[ ${W02_OVERLAY:-0} == 1 ]]; then
+  source "$testdir/../web-files.sh"
+  for file in "${web_files[@]}"; do
+    cp "$testdir/../../../web/$file" "$stage/assets/public/$file"
+  done
+  export REQUIRE_ZERO_EGRESS=1
+fi
 status=0
 for profile in empty saved; do
+  if [[ ${W02_OVERLAY:-0} == 1 ]]; then
+    export START_ONLINE=0
+    if [[ $profile == saved ]]; then export START_ONLINE=1; fi
+  fi
   args=("$stage/assets/public" "$apk" "$offset" "$2" "$3" "$out" "$profile")
   timeout 360 node "$testdir/replay.cjs" "${args[@]}" || status=1
   if [[ -s "$out/$profile.save.json.gz" ]]; then
-    timeout 180 node "$testdir/replay.cjs" "${args[@]}" reload || status=1
+    START_ONLINE=0 timeout 240 node "$testdir/replay.cjs" "${args[@]}" reload || status=1
   else
     status=1
   fi

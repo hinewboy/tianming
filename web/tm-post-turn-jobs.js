@@ -581,6 +581,7 @@ function _launchPostTurnJobs() {
   var jobs = [];
   // 同步任务（不涉及 AI 调用）
   try { _updateFactionArcs(); } catch(e) { _dbg('[PostTurn] factionArcs:', e); }
+  if (globalThis.TMNetwork && globalThis.TMNetwork.blocked()) return;
   // 异步 AI 任务
   if (jobTurn % 5 === 0) jobs.push({ id: 'l2_ai', fn: async function(lease) {
     await _awaitPostTurnJobsById(['sc25', 'sc28']);

@@ -47,6 +47,23 @@ public final class LocalInferencePlugin extends Plugin {
 
     private static native boolean loadModel(byte[] path, long offset);
     private static native byte[] previewBytes();
+    private static final Object LOCK = new Object();
+    private static String pending = "";
+    private static boolean cancelled;
+    private static native void setCancelled(boolean value);
+
+    @PluginMethod
+    public void cancel(PluginCall call) {
+        String id = call.getString("id", "");
+        synchronized (LOCK) {
+            if (!id.isEmpty() && id.equals(pending)) {
+                cancelled = true;
+                if (id.equals(active)) setCancelled(true);
+            }
+        }
+        call.resolve();
+    }
+
     private static volatile String active = "";
     private static native byte[] generate(byte[] prompt, int limit, int threads, int budget, int mode);
     private static native void unload();
@@ -68,6 +85,7 @@ public final class LocalInferencePlugin extends Plugin {
             return;
         }
         final String id = call.getString("id", "");
+        synchronized (LOCK) { pending = id; cancelled = false; }
         WORKER.execute(() -> {
             boolean libraryLoaded = false;
             try {
@@ -80,17 +98,24 @@ public final class LocalInferencePlugin extends Plugin {
                         throw new IOException("Cannot map Qwen3.5");
                     }
                 }
-                active = id;
+                synchronized (LOCK) {
+                    if (cancelled) throw new IOException("Cancelled");
+                    setCancelled(false);
+                    active = id;
+                }
                 int threads = Math.min(4, Math.max(1, Runtime.getRuntime().availableProcessors() / 2));
                 byte[] answer = generate(prompt.getBytes(StandardCharsets.UTF_8), limit, threads, budget, mode);
                 JSObject result = new JSObject();
                 result.put("text", new String(answer, StandardCharsets.UTF_8));
                 result.put("mode", mode);
-                call.resolve(result);
+                synchronized (LOCK) {
+                    if (cancelled) throw new IOException("Cancelled");
+                    call.resolve(result);
+                }
             } catch (Exception | LinkageError error) {
                 call.reject("Local inference unavailable");
             } finally {
-                active = "";
+                synchronized (LOCK) { pending = ""; active = ""; }
                 if (libraryLoaded) idleUnload = WORKER.schedule(LocalInferencePlugin::unload, 180, TimeUnit.SECONDS);
                 BUSY.set(false);
             }

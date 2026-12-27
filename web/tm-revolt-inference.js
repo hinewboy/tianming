@@ -33,7 +33,7 @@
     } catch (_) {}
   }
   function _aiOn() {
-    try { return typeof global.callAI === 'function'; } catch (_) { return false; }
+    try { return !(globalThis.TMNetwork && globalThis.TMNetwork.blocked()) && typeof global.callAI === 'function'; } catch (_) { return false; }
   }
   function enabled() {
     return true; // 民变实体及其后果属于正式玩法。

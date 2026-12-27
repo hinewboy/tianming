@@ -136,7 +136,7 @@ function generateMemorials(){
     var _scMems = (GM.memorials||[]).filter(function(m){ return m && m._sid; });
     if(_scMems.length){ GM.memorials = _memMergeTaskReports(_scMems); renderMemorials(); return; }
   }
-  if(P.ai.key){ genMemorialsAI(count); return; }
+  if(!(globalThis.TMNetwork && globalThis.TMNetwork.blocked()) && P.ai.key){ genMemorialsAI(count); return; }
   // 无AI：不再凭空生成空占位奏疏（原「<官>奏报：臣以为当务之急…」无实义·只会塞满空奏疏）。
   //   保留剧本预置(若有)·否则留空——等玩家配置 AI 或由剧本作者预置开局奏疏。
   GM.memorials = _memMergeTaskReports((GM.memorials||[]).filter(function(m){ return m && m._sid; }));

@@ -1646,6 +1646,8 @@ function _tmRestoreLoadTransaction(txn) {
 }
 
 function fullLoadGame(data, loadOptions) {
+  if (window.TMNetwork) TMNetwork.cancelCloud();
+  if (window.TM && TM.localInference && TM.localInference.cancelAll) TM.localInference.cancelAll();
   if (typeof window !== 'undefined' && window._tmActiveLoadTransaction) {
     return Promise.reject(new Error('已有读档正在完成，请稍候再切换存档'));
   }

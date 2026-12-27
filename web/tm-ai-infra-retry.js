@@ -107,13 +107,14 @@ async function _aiWithStreamScope(opts, execute) {
   if (opts.onChunk) scoped.onChunk = function(text) { guard(); return opts.onChunk(text); };
   if (opts.onDone) scoped.onDone = function(text) { guard(); return opts.onDone(text); };
   try {
+    var releaseNetwork = globalThis.TMNetwork && globalThis.TMNetwork.track({abort:abort});
     if (opts.signal) { opts.signal.addEventListener('abort', external, { once: true }); if (opts.signal.aborted) external(); }
     guard();
     if (Number.isFinite(timeout)) timer = setTimeout(function() { var e = new Error('达到明确设置的完整响应最大等待时间'); e.code = 'AI_REQUEST_DEADLINE'; e.name = 'TimeoutError'; abort(e); }, timeout);
     var result = await Promise.race([Promise.resolve().then(function() { guard(); return execute(scoped); }), deadline]);
     guard(); if (diag) diag.requestEnd(ticket, null); return result;
   } catch (e) { abort(e); if (diag) diag.requestEnd(ticket, e); throw e; }
-  finally { clearTimeout(timer); if (diag && diag.unbindRequest) diag.unbindRequest(ticket, ctrl); if (opts.signal) opts.signal.removeEventListener('abort', external); }
+  finally { if (releaseNetwork) releaseNetwork(); clearTimeout(timer); if (diag && diag.unbindRequest) diag.unbindRequest(ticket, ctrl); if (opts.signal) opts.signal.removeEventListener('abort', external); }
 }
 
 function _aiConfiguredCallOptions(opts) {
@@ -165,15 +166,18 @@ function _aiRetryDelay(response, attempt) {
   return Math.floor(upper * (0.5 + Math.random() * 0.5));
 }
 async function _aiBudgetedRetryWait(ms, signal, budget) {
+  if (globalThis.TMNetwork) globalThis.TMNetwork.assertOnline();
   if (budget && (Date.now() + ms >= budget.deadlineAt || budget.attempts >= budget.maxAttempts)) throw _aiRetryBudgetError();
   return _aiWaitForRetry(ms, signal);
 }
 async function _aiFetchWithRetry(url, body, signal, opts) {
+  if (globalThis.TMNetwork) globalThis.TMNetwork.assertOnline();
   var recovery = globalThis.TM && globalThis.TM.Endturn && globalThis.TM.Endturn.ResponseRecovery;
   var execute = function(next) { return _aiFetchWithRetryUncached(url, body, signal, next); };
   return recovery && !(opts && opts._recoveryValidationRetry) ? recovery.jsonRequest(url, body, signal, opts, execute) : execute(opts);
 }
 async function _aiFetchWithRetryUncached(url, body, signal, opts) {
+  if (globalThis.TMNetwork) globalThis.TMNetwork.assertOnline();
   if (globalThis.TM && TM.RecoveryAdapters) opts = TM.RecoveryAdapters.beginNormal(opts);
   opts = _aiConfiguredCallOptions(opts);
   var retries = Number(opts.maxRetries); if (!Number.isFinite(retries)) retries = 3;
@@ -197,6 +201,7 @@ async function _aiFetchWithRetryUncached(url, body, signal, opts) {
   opts._requestTicket = ticket;
   opts._requestGuard = check;
   try {
+    var releaseNetwork = globalThis.TMNetwork && globalThis.TMNetwork.track(ctrl);
     cancel = function() { ctrl.abort(signal.reason || _aiCancelledError(signal)); };
     if (signal) { signal.addEventListener('abort', cancel, { once: true }); if (signal.aborted) cancel(); }
     var explicitTotal = _aiTotalResponseTimeout(opts);
@@ -208,7 +213,7 @@ async function _aiFetchWithRetryUncached(url, body, signal, opts) {
     if (globalThis.TM && TM.RecoveryAdapters) TM.RecoveryAdapters.markResponse(result, opts);
     return result;
   } catch (e) { if (e && typeof e === 'object') e._aiRetryExhausted = true; if (diag) diag.requestEnd(ticket, e); throw e; }
-  finally { clearTimeout(timer); if (diag && diag.unbindRequest) diag.unbindRequest(ticket, ctrl); if (signal && cancel) signal.removeEventListener('abort', cancel); }
+  finally { if (releaseNetwork) releaseNetwork(); clearTimeout(timer); if (diag && diag.unbindRequest) diag.unbindRequest(ticket, ctrl); if (signal && cancel) signal.removeEventListener('abort', cancel); }
 }
 
 // 默认按输出体量取 30–200s 首响应期限；收到成功响应头即清除。
@@ -237,8 +242,11 @@ function _aiErrorIsTerminal(error) {
 function _aiWaitForRetry(ms, signal) {
   return new Promise(function(resolve, reject) {
     if (signal && signal.aborted) { reject(_aiCancelledError(signal)); return; }
+    var release = globalThis.TMNetwork && globalThis.TMNetwork.track({
+      abort:function (error) { cleanup(); reject(error); }
+    });
     var timer;
-    function cleanup() { clearTimeout(timer); if (signal) signal.removeEventListener('abort', cancel); }
+    function cleanup() { if (release) release(); clearTimeout(timer); if (signal) signal.removeEventListener('abort', cancel); }
     function cancel() { cleanup(); reject(_aiCancelledError(signal)); }
     timer = setTimeout(function() { cleanup(); resolve(); }, ms);
     if (signal) signal.addEventListener('abort', cancel, { once:true });
@@ -272,6 +280,7 @@ function _tmAINativePlatform() {
   return !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
 }
 async function _tmAIFetch(resource, options) {
+  if (globalThis.TMNetwork) globalThis.TMNetwork.assertOnline();
   options = options || {};
   if (!_tmAINativePlatform()) return fetch(resource, options);
   var cap = window.Capacitor, headers = new Headers(options.headers || {});
@@ -312,9 +321,10 @@ async function _tmAIFetch(resource, options) {
   if (data != null) nativeOptions.data = data;
   var timer, abort, settled = false;
   return new Promise(function(resolve, reject) {
-    function cleanup() { clearTimeout(timer); if (signal) signal.removeEventListener('abort', abort); }
+    function cleanup() { if (release) release(); clearTimeout(timer); if (signal) signal.removeEventListener('abort', abort); }
     function finish(error, value) { if (settled) return; settled = true; cleanup(); if (error) reject(error); else resolve(value); }
     abort = function() { finish(cancelled()); };
+    var release = globalThis.TMNetwork && globalThis.TMNetwork.track({abort:abort});
     if (!completeWait || explicitTotal > 0) timer = setTimeout(function() {
       var e = failure('AI_TIMEOUT', '手机端 API 请求超时（' + Math.round(timeoutMs / 1000) + '秒）');
       e.name = 'TimeoutError'; e.timeoutMs = timeoutMs; finish(e);
@@ -322,7 +332,9 @@ async function _tmAIFetch(resource, options) {
     if (signal) { signal.addEventListener('abort', abort, { once: true }); if (signal.aborted) { abort(); return; } }
     // The plugin has no cancel API: reject locally, ignore late results, and bound
     // native connect/read waits. Never retry via browser fetch after sending a POST.
-    Promise.resolve().then(function() { if (!settled) return request(nativeOptions); }).then(function(result) {
+    Promise.resolve().then(function() { if (settled) return;
+      if (globalThis.TMNetwork) globalThis.TMNetwork.noteNative();
+      return request(nativeOptions); }).then(function(result) {
       if (settled) return;
       if (!result || !Number.isInteger(result.status) || result.status < 200 || result.status > 599) {
         throw failure('AI_MOBILE_RESPONSE', '手机端联网组件返回了无效的 HTTP 响应');

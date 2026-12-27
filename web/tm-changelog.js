@@ -40,7 +40,7 @@
     var cacheV = window._TM_CACHE_V || Date.now();
     var remoteUrl = window.TM_REMOTE_CHANGELOG_URL || REMOTE_CHANGELOG_URL;
     _loading = Promise.all([
-      _fetchJson(remoteUrl + '?v=' + cacheV, { cache: 'no-store' }),
+      (globalThis.TMNetwork && globalThis.TMNetwork.blocked()) ? null : _fetchJson(remoteUrl + '?v=' + cacheV, { cache: 'no-store' }),
       _fetchJson('changelog.json?v=' + cacheV)
     ]).then(function(list) {
         // 优先最新版本／日期，最后比较条数；旧服务器的长历史不能覆盖新版随包邸报。
