@@ -2427,14 +2427,21 @@ async function sendWendui(){
       if (localDialogue) {
         var localWorld = GM, localTurn = GM.turn, localEpoch = _wdTargetEpoch;
         var latestChronicle = (GM.shijiHistory || []).slice(-1)[0];
+        var waitingBubble = streamDiv.querySelector('#wd-stream-text');
+        var began = Date.now();
+        function showElapsed() {
+          if (waitingBubble) waitingBubble.textContent = '本地深度推理中 · ' + Math.floor((Date.now() - began) / 1000) + ' 秒';
+        }
+        showElapsed();
+        var waitingTimer = setInterval(showElapsed, 1000);
         var localReply = await localModel.reply({
           character: ch, message: msg, variables: GM.vars,
-          history: GM.wenduiHistory[name].slice(-4, -1).filter(function (entry) {
+          history: GM.wenduiHistory[name].slice(-6, -1).filter(function (entry) {
             return entry && (entry.role === 'player' || entry.role === 'npc') &&
               !entry._histConflict && !(typeof _tmWenduiEntryConflict === 'function' && _tmWenduiEntryConflict(entry, GM));
           }),
           chronicle: latestChronicle && latestChronicle.shizhengji
-        });
+        }).finally(function () { clearInterval(waitingTimer); });
         if (localWorld === GM && localTurn === GM.turn && localEpoch === _wdTargetEpoch &&
             GM.wenduiTarget === name && findCharByName(name) === ch && !ch.dead && ch.alive !== false) {
           if (localReply) rawReply = JSON.stringify(localReply);

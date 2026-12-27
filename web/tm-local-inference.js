@@ -31,14 +31,14 @@
     var result = Promise.resolve().then(function () {
       return root.Capacitor.Plugins.LocalInference.complete({
         prompt: '<|im_start|>system\n' + system + '<|im_end|>\n<|im_start|>user\n' +
-          question + '<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n',
+          question + '<|im_end|>\n<|im_start|>assistant\n<think>\n' + (mode === 1 ? '' : '\n</think>\n\n'),
         limit: limit,
-        budgetMs: Math.min(timeout, 25000),
+        budgetMs: mode === 1 ? 180000 : Math.min(timeout, 25000),
         mode: mode
       });
     }).then(function (response) {
       if (response.mode !== mode) return '';
-      return snippet(String(response.text || '').split('<|')[0], 240);
+      return snippet(String(response.text || '').split('<|')[0], 1200);
     }).catch(function () {
       return '';
     }).finally(function () {
@@ -55,8 +55,19 @@
 
   async function reply(request) {
     var person = request.character;
-    var history = request.history.slice(-3).map(function (entry) {
-      return (entry.role === 'player' ? '帝：' : '臣：') + snippet(entry.content, 34);
+    var current = snippet(request.message, 400);
+    // Keep context for follow-ups, omit unrelated speeches on a subject change.
+    var recent = request.history.slice(-5);
+    var followUp = /刚才|方才|接着|继续|还有|再说|此事|那么|怎么做|为何|为什么|上次|刚刚|那|呢|他|她|它|详细|具体/.test(current);
+    var related = recent.some(function (entry) {
+      var prior = snippet(entry.content, 200);
+      for (var i = 1; i < current.length; i++) {
+        if (prior.includes(current.slice(i - 1, i + 1))) return true;
+      }
+      return false;
+    });
+    var history = (followUp || related ? recent : []).map(function (entry) {
+      return (entry.role === 'player' ? '帝：' : '臣：') + snippet(entry.content, 80);
     }).join('；');
     var title = snippet(person.officialTitle || person.title, 24);
     var location = snippet(person.location, 20);
@@ -71,14 +82,17 @@
     });
     var answer = await complete(
       '扮演朝臣' + snippet(person.name, 16) +
-      '。按身份和性情回应，可陈见解或建议。格式：语气编号|台词。0平常、1嘉许、2责斥、3宽慰。',
-      facts.join('；') + '。史记：' + snippet(request.chronicle, 44) +
-      '。前情：' + history + '。皇帝问：' + snippet(request.message, 100),
-      64, 40000, 1);
+      '。只说本人的话，不写动作旁白，只回答皇帝最新的问题，避免重复开场和套话。闲聊可短至几字。议政时结合已知情况，权衡利弊，提出具体对策和风险，复杂问题宜展开至100至200字。未知军情按假设分析。最终仅输出语气编号|中文台词。0平常、1嘉许、2责斥、3宽慰。\n' +
+      facts.join('；') + '。史记：' + snippet(request.chronicle, 120) +
+      (history ? '。相关前情：' + history : ''), current,
+      384, 210000, 1);
     var match = /^([0-3])\|(.+)$/.exec(answer);
     if (!match || !/[\u3400-\u9fff]/.test(match[2])) return null;
     var effects = [[0, 0], [1, 0], [-1, 1], [0, -1]];
     var text = match[2].trim();
+    // Prefer the last complete sentence if generation exhausted its budget.
+    var finished = /^([\s\S]*[。？！!?]["”」]?)/.exec(text);
+    if (finished && finished[1].length >= 12) text = finished[1];
     var question = request.message;
     // Report facts owned by the current save rather than trusting generated names or amounts.
     if (title && /何职|官居何|官职.{0,4}(什么|为何)|担任什么/.test(question)) {
