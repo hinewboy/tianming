@@ -1,0 +1,32 @@
+{
+  "files": 602,
+  "scenarios": {
+    "sc-tianqi7-1627": {
+      "regions": 307,
+      "flags": {
+        "coarse": 10
+      }
+    },
+    "sc-tang840-840": {
+      "regions": 575,
+      "flags": {}
+    },
+    "sc-jianyan1-1127-shaosong": {
+      "regions": 566,
+      "flags": {}
+    }
+  },
+  "mismatch": [],
+  "matches": {
+    "model": 5,
+    "key": 72,
+    "ai": 85,
+    "http": 31,
+    "native": 6,
+    "endpoint": 22,
+    "networkFlag": 2
+  },
+  "sha256": "19951af6f47ecff761f0ce24ed68f23d8e8cee17caec2c9376f2c169127b3f89",
+  "compared": 48,
+  "modelOffset": 1589564160
+}

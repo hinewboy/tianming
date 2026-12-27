@@ -1,0 +1,64 @@
+{
+  "profile": "saved",
+  "external": {
+    "boot https://api.themisfitserspeople.top/tianming/changelog.json": 1,
+    "boot https://api.themisfitserspeople.top/tianming/capgo/latest.json": 1
+  },
+  "model": [
+    {
+      "stage": "dialogue",
+      "mode": 1,
+      "ms": 33210,
+      "chars": 21
+    },
+    {
+      "stage": "turn",
+      "mode": 2,
+      "ms": 18395,
+      "chars": 0
+    }
+  ],
+  "errors": [],
+  "nativeSites": {
+    "newGame _tmAIFetch ": 10,
+    "newGame mock ": 10,
+    "newGame callAISmart ": 5,
+    "newGame callAI ": 5,
+    "dialogue _tmAIFetch ": 3,
+    "dialogue mock ": 3,
+    "dialogue callAISmart ": 2,
+    "dialogue callAI ": 2,
+    "turn callAI ": 23,
+    "turn _tmAIFetch ": 5,
+    "turn mock ": 5,
+    "turn callAIMessages ": 1,
+    "turn callAISmart ": 2
+  },
+  "start": {
+    "turn": 1,
+    "cloudKeyConfigured": true,
+    "ms": 22559
+  },
+  "dialogue": {
+    "ms": 33487,
+    "source": "local-model",
+    "chars": 19
+  },
+  "turn": {
+    "turn": 2,
+    "history": 1,
+    "council": false,
+    "ms": 59904
+  },
+  "snapshotBytes": 42945573,
+  "map": {
+    "regions": 307,
+    "unique": 307,
+    "rendered": 307,
+    "missing": [],
+    "band": "prefecture",
+    "panel": 1
+  },
+  "nativeAttempts": 18,
+  "completed": true
+}

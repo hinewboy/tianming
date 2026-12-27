@@ -1,0 +1,18 @@
+{
+  "profile": "saved",
+  "external": {
+    "boot https://api.themisfitserspeople.top/tianming/changelog.json": 1,
+    "reload https://api.themisfitserspeople.top/tianming/capgo/latest.json": 1
+  },
+  "model": [],
+  "errors": [],
+  "restore": {
+    "turn": 2,
+    "sid": "sc-tianqi7-1627",
+    "history": 1,
+    "actors": 217,
+    "dialogue": true
+  },
+  "nativeAttempts": 0,
+  "completed": true
+}

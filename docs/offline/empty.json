@@ -1,0 +1,52 @@
+{
+  "profile": "empty",
+  "external": {
+    "boot https://api.themisfitserspeople.top/tianming/changelog.json": 1,
+    "boot https://api.themisfitserspeople.top/tianming/capgo/latest.json": 1
+  },
+  "model": [
+    {
+      "stage": "dialogue",
+      "mode": 1,
+      "ms": 33742,
+      "chars": 26
+    },
+    {
+      "stage": "turn",
+      "mode": 2,
+      "ms": 18170,
+      "chars": 1
+    }
+  ],
+  "errors": [],
+  "start": {
+    "turn": 1,
+    "cloudKeyConfigured": false,
+    "ms": 31278
+  },
+  "dialogue": {
+    "ms": 34067,
+    "source": "local-model",
+    "chars": 24
+  },
+  "turn": {
+    "turn": 2,
+    "history": 1,
+    "council": true,
+    "ms": 57572
+  },
+  "snapshotBytes": 42993617,
+  "court": {
+    "placeholders": 2
+  },
+  "map": {
+    "regions": 307,
+    "unique": 307,
+    "rendered": 307,
+    "missing": [],
+    "band": "prefecture",
+    "panel": 1
+  },
+  "nativeAttempts": 0,
+  "completed": true
+}

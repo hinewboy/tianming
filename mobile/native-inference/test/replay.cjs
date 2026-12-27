@@ -1,0 +1,256 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium, devices } = require('playwright');
+// Synthetic profiles only. Never load a real player profile in this harness.
+const [web,apk,offset,cp,lib,out,profile] = process.argv.slice(2);
+assert.ok(['empty','saved'].includes(profile));
+const variant=process.argv[9]||'normal';
+assert.ok(['reload','normal','fault'].includes(variant));
+const reload=variant==='reload';
+function checkEgress(){
+  if(process.env.REQUIRE_ZERO_EGRESS!=='1') return;
+  assert.deepEqual(report.external,{});
+  assert.equal(report.nativeAttempts,0);
+  assert.ok(!report.sockets);
+}
+const root = path.resolve(web);
+const report = {profile, external:{}, model:[], errors:[]};
+fs.mkdirSync(out,{recursive:true});
+const started = Date.now();
+function write() {
+  fs.writeFileSync(path.join(out,profile+(variant==='normal'?'':'.'+variant)+'.json'),JSON.stringify(report,null,2)+'\n');
+}
+const { spawn } = require('node:child_process');
+const { createInterface } = require('node:readline');
+const model = variant!=='normal'?null:spawn('java', ['-cp',cp,'com.tianming.history.LocalInferencePlugin',lib,apk,offset],
+  {stdio:['pipe','pipe','inherit']});
+const replies = model && createInterface({input:model.stdout})[Symbol.asyncIterator]();
+const mime = {
+  '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html',
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm',
+  '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2',
+};
+const server = http.createServer((req, res) => {
+  const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  const file = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
+  if (!file.startsWith(root + path.sep)) return res.writeHead(403).end();
+  res.setHeader('Content-Type', mime[path.extname(file)] || 'application/octet-stream');
+  fs.createReadStream(file).on('error', () => res.writeHead(404).end()).pipe(res);
+});
+(async () => {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({...devices['Pixel 7'],serviceWorkers:'block'});
+    let stage='boot';
+    await context.exposeFunction('runJNI', async ({mode,limit,budgetMs,prompt}) => {
+      if(!model) {
+        report.model.push({stage,mode,rejected:true});
+        throw Error('W01 model unavailable');
+      }
+      const t=Date.now();
+      model.stdin.write([mode,limit,budgetMs,Buffer.from(prompt).toString('base64')].join(' ')+'\n');
+      const line=await replies.next();
+      assert.match(line.value||'',/^result:/);
+      const text=Buffer.from(line.value.slice(7),'base64').toString();
+      report.model.push({stage,mode,ms:Date.now()-t,chars:text.length});
+      return {mode,text};
+    });
+    await context.exposeFunction('recordNative', (site,frames)=>{
+      // Record script line numbers only, never URL parameters, payloads or credentials.
+      report.nativeSites ||= {};
+      const k=stage+' '+site+' '+frames.join(' ');
+      report.nativeSites[k]=(report.nativeSites[k]||0)+1;
+    });
+    await context.addInitScript(saved => {
+      Object.defineProperty(navigator,'onLine',{value:false});
+      if(saved) localStorage.setItem('tm_api',JSON.stringify({key:'synthetic-offline',url:'https://w01.invalid/v1',model:'offline-test'}));
+      window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',
+        isPluginAvailable:n=>n==='LocalInference',Plugins:{
+          CapacitorUpdater:{notifyAppReady:async()=>{},download:async()=>{throw Error('blocked');}},
+          CapacitorHttp:{request:async options=>{
+            window.nativeAttempts=(window.nativeAttempts||0)+1;
+            const frames=(new Error().stack.replace(/\.js\?[^:\s)]+:/g,'.js:').match(/[a-zA-Z0-9_-]+\.js:\d+/g)||[]).slice(0,9);
+            await window.recordNative(new URL(options.url).hostname==='w01.invalid'?'mock':'other',frames);
+            throw Error('blocked');
+          }},
+          LocalInference:{complete:r=>window.runJNI(r)}}};
+    },profile==='saved');
+    await context.routeWebSocket('**/*',socket=>{report.sockets=(report.sockets||0)+1;socket.close();});
+    await context.route(url=>url.origin!==origin,route=>{
+      const u=new URL(route.request().url());
+      const k=stage+' '+u.origin+u.pathname;
+      report.external[k]=(report.external[k]||0)+1;
+      return route.abort('internetdisconnected');
+    });
+    const page=await context.newPage();
+    page.on('pageerror',e=>report.errors.push(e.name));
+    await page.goto(origin, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => typeof document.getElementById('btn-new-game').onclick === 'function');
+    assert.equal(await page.locator('meta[name="tm-version"]').getAttribute('content'), '1.3.5.3');
+    assert.equal(await page.evaluate(() => TM.platform.kind), 'capacitor');
+    await page.evaluate(()=>{
+      for(const fn of ['_tmAIFetch','callAI','callAISmart','callAIMessages']) {
+        const original=window[fn];
+        if(typeof original!=='function') continue;
+        window[fn]=function(...args){
+          const stack=new Error().stack.replace(/\.js\?[^:\s)]+:/g,'.js:').match(/[a-zA-Z0-9_-]+\.js:\d+/g)||[];
+          window.recordNative(fn,stack.slice(0,8)).catch(()=>{});
+          return original.apply(this,args);
+        };
+      }
+    });
+    if(reload) {
+      stage='reload';
+      const archive=fs.readFileSync(path.join(out,profile+'.save.json.gz'));
+      await page.route(origin+'/w01-archive',r=>r.fulfill({body:archive,contentType:'application/gzip'}));
+      page.on('dialog',d=>d.accept());
+      report.restore=await page.evaluate(async()=>{
+        const raw=await fetch('/w01-archive');
+        const save=await new Response(raw.body.pipeThrough(new DecompressionStream('gzip'))).json();
+        if(save.P.ai?.key) throw Error('Unexpected credentials');
+        await fullLoadGame({gameState:save},{source:"w01-reload"});
+        return {turn:GM.turn,sid:GM.sid,history:GM.shijiHistory.length,actors:GM.chars.length,
+          dialogue:Object.values(GM.wenduiHistory).flat().some(x=>x.source==='local-model')};
+      });
+      assert.equal(report.restore.turn,2);
+      assert.equal(report.restore.sid,'sc-tianqi7-1627');
+      assert.ok(report.restore.dialogue && report.restore.history>0 && report.restore.actors>0);
+      assert.deepEqual(report.errors,[]);
+      report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
+      report.completed=true;
+      checkEgress();
+      return;
+    }
+    await page.locator('#btn-new-game').click();
+    await page.locator('.scn-page-title', { hasText: '选 择 剧 本' }).first().waitFor();
+    await page.getByText(/天启七年/).first().waitFor();
+    await page.waitForSelector('#tm-changelog-ov', {state:'attached', timeout:10000}).catch(() => null);
+    await page.evaluate(() => { if (window.TM_Changelog) TM_Changelog.markRead(); });
+    page.on('dialog', dialog => dialog.accept());
+    stage='newGame';
+    await page.evaluate(() => { startGame('sc-tianqi7-1627'); });
+    await page.locator('#tm-op-enter').click({timeout: 60000}).catch(()=>{});
+    await page.waitForFunction(() => GM.running && GM.sid === 'sc-tianqi7-1627', {timeout: 60000});
+    await page.locator('#tm-firstturn-guide button').filter({hasText:'开始临朝'}).click({timeout:2000}).catch(()=>{});
+    const start = await page.evaluate(() => ({ turn: GM.turn, cloudKeyConfigured: !!P.ai?.key }));
+    report.start={...start,ms:Date.now()-started};
+    assert.equal(start.cloudKeyConfigured,profile==='saved');
+    write();
+    stage='dialogue';
+    const dialogue = await page.evaluate(async () => {
+      const candidates = GM.chars.filter(ch => ch.name && ch.alive !== false && !ch.dead &&
+        ch.name !== P.playerInfo.characterName && ch.officialTitle && !_wdIsPlayerConsort(ch) && _wdIsPlayerSideChar(ch) &&
+        (!ch.location || _isSameLocation(ch.location, _getPlayerLocation())));
+      let ch;
+      for (const candidate of candidates) {
+        openWenduiModal(candidate.name, 'formal');
+        if (document.getElementById('wd-modal-input')) { ch = candidate; break; }
+      }
+      if (!ch) throw Error('No available courtier: ' + candidates.map(ch => ch.name));
+      const input = document.getElementById('wd-modal-input');
+      input.value='你今天吃饭了没有？';
+      const then=performance.now();
+      await sendWendui();
+      const row=GM.wenduiHistory[ch.name].at(-1);
+      return {ms:Math.round(performance.now()-then),source:row.source||row.role,chars:row.content.length,name:ch.name};
+    });
+    const {name,...meta}=dialogue;
+    report.dialogue=meta;
+    write();
+    stage='turn';
+    const turnStart=Date.now();
+    await page.evaluate(() => {
+      if(typeof closeWenduiModal==='function') closeWenduiModal();
+      window.endTurn();
+    });
+    assert.equal(await page.getByRole('button', {name:'本回合使用云端推演'}).count(), 0);
+    await page.evaluate(() => _postTurnCourtChoose(false));
+    try {
+      const deadline = Date.now() + 75000;
+      for (;;) {
+        const frame = await page.evaluate(() => ({turn:GM.turn,busy:GM.busy,pending:GM._endTurnCommitPending}));
+        if (frame.turn > start.turn && !frame.busy && !frame.pending) break;
+        if (Date.now() > deadline) throw Error('Local turn did not commit');
+        await page.waitForTimeout(250);
+      }
+    } catch (error) {
+      console.log(await page.evaluate(() => ({
+        turn:GM.turn, busy:GM.busy, pending:GM._endTurnCommitPending,
+        body:document.body.innerText.slice(-450),
+      })));
+      throw error;
+    }
+    report.turn=await page.evaluate(()=>({turn:GM.turn,history:GM.shijiHistory.length,
+      council:/朝廷召勉/.test(GM.shijiHistory.at(-1)?.shizhengji||'')}));
+    report.turn.ms=Date.now()-turnStart;
+    write();
+    if(variant==='fault'){
+      report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
+      assert.equal(report.turn.turn,start.turn+1);
+      assert.notEqual(meta.source,'local-model');
+      assert.deepEqual(report.errors,[]);
+      report.completed=true;
+      checkEgress();
+      return;
+    }
+    model?.kill();
+    stage='snapshot';
+    const snapshot=await page.evaluate(()=>{
+      const data=_buildSaveState({detach:true});
+      return JSON.stringify(data);
+    });
+    assert.ok(!snapshot.includes('synthetic-offline'));
+    assert.ok(snapshot.length>5000);
+    fs.writeFileSync(path.join(out,profile+'.save.json.gz'),require('node:zlib').gzipSync(snapshot));
+    report.snapshotBytes=Buffer.byteLength(snapshot);
+    stage='court';
+    if(profile==='empty') report.court=await page.evaluate(async name=>{
+      const old=[CY._ty2,CY._yq2,window.addCYBubble,window._cy_jishiAdd];
+      const lines=[];
+      try {
+        CY._ty2={topic:'赈济'};CY._yq2={opinions:{}};
+        window.addCYBubble=(_,line)=>lines.push(line);
+        window._cy_jishiAdd=()=>{};
+        await _ty2_genOneSpeech(name,1,[]);
+        await _yq2_oneAdvisorSpeak(name,1);
+        return {placeholders:lines.filter(l=>l.includes('臣以为……')).length};
+      }finally{[CY._ty2,CY._yq2,window.addCYBubble,window._cy_jishiAdd]=old;}
+    },name);
+    write();
+    stage='map';
+    await page.locator('button.map-scale[data-map-scale="prefecture"]').first().dispatchEvent('click',{timeout:5000});
+    await page.waitForTimeout(1200);
+    report.map=await page.evaluate(()=>{
+      const map=TMPhase8FormalBridge.map.getMapData();
+      const ids=map.regions.map(r=>r.id);
+      const rendered=new Set(Array.from(document.querySelectorAll('.tmf-region[data-region-id]'),x=>x.dataset.regionId));
+      const input=document.querySelector('#map-search');
+      input.value='顺天府';
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      return {regions:ids.length,unique:new Set(ids).size,rendered:rendered.size,
+        missing:ids.filter(id=>!rendered.has(id)),band:TMPhase8FormalBridge._state.mapScale};
+    });
+    write();
+    await page.locator('#map-search-results [data-region-id="ming-01-p01"]').first().dispatchEvent('click',{timeout:4000});
+    await page.waitForTimeout(800);
+    report.map.panel=await page.locator('.region-panel.show').filter({hasText:'顺天府'}).count();
+    report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
+    assert.equal(meta.source,'local-model');
+    assert.equal(report.turn.turn,start.turn+1);
+    assert.ok(report.turn.history>0);
+    assert.ok(report.map.panel);
+    assert.equal(report.map.band,'prefecture');
+    assert.deepEqual(report.map.missing,[]);
+    assert.deepEqual(report.errors,[]);
+    report.completed=true;
+    checkEgress();
+  } finally {
+    write();
+    await browser.close();
+    server.close(); model?.kill();
+  }
+})().catch(error => { console.error(error); model?.kill(); process.exit(1); });

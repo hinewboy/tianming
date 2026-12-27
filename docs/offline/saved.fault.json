@@ -1,0 +1,71 @@
+{
+  "profile": "saved",
+  "external": {
+    "boot https://api.themisfitserspeople.top/tianming/changelog.json": 1,
+    "newGame https://api.themisfitserspeople.top/tianming/capgo/latest.json": 1
+  },
+  "model": [
+    {
+      "stage": "dialogue",
+      "mode": 1,
+      "rejected": true
+    },
+    {
+      "stage": "turn",
+      "mode": 2,
+      "rejected": true
+    }
+  ],
+  "errors": [],
+  "nativeSites": {
+    "newGame _tmAIFetch tm-ai-infra-model-detect.js:296 tm-patches-start.js:669": 1,
+    "newGame mock tm-ai-infra-retry.js:300 tm-ai-infra-retry.js:325": 10,
+    "newGame _tmAIFetch tm-ai-infra-model-detect.js:357": 1,
+    "newGame _tmAIFetch tm-ai-infra-model-detect.js:398": 1,
+    "newGame _tmAIFetch tm-ai-infra-model-detect.js:464": 3,
+    "newGame callAISmart tm-keju-runtime.js:247 tm-patches-start.js:2210 tm-patches-start.js:1066": 1,
+    "newGame callAI tm-ai-infra.js:1152 tm-ai-infra.js:1196 tm-keju-runtime.js:247 tm-patches-start.js:2210 tm-patches-start.js:1066": 1,
+    "newGame _tmAIFetch tm-ai-infra.js:587 tm-ai-infra-retry.js:206": 4,
+    "newGame callAISmart tm-endturn-ai-helpers.js:164 tm-patches-start.js:1120 tm-patches-start.js:1137": 1,
+    "newGame callAI tm-ai-infra.js:1152 tm-ai-infra.js:1196 tm-endturn-ai-helpers.js:164 tm-patches-start.js:1120 tm-patches-start.js:1137": 1,
+    "newGame callAISmart tm-ai-planning.js:1712 tm-patches-start.js:1133 tm-patches-start.js:1137": 1,
+    "newGame callAI tm-ai-infra.js:1152 tm-ai-infra.js:1196 tm-ai-planning.js:1712 tm-patches-start.js:1133 tm-patches-start.js:1137": 1,
+    "newGame callAISmart tm-ai-planning.js:1804 tm-patches-start.js:1134 tm-patches-start.js:1137": 1,
+    "newGame callAI tm-ai-infra.js:1152 tm-ai-infra.js:1196 tm-ai-planning.js:1804 tm-patches-start.js:1134 tm-patches-start.js:1137": 1,
+    "newGame callAISmart tm-memorials.js:596 tm-memorials.js:139 tm-save-lifecycle.js:2948 tm-patches-start.js:1125 tm-patches-start.js:1137": 1,
+    "newGame callAI tm-ai-infra.js:1152 tm-ai-infra.js:1196 tm-memorials.js:596 tm-memorials.js:139 tm-save-lifecycle.js:2948 tm-patches-start.js:1125 tm-patches-start.js:1137": 1,
+    "dialogue _tmAIFetch tm-ai-infra.js:587 tm-ai-infra-retry.js:206": 1,
+    "dialogue mock tm-ai-infra-retry.js:300 tm-ai-infra-retry.js:325": 1,
+    "turn callAIMessages tm-party-class-llm-calibrator.js:628 tm-party-class-llm-calibrator.js:1338 tm-party-class-llm-calibrator.js:1482 tm-endturn-core.js:300 tm-endturn-core.js:615 tm-endturn-core.js:815 tm-endturn-core.js:350": 1,
+    "turn _tmAIFetch tm-ai-infra.js:587 tm-ai-infra-retry.js:206": 2,
+    "turn mock tm-ai-infra-retry.js:300 tm-ai-infra-retry.js:325": 2,
+    "turn callAISmart tm-char-arcs.js:164 tm-char-arcs.js:286 tm-endturn-pipeline-steps.js:212 tm-endturn-pipeline-steps.js:207 tm-endturn-pipeline-steps.js:211 tm-endturn-pipeline-executor.js:71 tm-endturn-pipeline-executor.js:119 tm-endturn-core.js:838": 1,
+    "turn callAI tm-ai-infra.js:1152 tm-ai-infra.js:1196 tm-char-arcs.js:164 tm-char-arcs.js:286 tm-endturn-pipeline-steps.js:212 tm-endturn-pipeline-steps.js:207 tm-endturn-pipeline-steps.js:211 tm-endturn-pipeline-executor.js:71": 1,
+    "turn callAI tm-border-invasion.js:330 tm-border-invasion.js:174 tm-post-turn-jobs.js:533 tm-post-turn-jobs.js:432": 1,
+    "turn callAI tm-revolt-inference.js:221 tm-revolt-inference.js:435 tm-post-turn-jobs.js:533 tm-post-turn-jobs.js:432": 17,
+    "turn callAI tm-party-inference.js:246 tm-party-inference.js:455 tm-party-inference.js:474 tm-post-turn-jobs.js:533 tm-post-turn-jobs.js:432": 1,
+    "turn callAI tm-keju-school-network.js:1025 tm-keju-school-network.js:1053 tm-endturn-pipeline-steps.js:896 tm-endturn-pipeline-executor.js:71 tm-endturn-pipeline-executor.js:119 tm-endturn-core.js:838 tm-endturn-core.js:350": 1,
+    "turn callAISmart tm-memorials.js:596 tm-memorials.js:139 tm-save-lifecycle.js:2948 tm-endturn-render.js:634 tm-endturn-core.js:706 tm-endturn-core.js:1067 tm-endturn-core.js:350": 1,
+    "turn callAI tm-ai-infra.js:1152 tm-ai-infra.js:1196 tm-memorials.js:596 tm-memorials.js:139 tm-save-lifecycle.js:2948 tm-endturn-render.js:634 tm-endturn-core.js:706 tm-endturn-core.js:1067": 1,
+    "turn callAISmart tm-char-arcs.js:164 tm-char-arcs.js:257": 1,
+    "turn callAI tm-ai-infra.js:1152 tm-ai-infra.js:1196 tm-char-arcs.js:164 tm-char-arcs.js:257": 1
+  },
+  "start": {
+    "turn": 1,
+    "cloudKeyConfigured": true,
+    "ms": 18021
+  },
+  "dialogue": {
+    "ms": 139,
+    "source": "player",
+    "chars": 9
+  },
+  "turn": {
+    "turn": 2,
+    "history": 1,
+    "council": false,
+    "ms": 28321
+  },
+  "nativeAttempts": 13,
+  "completed": true
+}
