@@ -14,19 +14,38 @@ const input = { character: { name: '孙承宗' }, history: [{role:"npc", content
 async function test() {
   const model = window.TM.localInference;
   assert.equal((await model.reply(input)).reply, '吃过了。');
-  assert.ok(sent.prompt.endsWith('<think>\n'));
-  assert.ok(!sent.prompt.includes('</think>'));
+  assert.ok(sent.prompt.includes('</think>'));
   assert.ok(!sent.prompt.includes('山海关'));
   await model.reply({...input, message:'继续说。'});
   assert.ok(sent.prompt.includes('山海关'));
   assert.equal(sent.mode, 1);
-  assert.equal(sent.limit, 384);
-  assert.equal(sent.budgetMs, 180000);
+  assert.equal(sent.limit, 160);
+  assert.equal(sent.budgetMs, 60000);
   const long = '守关先要保住粮道。'.repeat(20);
-  response = '1|' + long + '尚须';
-  const reply = await model.reply({...input, message:'如何守关？'});
+  response = '1|' + long;
+  const reply = await model.reply({...input, message:'详陈如何守关？'});
   assert.equal(reply.reply, long);
-  assert.equal(reply.loyaltyDelta, 1);
+  assert.equal(reply.loyaltyDelta, 0);
+  assert.equal(sent.mode, 3);
+  assert.ok(sent.prompt.endsWith('<think>\n'));
+  assert.equal((await model.reply({...input, message:'有功，当赏！'})).loyaltyDelta, 1);
+  const bridge = window.Capacitor.Plugins.LocalInference;
+  const previews = [];
+  bridge.progress = async ({id}) => {
+    assert.equal(id, sent.id);
+    return {text: '0|今早喝了粥'};
+  };
+  bridge.complete = async request => {
+    sent = request;
+    await new Promise(resolve => setTimeout(resolve, 350));
+    return {mode: request.mode, text: '0|今早喝了粥。'};
+  };
+  const streamed = await model.reply({...input, onText: t => previews.push(t)});
+  assert.equal(streamed.reply, '今早喝了粥。');
+  assert.deepEqual(previews, ['今早喝了粥']);
+  bridge.complete = async request => ({mode: request.mode, text: response});
+  response = '0|关口须守。 1| 请拨援军。';
+  assert.equal((await model.reply(input)).reply, '关口须守。请拨援军。');
   response = '无效';
   assert.equal(await model.reply(input), null);
   console.log('local dialogue bridge passed');

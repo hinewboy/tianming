@@ -1,9 +1,15 @@
 # Android 离线问对
 
-模式 1 使用 Qwen3 的思考模板。JNI 在同一个上下文中先生成最多 512 个思考 token，再生成最多 384 个答复 token。前一段仅留在本次推理上下文。下一段从新的采样器开始，语法约束只负责语气编号和台词边界。生成的语气仍由游戏映射到有限属性变化。过回合模式 2 维持候选选择。
+普通问对使用 Qwen3.5 非思考模式，目标是 20 秒内完成。模式 1 在 14 秒之后遇到句末才停，最多等待原生推理 60 秒。模型正常结束时接受短句，超时或到生成上限时只保留已完句子。没有生成完整句子时返回失败。每 240 毫秒轮询一次当前请求的台词预览，写入存档时只用最终答复。
 
-原生单次预算 180 秒，包含提示处理。前半段到时就转入作答，网页含加载共等待 210 秒。手机低内存、模型忙或没有有效回复时沿用失败提示。开启云端时，复杂问题仍按原有路由分流。
+明确要求“深思”“详陈”“细说”等会触发模式 3，最多 128 个思考 token 或自处理提示起 12 秒，随后最多 320 个回答 token。原生预算 90 秒。若提示处理耗时已经超过 12 秒，直接进入回答。语气编号独立采样，结合玩家话语核验后才能影响忠诚和压力。回合模式 2 维持候选选择。
 
 用 node web/scripts/smoke-local-dialogue.cjs 检查桥接协议和前情选取，用 node web/scripts/smoke-endturn-mode-parity.js 检查回合路径。两者均不衡量模型质量。
 
 断网真机验收时，依次询问粮饷不足如何守关、继续分析第二种建议、今天吃饭了没有。检查追问能承接前文、换话题不复述军议、界面只显示答复，切换人物后旧答复不落账。记录冷启动、连续提问耗时、发热及进后台恢复表现。
+
+## 从 APK 复测模型
+
+`test/LocalInferencePlugin.java` 是桌面 JNI 测试入口，必须独立编译，不能放入 Android DEX。用 JDK 17 执行 `javac -d "$HOST_CLASSES" mobile/native-inference/test/LocalInferencePlugin.java`。在桌面用同版本 llama.cpp 和 JDK 的 JNI 头编译 inference.cpp 为共享库。如果使用动态 GGML 后端，设置 LD_LIBRARY_PATH 和 GGML_BACKEND_PATH 指向对应的库目录和 CPU 后端文件。
+
+执行 `node mobile/native-inference/test/benchmark.cjs "$HOST_CLASSES" "$HOST_LIB" "$APK" "$OFFSET"`。OFFSET 取打包脚本最后打印的模型偏移。标准错误中的 FIRST_MS 是每 50 毫秒采样到第一个台词字节的时间，TOTAL_MS 为 JNI 生成时间。标准输出第一轮还包含进程启动与模型加载时间。测试桥接模拟 Capacitor 和回合结算，真实读取包内模型，不代表 Android UI 渲染或手机耗时。

@@ -2,7 +2,7 @@
   'use strict';
 
   var TM = root.TM || (root.TM = {});
-  var busy = false;
+  var busy = false, sequence = 0;
 
   function available() {
     var cap = root.Capacitor;
@@ -13,8 +13,13 @@
     return root.navigator.onLine !== false && !!String(settings && settings.ai && settings.ai.key || '').trim();
   }
 
+  function wantsDepth(message) {
+    return /深思|详陈|细说|深度分析|详细分析|权衡利弊|详细推演/.test(message);
+  }
+
   function useForDialogue(message, settings) {
     if (!root.Capacitor || root.Capacitor.getPlatform() !== 'android') return false;
+    if (wantsDepth(message) && available()) return true;
     if (!canUseCloud(settings)) return true;
     return available() && message.length <= 120 &&
       !/谋划|战略|推演|全局|正式诏书|详细分析|多方|外交条约/.test(message);
@@ -24,16 +29,38 @@
     return String(value == null ? '' : value).replace(/[<>\r\n]/g, ' ').slice(0, limit).trim();
   }
 
-  async function complete(system, question, limit, timeout, mode) {
+  function spoken(value, preview) {
+    // A new sentence can repeat the action prefix. Only the first code is authoritative.
+    var clean = value.replace(/(^|[。！？!?，,；;\s])\s*[0-3]\s*[|｜]\s*/g, '$1')
+      .trim();
+    return preview ? clean.replace(/(?:^|[\s])[0-3]$/, '') : clean;
+  }
+
+  async function complete(system, question, limit, timeout, mode, onText) {
     if (!available() || busy) return '';
     busy = true;
-    var timer;
+    var timer, poll, reading = false, closed = false;
+    var id = Date.now() + '-' + (++sequence);
+    var plugin = root.Capacitor.Plugins.LocalInference;
+    if (onText && typeof plugin.progress === 'function') {
+      poll = setInterval(async function () {
+        if (reading || closed) return;
+        reading = true;
+        try {
+          var update = await plugin.progress({id: id});
+          var partial = /^[0-3]\|([^<>]+)/.exec(update.text || '');
+          if (!closed && partial) onText(spoken(partial[1], true));
+        } catch (_) { /* Final completion is independent of preview support. */ }
+        finally { reading = false; }
+      }, 240);
+    }
     var result = Promise.resolve().then(function () {
-      return root.Capacitor.Plugins.LocalInference.complete({
+      return plugin.complete({
+        id: id,
         prompt: '<|im_start|>system\n' + system + '<|im_end|>\n<|im_start|>user\n' +
-          question + '<|im_end|>\n<|im_start|>assistant\n<think>\n' + (mode === 1 ? '' : '\n</think>\n\n'),
+          question + '<|im_end|>\n<|im_start|>assistant\n<think>\n' + (mode === 3 ? '' : '\n</think>\n\n'),
         limit: limit,
-        budgetMs: mode === 1 ? 180000 : Math.min(timeout, 25000),
+        budgetMs: mode === 3 ? 90000 : mode === 1 ? 60000 : 18000,
         mode: mode
       });
     }).then(function (response) {
@@ -49,6 +76,8 @@
         timer = setTimeout(function () { resolve(''); }, timeout);
       })]);
     } finally {
+      closed = true;
+      clearInterval(poll);
       clearTimeout(timer);
     }
   }
@@ -57,7 +86,8 @@
     var person = request.character;
     var current = snippet(request.message, 400);
     // Keep context for follow-ups, omit unrelated speeches on a subject change.
-    var recent = request.history.slice(-5);
+    var deep = wantsDepth(current);
+    var recent = request.history.slice(deep ? -5 : -3);
     var followUp = /刚才|方才|接着|继续|还有|再说|此事|那么|怎么做|为何|为什么|上次|刚刚|那|呢|他|她|它|详细|具体/.test(current);
     var related = recent.some(function (entry) {
       var prior = snippet(entry.content, 200);
@@ -67,32 +97,31 @@
       return false;
     });
     var history = (followUp || related ? recent : []).map(function (entry) {
-      return (entry.role === 'player' ? '帝：' : '臣：') + snippet(entry.content, 80);
+      return (entry.role === 'player' ? '帝：' : '臣：') + snippet(entry.content, deep ? 80 : 48);
     }).join('；');
     var title = snippet(person.officialTitle || person.title, 24);
     var location = snippet(person.location, 20);
-    var facts = [
-      '官职：' + (title || '未载'),
-      '所在：' + (location || '未载'),
-      '性情：' + snippet(person.personality || '未载', 22)
-    ];
+    var facts = location ? [location] : [];
     ['国库', '民心', '军心'].forEach(function (key) {
       var value = request.variables && request.variables[key] && request.variables[key].value;
       if (typeof value === 'number' && Number.isFinite(value)) facts.push(key + '：' + value);
     });
+    var policy = deep || /军|兵|战|守|粮|饷|税|赈|灾|民|国库|朝政|政务|后金|后清|山海关|策|谋|治|贪|官|城|敌/.test(current + history);
+    var identity = [title, snippet(person.name, 16), snippet(person.personality, 22)].filter(Boolean).join('，');
+    var context = policy ? facts.join('；') + ' ' + snippet(request.chronicle, deep ? 120 : 32) : location;
+    var style = deep ? '权衡利弊，讲清对策与代价，可说一两百字。' :
+      policy ? '用两句短话说主张和做法，不编军情。' : '自然闲聊一句，讲个小细节。';
     var answer = await complete(
-      '扮演朝臣' + snippet(person.name, 16) +
-      '。只说本人的话，不写动作旁白，只回答皇帝最新的问题，避免重复开场和套话。闲聊可短至几字。议政时结合已知情况，权衡利弊，提出具体对策和风险，复杂问题宜展开至100至200字。未知军情按假设分析。最终仅输出语气编号|中文台词。0平常、1嘉许、2责斥、3宽慰。\n' +
-      facts.join('；') + '。史记：' + snippet(request.chronicle, 120) +
-      (history ? '。相关前情：' + history : ''), current,
-      384, 210000, 1);
+      '你是' + identity + '，与皇帝面谈。' + style +
+      '免套话旁白。编号|台词，0常1赏2责3慰。' +
+      context + (history ? ' 前情：' + history : ''), current,
+      deep ? 320 : policy ? 160 : 96, deep ? 105000 : 75000, deep ? 3 : 1,
+      /何职|官职|在哪里|何处|多少|几何/.test(current) ? null : request.onText);
     var match = /^([0-3])\|(.+)$/.exec(answer);
     if (!match || !/[\u3400-\u9fff]/.test(match[2])) return null;
     var effects = [[0, 0], [1, 0], [-1, 1], [0, -1]];
-    var text = match[2].trim();
-    // Prefer the last complete sentence if generation exhausted its budget.
-    var finished = /^([\s\S]*[。？！!?]["”」]?)/.exec(text);
-    if (finished && finished[1].length >= 12) text = finished[1];
+    var text = spoken(match[2]);
+    if (!/[。？！!?…」”]$/.test(text)) text += '。';
     var question = request.message;
     // Report facts owned by the current save rather than trusting generated names or amounts.
     if (title && /何职|官居何|官职.{0,4}(什么|为何)|担任什么/.test(question)) {
@@ -104,8 +133,12 @@
       var value = metric && request.variables && request.variables[metric[1]] && request.variables[metric[1]].value;
       if (metric && Number.isFinite(value)) text = '据本期账册，' + metric[1] + '为' + value + '。';
     }
-    return { reply: text, loyaltyDelta: effects[match[1]][0],
-      stressDelta: effects[match[1]][1] };
+    // A neutral question cannot grant a reward or reprimand on a misclassified token.
+    var cues = [null, /赏|赐|赞|嘉奖|辛苦|做得好|有功|好样|甚好|干得好/,
+      /罚|责|斥|失职|混账|大胆|废物|无能|问罪/, /宽心|莫怕|无妨|放心|别怕|免礼|不必担心|不怪/];
+    var tag = Number(match[1]);
+    var delta = cues[tag] && cues[tag].test(current) ? effects[tag] : effects[0];
+    return { reply: text, loyaltyDelta: delta[0], stressDelta: delta[1] };
   }
 
   async function council(world, playerName) {

@@ -2430,11 +2430,19 @@ async function sendWendui(){
         var waitingBubble = streamDiv.querySelector('#wd-stream-text');
         var began = Date.now();
         function showElapsed() {
-          if (waitingBubble) waitingBubble.textContent = '本地深度推理中 · ' + Math.floor((Date.now() - began) / 1000) + ' 秒';
+          if (waitingBubble && !waitingBubble.dataset.streaming) waitingBubble.textContent = '本地 Qwen3.5 · 思考中 · ' + Math.floor((Date.now() - began) / 1000) + ' 秒';
         }
         showElapsed();
         var waitingTimer = setInterval(showElapsed, 1000);
         var localReply = await localModel.reply({
+          onText: function (text) {
+            if (!waitingBubble || !waitingBubble.isConnected || localWorld !== GM ||
+                localTurn !== GM.turn || localEpoch !== _wdTargetEpoch || GM.wenduiTarget !== name) return;
+            var bottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 50;
+            waitingBubble.dataset.streaming = '1';
+            waitingBubble.textContent = text;
+            if (bottom) chat.scrollTop = chat.scrollHeight;
+          },
           character: ch, message: msg, variables: GM.vars,
           history: GM.wenduiHistory[name].slice(-6, -1).filter(function (entry) {
             return entry && (entry.role === 'player' || entry.role === 'npc') &&

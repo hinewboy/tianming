@@ -1,7 +1,9 @@
 #include <jni.h>
+#include <cstdio>
 #include <algorithm>
 #include <chrono>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 #include "llama.h"
@@ -9,6 +11,14 @@
 namespace {
 using Clock = std::chrono::steady_clock;
 std::unique_ptr<llama_model, decltype(&llama_model_free)> model(nullptr, llama_model_free);
+
+std::mutex previewMutex;
+std::string preview;
+
+void publish(const std::string &value) {
+    std::lock_guard<std::mutex> lock(previewMutex);
+    preview = value;
+}
 
 bool expired(void *user) {
     return Clock::now() >= *static_cast<Clock::time_point *>(user);
@@ -26,9 +36,10 @@ std::string generate(const std::string &prompt, int limit, int threads, int budg
     std::vector<llama_token> tokens(3072);
     const int count = llama_tokenize(vocab, prompt.data(), prompt.size(), tokens.data(), tokens.size(), false, true);
     if (count <= 0) return {};
-    auto deadline = Clock::now() + std::chrono::milliseconds(budgetMs);
+    const auto started = Clock::now();
+    auto deadline = started + std::chrono::milliseconds(budgetMs);
     auto params = llama_context_default_params();
-    params.n_ctx = std::max(512, count + limit + (mode == 1 ? 528 : 0));
+    params.n_ctx = std::max(512, count + limit + (mode == 3 ? 144 : 0));
     params.n_batch = std::max(count, 512);
     params.n_ubatch = 128;
     params.n_threads = params.n_threads_batch = threads;
@@ -39,19 +50,19 @@ std::string generate(const std::string &prompt, int limit, int threads, int budg
     std::unique_ptr<llama_sampler, decltype(&llama_sampler_free)> sampler(
         llama_sampler_chain_init(llama_sampler_chain_default_params()), llama_sampler_free);
     auto sampling = [&]() {
-        llama_sampler_chain_add(sampler.get(), llama_sampler_init_penalties(96, 1.08f, 0.04f, 0.0f));
+        llama_sampler_chain_add(sampler.get(), llama_sampler_init_penalties(llama_vocab_n_tokens(vocab), 96, 1.0f, 0.0f, 0.65f));
         llama_sampler_chain_add(sampler.get(), llama_sampler_init_top_k(20));
-        llama_sampler_chain_add(sampler.get(), llama_sampler_init_top_p(0.95f, 1));
-        llama_sampler_chain_add(sampler.get(), llama_sampler_init_temp(0.65f));
+        llama_sampler_chain_add(sampler.get(), llama_sampler_init_top_p(0.8f, 1));
+        llama_sampler_chain_add(sampler.get(), llama_sampler_init_temp(0.7f));
         llama_sampler_chain_add(sampler.get(), llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
     };
-    if (mode == 1) {
+    if (mode == 3) {
         // Keep deliberation in the KV cache only. Reserve time for the spoken response.
         sampling();
-        const auto cutoff = deadline - std::chrono::milliseconds(budgetMs / 2);
+        const auto cutoff = started + std::chrono::seconds(12);
         llama_token end;
         if (llama_tokenize(vocab, "</think>", 8, &end, 1, false, true) != 1) return {};
-        for (int i = 0; i < 512 && Clock::now() < cutoff; ++i) {
+        for (int i = 0; i < 128 && Clock::now() < cutoff; ++i) {
             auto t = llama_sampler_sample(sampler.get(), ctx.get(), -1);
             if (t == end || llama_vocab_is_eog(vocab, t)) break;
             if (llama_decode(ctx.get(), llama_batch_get_one(&t, 1))) return {};
@@ -61,48 +72,83 @@ std::string generate(const std::string &prompt, int limit, int threads, int budg
         if (n <= 0 || llama_decode(ctx.get(), llama_batch_get_one(close, n))) return {};
         sampler.reset(llama_sampler_chain_init(llama_sampler_chain_default_params()));
     }
-    const char *grammar = mode == 1 ? "root ::= [0-3] \"|\" [^\\n<>]+" :
-                          mode == 2 ? "root ::= [0-2]" : nullptr;
-    if (grammar) {
-        auto *constraint = llama_sampler_init_grammar(vocab, grammar, "root");
+    const bool dialogue = mode == 1 || mode == 3;
+    std::string result;
+    if (dialogue || mode == 2) {
+        // Constrain just the game action. No grammar scan over the vocabulary during speech.
+        auto *constraint = llama_sampler_init_grammar(vocab, dialogue ? "root ::= [0-3]" : "root ::= [0-2]", "root");
         if (!constraint) return {};
         llama_sampler_chain_add(sampler.get(), constraint);
-    }
-    if (mode == 1) sampling();
-    else llama_sampler_chain_add(sampler.get(), llama_sampler_init_greedy());
-    std::string result;
+        llama_sampler_chain_add(sampler.get(), llama_sampler_init_greedy());
+        auto action = llama_sampler_sample(sampler.get(), ctx.get(), -1);
+        char number[4];
+        if (llama_token_to_piece(vocab, action, number, sizeof(number), 0, false) != 1) return {};
+        result.assign(number, 1);
+        if (mode == 2) return result;
+        result += "|";
+        llama_token prefix[4];
+        int n = llama_tokenize(vocab, result.data(), result.size(), prefix, 4, false, false);
+        if (n <= 0 || llama_decode(ctx.get(), llama_batch_get_one(prefix, n))) return {};
+        sampler.reset(llama_sampler_chain_init(llama_sampler_chain_default_params()));
+        sampling();
+    } else llama_sampler_chain_add(sampler.get(), llama_sampler_init_greedy());
+    size_t sentenceEnd = 0;
     for (int i = 0; i < limit && !expired(&deadline); ++i) {
         auto token = llama_sampler_sample(sampler.get(), ctx.get(), -1);
-        if (llama_vocab_is_eog(vocab, token)) break;
-        char piece[256];
+        if (llama_vocab_is_eog(vocab, token)) return result;
+        char piece[512];
         int size = llama_token_to_piece(vocab, token, piece, sizeof(piece), 0, false);
         if (size < 0) break;
         result.append(piece, size);
-        if (mode == 2 && !result.empty()) break;
+        if (dialogue) {
+            if (result.find('<') != std::string::npos) break;
+            publish(result);
+            const std::string part(piece, size);
+            if (part.find("。") != std::string::npos || part.find("？") != std::string::npos ||
+                part.find("！") != std::string::npos || part.find_first_of("!?") != std::string::npos) {
+                sentenceEnd = result.size();
+                if (mode == 1 && Clock::now() - started >= std::chrono::seconds(14)) break;
+            }
+        }
         if (mode == 0 && (result.find_first_of("\n") != std::string::npos || result.find("。") != std::string::npos ||
             result.find("？") != std::string::npos || result.find("！") != std::string::npos)) break;
         if (llama_decode(ctx.get(), llama_batch_get_one(&token, 1))) break;
     }
-    return result;
+    return dialogue ? result.substr(0, sentenceEnd) : result;
 }
 }
 
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_com_tianming_history_LocalInferencePlugin_previewBytes(JNIEnv *env, jclass) {
+    std::lock_guard<std::mutex> lock(previewMutex);
+    auto bytes = env->NewByteArray(preview.size());
+    if (bytes) env->SetByteArrayRegion(bytes, 0, preview.size(), reinterpret_cast<const jbyte *>(preview.data()));
+    return bytes;
+}
+
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_tianming_history_LocalInferencePlugin_loadModel(JNIEnv *env, jclass, jbyteArray path) {
+Java_com_tianming_history_LocalInferencePlugin_loadModel(JNIEnv *env, jclass, jbyteArray path, jlong offset) {
     if (!model) {
+#ifndef __ANDROID__
+        ggml_backend_load_all();
+#endif
         llama_backend_init();
         auto params = llama_model_default_params();
         params.n_gpu_layers = 0;
-        params.use_mmap = true;
-        model.reset(llama_model_load_from_file(readBytes(env, path).c_str(), params));
+        params.load_mode = LLAMA_LOAD_MODE_MMAP;
+        std::unique_ptr<FILE, decltype(&fclose)> apk(fopen(readBytes(env, path).c_str(), "rb"), fclose);
+        if (!apk || offset < 0 || offset % 32 || fseeko(apk.get(), offset, SEEK_SET)) return false;
+        model.reset(llama_model_load_from_file_ptr(apk.get(), params));
     }
     return model != nullptr;
 }
 
 extern "C" JNIEXPORT jbyteArray JNICALL
 Java_com_tianming_history_LocalInferencePlugin_generate(JNIEnv *env, jclass, jbyteArray prompt, jint limit, jint threads, jint budget, jint mode) {
+    publish({});
     const auto output = generate(readBytes(env, prompt), std::clamp<int>(limit, 1, 384),
                                  std::clamp<int>(threads, 1, 4), std::clamp<int>(budget, 500, 180000), mode);
+    publish({});
     auto bytes = env->NewByteArray(output.size());
     if (bytes) env->SetByteArrayRegion(bytes, 0, output.size(), reinterpret_cast<const jbyte *>(output.data()));
     return bytes;
