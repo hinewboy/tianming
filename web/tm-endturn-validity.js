@@ -135,7 +135,8 @@
 
   ns.validateBeforeCommit = function(ctx) {
     ctx = ctx || {};
-    var aiEnabled = !!(global.P && P.ai && P.ai.key);
+    var localTurn = ctx.meta && ctx.meta.aiMode === 'local';
+    var aiEnabled = !localTurn && !!(global.P && P.ai && P.ai.key);
     var results = ctx.results || {};
     var record = ctx.record || {};
     var aiResult = results.aiResult || {};

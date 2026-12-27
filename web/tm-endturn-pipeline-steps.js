@@ -82,6 +82,7 @@
   }
 
   function _scheduleNpcBehaviorPostRender(ctx) {
+    if (ctx.meta && ctx.meta.aiMode === 'local') return;
     try {
       if (typeof P === 'undefined' || !P || !P.ai || !P.ai.key) return;
       if (typeof executeNpcBehaviors !== 'function') return;
@@ -545,7 +546,7 @@
         // Phase 3.5·御批回听 enqueue 后台 job·依赖 aiResult+edicts·两者都已在 ctx
         try {
           // Agent 模式拥有自己的诏令监察；平行模式不得再混入 LLM 的 efficacy audit。
-          if (!ctx.input._agentModeRan && typeof aiEdictEfficacyAudit === 'function' && typeof P !== 'undefined' && P.ai && P.ai.key) {
+          if (!(ctx.meta && ctx.meta.aiMode === 'local') && !ctx.input._agentModeRan && typeof aiEdictEfficacyAudit === 'function' && typeof P !== 'undefined' && P.ai && P.ai.key) {
             // 【诏令执行督查 agent·S2】开关开且未回落时·督查 agent 接管(追所有活诏令跨回合生命周期)·此写死审计跳；默认关/连失回落 → aiEdictEfficacyAudit 原样跑零回归
             var _gmEO = (typeof GM !== 'undefined') ? GM : (typeof window !== 'undefined' ? window.GM : null);
             var _edictResolutionTurn = _gmEO ? _gmEO.turn-1 : 0;
