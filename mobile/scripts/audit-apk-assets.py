@@ -5,7 +5,9 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import sys
+from tempfile import TemporaryDirectory
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
@@ -52,12 +54,64 @@ def scan(path, existing=None):
     return assets
 
 
+
+def stage_web(apk_path, baseline, destination, overlay=None):
+    """Assemble a fresh Web tree using the verified APK and built overrides."""
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(f"Destination already exists: {destination}")
+    with apk_path.open("rb") as stream:
+        if digest(stream) != baseline["baseline_sha256"]:
+            raise ValueError("Asset recovery requires the exact baseline APK")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=destination.parent, prefix=".apk-web-") as temp:
+        tree = Path(temp) / "web"
+        tree.mkdir()
+        with ZipFile(apk_path, metadata_encoding="utf-8") as apk:
+            for name in baseline["assets"]:
+                if not name.startswith(WEB_ROOT):
+                    continue
+                relative = PurePosixPath(name.removeprefix(WEB_ROOT))
+                if relative.is_absolute() or ".." in relative.parts or not relative.parts:
+                    raise ValueError(f"Unsafe archive path: {name}")
+                target = tree.joinpath(*relative.parts)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with apk.open(name) as source, target.open("xb") as output:
+                    shutil.copyfileobj(source, output)
+        if overlay is not None:
+            if not overlay.is_dir():
+                raise NotADirectoryError(overlay)
+            for source in sorted(overlay.rglob("*")):
+                if source.is_symlink():
+                    raise ValueError(f"Symlinks are not supported in the overlay: {source}")
+                if source.is_dir():
+                    continue
+                relative = source.relative_to(overlay)
+                name = WEB_ROOT + relative.as_posix()
+                record = baseline["assets"].get(name, {})
+                if "sha256" in record:
+                    with source.open("rb") as stream:
+                        if digest(stream) != record["sha256"]:
+                            raise ValueError(f"Overlay would change a baseline asset: {name}")
+                    continue
+                target = tree / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, target)
+        tree.rename(destination)
+    print(f"Staged {sum(1 for name in baseline['assets'] if name.startswith(WEB_ROOT))} baseline Web files in {destination}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("snapshot", "verify"))
+    parser.add_argument("mode", choices=("snapshot", "verify", "stage-web"))
     parser.add_argument("apk", type=Path)
     parser.add_argument("manifest", type=Path)
+    parser.add_argument("--destination", type=Path)
+    parser.add_argument("--overlay", type=Path)
     args = parser.parse_args()
+    if args.mode == "stage-web" and args.destination is None:
+        parser.error("stage-web requires --destination")
+    if args.mode != "stage-web" and (args.destination is not None or args.overlay is not None):
+        parser.error("--destination and --overlay apply only to stage-web")
     size = args.apk.stat().st_size
     if args.mode == "snapshot":
         with args.apk.open("rb") as stream:
@@ -72,6 +126,9 @@ def main():
     baseline = json.loads(args.manifest.read_text(encoding="utf-8"))
     if baseline.get("format") != 1:
         raise ValueError("Unknown asset manifest format")
+    if args.mode == "stage-web":
+        stage_web(args.apk, baseline, args.destination, args.overlay)
+        return 0
     expected = baseline["assets"]
     actual = scan(args.apk, existing=expected)
     missing = sorted(expected.keys() - actual.keys())
