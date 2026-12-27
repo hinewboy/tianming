@@ -353,10 +353,10 @@ async function _endTurnInternal(options) {
 async function endTurn(){
   // 入口：显示"是否例行朝会"弹窗
   if (GM.busy) return;
-  // ★[无密钥前置守卫·2026-06-14] 天命以 AI 为引擎，未配 API 密钥则过回合纯空转——
-  //   旧行为：深层 if(P.ai.key) 无 else，回合数照变而世界毫无反应，新玩家误判为「游戏坏了」。
-  //   此处在入口处一次性拦下：明确告知非故障 + 一键前往配置，绝不静默空转。
-  if (!P.ai || !P.ai.key || !String(P.ai.key).trim()) {
+  // Android without a cloud key still enters the normal rules and save pipeline.
+  var mode = window.TM && TM.Endturn && TM.Endturn.ModeContract;
+  var offline = mode && typeof mode.canRunOffline === 'function' && mode.canRunOffline(P);
+  if (!offline && (!P.ai || !String(P.ai.key || '').trim())) {
     try {
       if (typeof notifyUrgent === 'function') {
         notifyUrgent(

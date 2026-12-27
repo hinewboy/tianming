@@ -12,6 +12,11 @@ assert(MC.MODES.join(',') === 'llm,agent', '正式模式仅有平行的 llm/agen
 const parity = MC.assertParity();
 assert(parity.ok && parity.total >= 14, 'LLM/Agent 能力对应表完整');
 assert(MC.selectedMode({ conf: {} }) === 'llm', '默认选 LLM');
+assert(!MC.canRunOffline({ ai: {} }), '桌面端保持原有无密钥行为');
+globalThis.TM.platform = { kind: 'capacitor' };
+assert(MC.canRunOffline({ ai: { key: ' ' } }), 'Android 无密钥启用规则回合');
+assert(!MC.canRunOffline({ ai: { key: 'fixture-key' } }), 'Android 已配置密钥时保留已选云端模式');
+delete globalThis.TM.platform;
 assert(MC.selectedMode({ conf: { agentModeEnabled: true } }) === 'agent', '玩家选择 Agent 时只选 Agent');
 assert(MC.selectedMode({ conf: { experimentalEnabled: true, experimentalMode: 'agent' } }) === 'agent', '实验模式选择 Agent 时只选 Agent');
 

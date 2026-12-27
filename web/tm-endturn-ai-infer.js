@@ -32,7 +32,8 @@ async function _endTurn_aiInfer(edicts, xinglu, memRes, oldVars, externalCtx) {
   var timeRatio = getTimeRatio();
 
   // 2. AI推演
-  if(P.ai.key){
+  var hasCloudKey = !!(P.ai && String(P.ai.key || '').trim());
+  if (hasCloudKey) {
     // 严格史实模式：检索数据库
     if(P.conf.gameMode === 'strict_hist' && P.conf.refText) {
       showLoading("检索数据库中",20);
@@ -227,7 +228,9 @@ async function _endTurn_aiInfer(edicts, xinglu, memRes, oldVars, externalCtx) {
   // AI失败兜底——确保玩家至少看到时间推进的信息
   if (!shizhengji) {
     var _tsF = typeof getTSText === 'function' ? getTSText(GM.turn) : '本期';
-    shizhengji = _tsF + '，天下暂无大事。（AI推演未返回有效数据）';
+    var mode = window.TM && TM.Endturn && TM.Endturn.ModeContract;
+    var offline = mode && mode.canRunOffline && mode.canRunOffline(P);
+    shizhengji = _tsF + (offline ? '，本期按本地规则结算。' : '，天下暂无大事。（AI推演未返回有效数据）');
   }
   if (!zhengwen) zhengwen = '时移事去，朝堂内外一切如故。';
 

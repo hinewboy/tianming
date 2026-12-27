@@ -309,6 +309,10 @@
         var _selectedMode = (_mc && typeof _mc.selectedMode === 'function')
           ? _mc.selectedMode(typeof P !== 'undefined' ? P : null)
           : ((typeof agentModeOn === 'function' && agentModeOn()) ? 'agent' : 'llm');
+        if (_mc && _mc.canRunOffline && _mc.canRunOffline(P)) {
+          ctx.input._planPrefetchKickedOff = true;
+          return ctx;
+        }
         if (_selectedMode === 'agent') {
           ctx.meta = ctx.meta || {};
           ctx.meta.aiMode = 'agent';
@@ -365,8 +369,9 @@
           ? _mc.selectedMode(typeof P !== 'undefined' ? P : null)
           : ((typeof agentModeOn === 'function' && agentModeOn()) ? 'agent' : 'llm');
         ctx.meta = ctx.meta || {};
-        ctx.meta.aiMode = _selectedMode;
-        if (_selectedMode === 'agent') {
+        var offline = _mc && _mc.canRunOffline && _mc.canRunOffline(P);
+        ctx.meta.aiMode = offline ? 'local' : _selectedMode;
+        if (!offline && _selectedMode === 'agent') {
           ctx.input._agentModeSelected = true;
           if (!(TM.Endturn && TM.Endturn.AgentMode && typeof TM.Endturn.AgentMode.run === 'function')) {
             if (_mc && _mc.ModeExecutionError) throw new _mc.ModeExecutionError('agent', 'agent-module-missing', 'Agent 模式模块未加载');

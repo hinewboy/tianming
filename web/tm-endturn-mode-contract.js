@@ -34,6 +34,12 @@
     return (byMode || conf.agentModeEnabled || ai.agentModeEnabled) ? 'agent' : 'llm';
   }
 
+  function canRunOffline(p) {
+    var settings = p || root.P || {};
+    return !!(TM.platform && TM.platform.kind === 'capacitor' &&
+      !(settings.ai && String(settings.ai.key || '').trim()));
+  }
+
   function normalizeResult(result, mode) {
     var out = {};
     Object.keys(result || {}).forEach(function (k) { out[k] = result[k]; });
@@ -79,6 +85,7 @@
     MODES: ['llm', 'agent'],
     CAPABILITIES: CAPABILITIES,
     selectedMode: selectedMode,
+    canRunOffline: canRunOffline,
     normalizeResult: normalizeResult,
     validateResult: validateResult,
     assertParity: assertParity,
