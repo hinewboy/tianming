@@ -20,7 +20,7 @@ std::string readBytes(JNIEnv *env, jbyteArray bytes) {
     return text;
 }
 
-std::string generate(const std::string &prompt, int limit, int threads, int budgetMs) {
+std::string generate(const std::string &prompt, int limit, int threads, int budgetMs, int mode) {
     if (!model) return {};
     const auto *vocab = llama_model_get_vocab(model.get());
     std::vector<llama_token> tokens(480);
@@ -36,7 +36,16 @@ std::string generate(const std::string &prompt, int limit, int threads, int budg
     params.abort_callback_data = &deadline;
     std::unique_ptr<llama_context, decltype(&llama_free)> ctx(llama_init_from_model(model.get(), params), llama_free);
     if (!ctx || llama_decode(ctx.get(), llama_batch_get_one(tokens.data(), count))) return {};
-    std::unique_ptr<llama_sampler, decltype(&llama_sampler_free)> sampler(llama_sampler_init_greedy(), llama_sampler_free);
+    std::unique_ptr<llama_sampler, decltype(&llama_sampler_free)> sampler(
+        llama_sampler_chain_init(llama_sampler_chain_default_params()), llama_sampler_free);
+    const char *grammar = mode == 1 ? "root ::= [0-3] \"|\" [^\\n<>]+" :
+                          mode == 2 ? "root ::= [0-2]" : nullptr;
+    if (grammar) {
+        auto *constraint = llama_sampler_init_grammar(vocab, grammar, "root");
+        if (!constraint) return {};
+        llama_sampler_chain_add(sampler.get(), constraint);
+    }
+    llama_sampler_chain_add(sampler.get(), llama_sampler_init_greedy());
     std::string result;
     for (int i = 0; i < limit && !expired(&deadline); ++i) {
         auto token = llama_sampler_sample(sampler.get(), ctx.get(), -1);
@@ -45,8 +54,9 @@ std::string generate(const std::string &prompt, int limit, int threads, int budg
         int size = llama_token_to_piece(vocab, token, piece, sizeof(piece), 0, false);
         if (size < 0) break;
         result.append(piece, size);
-        if (result.find_first_of("\n") != std::string::npos || result.find("。") != std::string::npos ||
-            result.find("？") != std::string::npos || result.find("！") != std::string::npos) break;
+        if (mode == 2 && !result.empty()) break;
+        if (mode == 0 && (result.find_first_of("\n") != std::string::npos || result.find("。") != std::string::npos ||
+            result.find("？") != std::string::npos || result.find("！") != std::string::npos)) break;
         if (llama_decode(ctx.get(), llama_batch_get_one(&token, 1))) break;
     }
     return result;
@@ -66,9 +76,9 @@ Java_com_tianming_history_LocalInferencePlugin_loadModel(JNIEnv *env, jclass, jb
 }
 
 extern "C" JNIEXPORT jbyteArray JNICALL
-Java_com_tianming_history_LocalInferencePlugin_generate(JNIEnv *env, jclass, jbyteArray prompt, jint limit, jint threads, jint budget) {
-    const auto output = generate(readBytes(env, prompt), std::clamp<int>(limit, 1, 48),
-                                 std::clamp<int>(threads, 1, 4), std::clamp<int>(budget, 500, 12000));
+Java_com_tianming_history_LocalInferencePlugin_generate(JNIEnv *env, jclass, jbyteArray prompt, jint limit, jint threads, jint budget, jint mode) {
+    const auto output = generate(readBytes(env, prompt), std::clamp<int>(limit, 1, 64),
+                                 std::clamp<int>(threads, 1, 4), std::clamp<int>(budget, 500, 25000), mode);
     auto bytes = env->NewByteArray(output.size());
     if (bytes) env->SetByteArrayRegion(bytes, 0, output.size(), reinterpret_cast<const jbyte *>(output.data()));
     return bytes;

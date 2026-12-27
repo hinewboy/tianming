@@ -2408,10 +2408,10 @@ async function sendWendui(){
   var ch=findCharByName(name);
   var localModel = window.TM && TM.localInference;
   var localDialogue = ch && localModel && localModel.useForDialogue(msg, P);
-  if(P.ai.key&&ch&&!localDialogue){
+  if(ch && (localDialogue || (P.ai && P.ai.key))){
     _wenduiSending = true;
     var sendBtn = _$('wd-send-btn');
-    if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '…'; }
+    if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = localDialogue ? '本地推理…' : '…'; }
 
     // 创建流式NPC气泡
     var streamDiv = document.createElement('div');
@@ -2423,6 +2423,24 @@ async function sendWendui(){
     chat.scrollTop = chat.scrollHeight;
 
     try{
+      var rawReply;
+      if (localDialogue) {
+        var localWorld = GM, localTurn = GM.turn, localEpoch = _wdTargetEpoch;
+        var latestChronicle = (GM.shijiHistory || []).slice(-1)[0];
+        var localReply = await localModel.reply({
+          character: ch, message: msg, variables: GM.vars,
+          history: GM.wenduiHistory[name].slice(-4, -1).filter(function (entry) {
+            return entry && (entry.role === 'player' || entry.role === 'npc') &&
+              !entry._histConflict && !(typeof _tmWenduiEntryConflict === 'function' && _tmWenduiEntryConflict(entry, GM));
+          }),
+          chronicle: latestChronicle && latestChronicle.shizhengji
+        });
+        if (localWorld === GM && localTurn === GM.turn && localEpoch === _wdTargetEpoch &&
+            GM.wenduiTarget === name && findCharByName(name) === ch && !ch.dead && ch.alive !== false) {
+          if (localReply) rawReply = JSON.stringify(localReply);
+          else toast('本地模型此次未返回有效答复，请重试');
+        }
+      } else {
       var sysP = _wdBuildPrompt(ch, name);
       if (!ch._envoy && typeof _sovereignLanguagePromptLine === 'function') sysP = _sovereignLanguagePromptLine(typeof GM !== 'undefined' ? GM : null) + sysP;
       // L4·a·若 mode === 'cedui'·prompt 顶段注入 archetype voice + paradigm context
@@ -2465,7 +2483,7 @@ async function sendWendui(){
         var txt = _wdStreamPending;
         if (streamBubble && streamBubble.isConnected !== false) _wdPaintStreamBubble(chat, streamBubble, _wdVisibleReplyPreview(txt), true);
       };
-      var rawReply = await callAIMessagesStream(messages, (typeof _aiDialogueTok==='function'?_aiDialogueTok("wd", 1):800), {
+      rawReply = await callAIMessagesStream(messages, (typeof _aiDialogueTok==='function'?_aiDialogueTok("wd", 1):800), {
         tier: (typeof _useSecondaryTier === 'function' && _useSecondaryTier()) ? 'secondary' : undefined,  // M3·问对走次 API
         onChunk: function(txt) {
           _wdStreamPending = txt;
@@ -2477,6 +2495,7 @@ async function sendWendui(){
       if (_wdStreamRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(_wdStreamRaf);
       _wdStreamRaf = 0;
       _wdStreamFlush();
+      }
 
       if(rawReply){
         // ★2026-07-16 落库契约硬化刀③·死人闸(防御纵深):入口 openWenduiModal 已挡「已薨」不得召对(:363)·
@@ -2485,7 +2504,7 @@ async function sendWendui(){
         var _wdTargetDead = !!(ch && (ch.alive === false || ch.dead));
         if (_wdTargetDead) { try { console.warn('[sendWendui] 目标已殁·忠诚/压力/亲信增量不落账(已留痕):', name); } catch(_wdDE) {} }
         var replyText = rawReply, loyaltyDelta = 0;
-        var parsed = (typeof extractJSON==='function') ? extractJSON(rawReply) : null;
+        var parsed = localDialogue ? localReply : ((typeof extractJSON==='function') ? extractJSON(rawReply) : null);
         // 深诊断(2026-06-26)：定位"问对AI返回史记格式{shizhengji,zhengwen,player_status}"——
         // 确认发出的 sysP 是问对(含loyaltyDelta)还是被串成史记(含shizhengji/时政记)·并看 AI 原始回复
         try { var _spS = String(typeof sysP !== 'undefined' ? sysP : ''); console.log('[问对诊断·深] sysP问对schema=' + (_spS.indexOf('loyaltyDelta') >= 0) + '·sysP混入史记=' + (_spS.indexOf('shizhengji') >= 0 || _spS.indexOf('时政记') >= 0) + '·history条=' + ((GM.wenduiHistory && GM.wenduiHistory[name] || []).length) + '·rawReply前300=' + String(rawReply || '').slice(0, 300)); } catch (_dgX) {}
@@ -2589,6 +2608,7 @@ async function sendWendui(){
         if (_wenduiMode === 'cedui' && typeof window !== 'undefined' && window._kjpCurrentCeduiDigest) {
           _wdEntry.ceduiParadigmDigest = window._kjpCurrentCeduiDigest;
         }
+        if (localDialogue) _wdEntry.source = 'local-model';
         GM.wenduiHistory[name].push(_wdFlagVitalConflict(_wdEntry));
         // 性能·2026-06-10·写入端封顶:单人 400 条(AI 上下文只用 slice(-10)·UI 只渲最近 60·起居注/纪事另有完整留痕)·防长局单人史无界膨胀存档
         if (GM.wenduiHistory[name].length > 400) GM.wenduiHistory[name] = GM.wenduiHistory[name].slice(-400);
@@ -2642,7 +2662,7 @@ async function sendWendui(){
             });
             _sugHtml += '</div>';
           }
-          sd.innerHTML = '<div style="flex:1;min-width:0;"><div class="wendui-npc-name">' + escHtml(name) + deltaTag + '</div>'
+          sd.innerHTML = '<div style="flex:1;min-width:0;"><div class="wendui-npc-name">' + escHtml(name) + (localDialogue ? ' · 本地推理' : '') + deltaTag + '</div>'
             + '<div class="wendui-npc-bubble wd-selectable">' + escHtml(replyText) + '</div>' + _toneHtml + _sugHtml + '</div>';
         }
         chat.scrollTop = chat.scrollHeight;
@@ -2787,35 +2807,6 @@ async function sendWendui(){
     if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '奉旨'; }
   }else{
     var fb=ch&&ch.dialogues&&ch.dialogues[0]?ch.dialogues[0]:'臣谨遵。';
-    if (localDialogue) {
-      var localHistory = GM.wenduiHistory[name];
-      var localSendButton = _$('wd-send-btn');
-      _wenduiSending = true;
-      if (localSendButton) {
-        localSendButton.disabled = true;
-        localSendButton.textContent = '本地推理…';
-      }
-      try {
-        var latestChronicle = GM.shijiHistory && GM.shijiHistory[GM.shijiHistory.length - 1];
-        var localReply = await localModel.reply({
-          name: name,
-          message: msg,
-          history: localHistory.slice(-3, -1).filter(function (entry) {
-            return entry && (entry.role === 'player' || entry.role === 'npc') &&
-              !entry._histConflict && !(typeof _tmWenduiEntryConflict === 'function' && _tmWenduiEntryConflict(entry, GM));
-          }),
-          chronicle: latestChronicle && latestChronicle.shizhengji
-        });
-        if (localReply) fb = localReply;
-      } finally {
-        _wenduiSending = false;
-        if (localSendButton) {
-          localSendButton.disabled = false;
-          localSendButton.textContent = '奉旨';
-        }
-      }
-      if (!GM.wenduiHistory || GM.wenduiHistory[name] !== localHistory) return;
-    }
     GM.wenduiHistory[name].push(_wdFlagVitalConflict({role:'npc',content:fb}));
     if (chat.isConnected && GM.wenduiTarget === name) _wdAppendNpcBubble(chat, name, ch, fb);
     chat.scrollTop=chat.scrollHeight;

@@ -31,7 +31,7 @@ public final class LocalInferencePlugin extends Plugin {
     private static ScheduledFuture<?> idleUnload;
 
     private static native boolean loadModel(byte[] path);
-    private static native byte[] generate(byte[] prompt, int limit, int threads, int budget);
+    private static native byte[] generate(byte[] prompt, int limit, int threads, int budget, int mode);
     private static native void unload();
 
     @PluginMethod
@@ -39,6 +39,7 @@ public final class LocalInferencePlugin extends Plugin {
         final String prompt = call.getString("prompt", "");
         final int limit = call.getInt("limit", 32);
         final int budget = call.getInt("budgetMs", 10000);
+        final int mode = call.getInt("mode", 0);
         if (prompt.isEmpty() || prompt.length() > 2000) {
             call.reject("Invalid local prompt");
             return;
@@ -60,9 +61,10 @@ public final class LocalInferencePlugin extends Plugin {
                     throw new IOException("Cannot load model");
                 }
                 int threads = Math.min(4, Math.max(1, Runtime.getRuntime().availableProcessors() / 2));
-                byte[] answer = generate(prompt.getBytes(StandardCharsets.UTF_8), limit, threads, budget);
+                byte[] answer = generate(prompt.getBytes(StandardCharsets.UTF_8), limit, threads, budget, mode);
                 JSObject result = new JSObject();
                 result.put("text", new String(answer, StandardCharsets.UTF_8));
+                result.put("mode", mode);
                 call.resolve(result);
             } catch (Exception | LinkageError error) {
                 call.reject("Local inference unavailable");

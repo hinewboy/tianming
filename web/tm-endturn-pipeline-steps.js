@@ -586,6 +586,13 @@
         // 早设 flag·若 render 抛错也防止 legacy 重跑同一段·两次 push 灾难
         ctx.input._renderFinalizeRan = true;
         var ar = ctx.results.aiResult || {};
+        if (ctx.meta.aiMode === 'local' && TM.localInference) {
+          var localDecision = await TM.localInference.council(GM, P.playerInfo && P.playerInfo.characterName);
+          if (localDecision) {
+            ar.szjTitle = '朝廷召勉';
+            ar.shizhengji += ' 朝廷召勉' + localDecision.name + '，忠诚+' + localDecision.delta + '。';
+          }
+        }
         _normalizeTurnChangesForRender(ctx);
         var changeReportHtml = '';
         try {
@@ -626,9 +633,6 @@
         } catch(_turnResultSignalE) {
           ctx.results.turnResultSocialSignalError = _turnResultSignalE;
           _rethrowCriticalFinalizeFailure('turn-result-social-signals', _turnResultSignalE, ctx);
-        }
-        if (ctx.meta.aiMode === 'local' && TM.localInference && GM.turnChanges) {
-          ar.szjTitle = await TM.localInference.title(GM.turnChanges);
         }
         var _renderArgs = [
           ar.shizhengji || '',
