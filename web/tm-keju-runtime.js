@@ -359,8 +359,8 @@ function isKejuEra(era) {
  * 检查是否应该触发科举考试（在回合推演中调用）
  * 由 AI 根据当前情况判断
  */
-async function checkKejuTrigger() {
-  if (!P.keju.enabled || !P.ai.key) return;
+async function checkKejuTrigger(localTurn) {
+  if (!P.keju.enabled || (!localTurn && !P.ai.key)) return;
 
   // 如果当前有科举正在进行，不触发新的
   if (P.keju.currentExam) return;
@@ -405,7 +405,11 @@ async function checkKejuTrigger() {
 
     // 时空约束·开科到期判定(JSON·clauseOnly·防把史实停科当既成)（typeof守卫·防加载序）
     if (typeof _buildTemporalConstraint === 'function') { try { prompt += _buildTemporalConstraint(null, { clauseOnly: true }); } catch (_tcE) {} }
-    var result = await callAISmart(prompt, 300, {
+    var last = P.keju.lastExamDate;
+    var due = !last || (_kjInterval > 0 &&
+      (currentDate.year - last.year) * 12 + currentDate.month - (last.month || 1) >= _kjInterval * 12);
+    var result = localTurn ? JSON.stringify({ shouldTrigger: due, reason: '科期已至，奏请议筹开科' }) :
+      await callAISmart(prompt, 300, {
       maxRetries: 1,
       priority: 'background',   // 【降本2026-06-19】开科判定非阻塞玩家操作(结果异步 spawn 头条)·无需 high 抢队列
       timeoutMs: 30000,
@@ -432,7 +436,7 @@ async function checkKejuTrigger() {
           var dateStr = (typeof getTSText === 'function') ? getTSText(GM.turn) : '';
           if (typeof TM !== 'undefined' && TM.Qiju) TM.Qiju.recordEntry({
             turn: GM.turn, date: dateStr,
-            content: '【科举·自动判到期】礼部 AI 奏·' + data.reason + '·待陛下亲议。'
+            content: '【科举·自动判到期】礼部奏·' + data.reason + '·待陛下亲议。'
           });
         }
       }

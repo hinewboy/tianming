@@ -186,7 +186,7 @@
     } catch(_npcgE) { _rethrowCriticalFinalizeFailure('npc-guoku', _npcgE, ctx); }
     _scheduleNpcBehaviorPostRender(ctx);
     try {
-      if (typeof window !== 'undefined' && window.TM && TM.FactionNpcDispatchQueue && TM.FactionNpcDispatchQueue.scheduleTurnRuns) {
+      if (!(ctx.meta && ctx.meta.aiMode === 'local') && typeof window !== 'undefined' && window.TM && TM.FactionNpcDispatchQueue && TM.FactionNpcDispatchQueue.scheduleTurnRuns) {
         TM.FactionNpcDispatchQueue.scheduleTurnRuns({ source: 'render-finalize' });
       }
     } catch(_npcdE) { try { console.warn('[pipeline.render-finalize] NPC LLM dispatch 调度失败', _npcdE); } catch(_){} }
@@ -310,7 +310,7 @@
         var _selectedMode = (_mc && typeof _mc.selectedMode === 'function')
           ? _mc.selectedMode(typeof P !== 'undefined' ? P : null)
           : ((typeof agentModeOn === 'function' && agentModeOn()) ? 'agent' : 'llm');
-        if (_mc && _mc.canRunOffline && _mc.canRunOffline(P)) {
+        if (ctx.meta.preferLocal || (_mc && _mc.canRunOffline && _mc.canRunOffline(P))) {
           ctx.input._planPrefetchKickedOff = true;
           return ctx;
         }
@@ -370,7 +370,7 @@
           ? _mc.selectedMode(typeof P !== 'undefined' ? P : null)
           : ((typeof agentModeOn === 'function' && agentModeOn()) ? 'agent' : 'llm');
         ctx.meta = ctx.meta || {};
-        var offline = _mc && _mc.canRunOffline && _mc.canRunOffline(P);
+        var offline = ctx.meta.preferLocal || (_mc && _mc.canRunOffline && _mc.canRunOffline(P));
         ctx.meta.aiMode = offline ? 'local' : _selectedMode;
         if (!offline && _selectedMode === 'agent') {
           ctx.input._agentModeSelected = true;
@@ -627,6 +627,9 @@
           ctx.results.turnResultSocialSignalError = _turnResultSignalE;
           _rethrowCriticalFinalizeFailure('turn-result-social-signals', _turnResultSignalE, ctx);
         }
+        if (ctx.meta.aiMode === 'local' && TM.localInference && GM.turnChanges) {
+          ar.szjTitle = await TM.localInference.title(GM.turnChanges);
+        }
         var _renderArgs = [
           ar.shizhengji || '',
           ar.zhengwen || '',
@@ -677,7 +680,7 @@
                 catch(e) { _rethrowCriticalFinalizeFailure('keju-advance-deferred', e, ctx); }
               }
               if (P.keju && P.keju.enabled && !P.keju.currentExam && typeof checkKejuTrigger === 'function') {
-                try { await checkKejuTrigger(); }
+                try { await checkKejuTrigger(ctx.meta.aiMode === 'local'); }
                 catch(e) { _rethrowCriticalFinalizeFailure('keju-trigger-deferred', e, ctx); }
               }
               try { if (typeof _kjUpdateIndicators === 'function') _kjUpdateIndicators(_dctx || ctx); }
@@ -795,7 +798,7 @@
           catch(e) { _rethrowCriticalFinalizeFailure('keju-advance', e, ctx); }
         }
         if (P.keju && P.keju.enabled && !P.keju.currentExam && typeof checkKejuTrigger === 'function') {
-          await checkKejuTrigger();
+          await checkKejuTrigger(ctx.meta.aiMode === 'local');
         }
         try { if (typeof _kjUpdateIndicators === 'function') _kjUpdateIndicators(ctx); }
         catch(e) { _rethrowCriticalFinalizeFailure('keju-indicators', e, ctx); }

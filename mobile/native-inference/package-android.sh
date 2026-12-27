@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# != 6 ]]; then
+  echo "Usage: $0 BASELINE_APK MODEL_GGUF ENGINE_SO PLUGIN_DEX LLAMA_SOURCE OUTPUT_APK" >&2
+  exit 2
+fi
+: "${ANDROID_BUILD_TOOLS:?Point at Android build-tools 36.0.0 or newer}"
+: "${TIANMING_KEYSTORE:?Point at the test signing keystore}"
+: "${TIANMING_KEYSTORE_PASS:?Set the test keystore password}"
+export TIANMING_KEYSTORE_PASS
+
+repo=$(cd "$(dirname "$0")/../.." && pwd)
+baseline=$(realpath "$1")
+model=$(realpath "$2")
+engine=$(realpath "$3")
+dex=$(realpath "$4")
+llama=$(realpath "$5")
+output=$(realpath -m "$6")
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+cd "$scratch"
+
+printf '%s  %s\n' 47e1ca188abdb2915d57ce900f8f6dba9f5b69c5ea6b61d2091c5991aaec34f7 "$baseline" | sha256sum -c
+printf '%s  %s\n' b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897 "$model" | sha256sum -c
+mkdir -p assets/public/vendor/models lib/arm64-v8a
+cp "$baseline" app.apk
+cp "$dex" classes6.dex
+cp "$engine" lib/arm64-v8a/libtianming_local.so
+cp "$llama/LICENSE" assets/public/vendor/models/llama.cpp-LICENSE.txt
+cp "${APACHE_LICENSE_FILE:-/usr/share/common-licenses/Apache-2.0}" assets/public/vendor/models/Qwen3-LICENSE.txt
+ln -s "$model" assets/public/vendor/models/Qwen3-1.7B-Q4_K_M.gguf
+web_files=(
+  index.html tm-court-meter.js tm-endturn-ai-infer.js tm-endturn-core.js
+  tm-endturn-mode-contract.js tm-endturn-pipeline-steps.js tm-endturn-validity.js
+  tm-help-social.js tm-keju-runtime.js tm-local-inference.js tm-wendui.js
+)
+replace=(assets/capacitor.plugins.json)
+add=(assets/capacitor.plugins.json classes6.dex assets/public/vendor/models/llama.cpp-LICENSE.txt assets/public/vendor/models/Qwen3-LICENSE.txt)
+for name in "${web_files[@]}"; do
+  cp "$repo/web/$name" "assets/public/$name"
+  [[ "$name" == tm-local-inference.js ]] || replace+=("assets/public/$name")
+  add+=("assets/public/$name")
+done
+python3 - "$baseline" <<'PYTHON'
+import json
+from pathlib import Path
+from zipfile import ZipFile
+import sys
+with ZipFile(sys.argv[1]) as archive:
+    assert "classes5.dex" in archive.namelist() and "classes6.dex" not in archive.namelist()
+    plugins = json.loads(archive.read("assets/capacitor.plugins.json"))
+plugins.append({"pkg": "tianming-local-inference", "classpath": "com.tianming.history.LocalInferencePlugin"})
+Path("assets/capacitor.plugins.json").write_text(json.dumps(plugins, indent=2))
+PYTHON
+
+"$ANDROID_BUILD_TOOLS/aapt" remove app.apk "${replace[@]}"
+"$ANDROID_BUILD_TOOLS/aapt" add app.apk "${add[@]}"
+zip -q -0 app.apk lib/arm64-v8a/libtianming_local.so assets/public/vendor/models/Qwen3-1.7B-Q4_K_M.gguf
+"$ANDROID_BUILD_TOOLS/zipalign" -f -P 16 4 app.apk aligned.apk
+"$ANDROID_BUILD_TOOLS/apksigner" sign --ks "$TIANMING_KEYSTORE" --ks-pass env:TIANMING_KEYSTORE_PASS --v4-signing-enabled false --out "$output" aligned.apk
+"$ANDROID_BUILD_TOOLS/apksigner" verify "$output"
+"$ANDROID_BUILD_TOOLS/zipalign" -c -P 16 4 "$output"
+python3 "$repo/mobile/scripts/audit-apk-assets.py" verify "$output" "$repo/mobile/apk-assets-1.3.5.3.json"
+test "$(stat -c %s "$output")" -lt 3000000000

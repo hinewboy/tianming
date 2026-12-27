@@ -2796,7 +2796,16 @@ async function sendWendui(){
         localSendButton.textContent = '本地推理…';
       }
       try {
-        var localReply = await localModel.reply({ name: name, message: msg });
+        var latestChronicle = GM.shijiHistory && GM.shijiHistory[GM.shijiHistory.length - 1];
+        var localReply = await localModel.reply({
+          name: name,
+          message: msg,
+          history: localHistory.slice(-3, -1).filter(function (entry) {
+            return entry && (entry.role === 'player' || entry.role === 'npc') &&
+              !entry._histConflict && !(typeof _tmWenduiEntryConflict === 'function' && _tmWenduiEntryConflict(entry, GM));
+          }),
+          chronicle: latestChronicle && latestChronicle.shizhengji
+        });
         if (localReply) fb = localReply;
       } finally {
         _wenduiSending = false;

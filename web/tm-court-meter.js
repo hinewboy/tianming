@@ -112,7 +112,10 @@ function _showPostTurnCourtPromptAndStartEndTurn() {
     + '<div style="display:flex;gap:0.6rem;justify-content:center;">'
     + '<button class="bt bp" style="padding:8px 24px;" onclick="_postTurnCourtChoose(true)">召集朝会</button>'
     + '<button class="bt" style="padding:8px 24px;" onclick="_postTurnCourtChoose(false)">静候有司</button>'
-    + '</div></div>';
+    + '</div>'
+    + (window.TM && TM.localInference && TM.localInference.available() && TM.localInference.canUseCloud(P)
+      ? '<button class="bt" style="margin-top:.6rem" onclick="_postTurnCourtChoose(false,true)">本回合使用云端推演</button>' : '')
+    + '</div>';
   document.body.appendChild(_bg);
   if (typeof _tmPresentModal === 'function') _tmPresentModal(_bg, function(){
     if (typeof endTurn === 'function') endTurn._preSubmitInFlight = false;
@@ -121,7 +124,7 @@ function _showPostTurnCourtPromptAndStartEndTurn() {
   else _bg.style.zIndex = '10031';
 }
 
-function _postTurnCourtChoose(openCourt) {
+function _postTurnCourtChoose(openCourt, cloudTurn) {
   var _bg = _$('post-turn-court-prompt');
   if (_bg) { if (typeof _tmCloseModalLayer === 'function') _tmCloseModalLayer(_bg); else _bg.remove(); }
   if (typeof endTurn === 'function') endTurn._preSubmitInFlight = false;
@@ -149,7 +152,7 @@ function _postTurnCourtChoose(openCourt) {
     }, 200);
   } else {
     // 不开朝——直接跑 endTurn，显示加载条
-    _endTurnInternal({ postTurnCourt: false });
+    _endTurnInternal({ postTurnCourt: false, cloudTurn: !!cloudTurn });
   }
 }
 

@@ -832,6 +832,8 @@ async function _endTurnCore(options){
   }
   _obsCtx = TM.Endturn.Pipeline.buildCtx();
   _obsCtx.meta.transaction = _turnTxn;
+  var localInference = TM.localInference;
+  _obsCtx.meta.preferLocal = !!(localInference && localInference.available() && !(options && options.cloudTurn));
   if (_reliability) { _obsCtx.meta.reliabilityScope = _turnScope; _reliability.mark(_turnScope, "pipeline"); }
   await TM.Endturn.Pipeline.run(_obsCtx);
 
@@ -843,7 +845,7 @@ async function _endTurnCore(options){
   // Phase 5.3: 跨回合记忆摘要（1.3）——每5回合压缩近期事件为200字摘要
   (function _aiMemoryCompress() {
     var interval = 5; // 每5回合压缩一次
-    if (GM.turn % interval !== 0 || !P.ai || !P.ai.key) return;
+    if (_obsCtx.meta.aiMode === 'local' || GM.turn % interval !== 0 || !P.ai || !P.ai.key) return;
     if (!GM._aiMemorySummaries) GM._aiMemorySummaries = [];
 
     // 收集近5回合的关键事件
@@ -909,7 +911,7 @@ async function _endTurnCore(options){
     var _monthTurns = (typeof turnsForDuration === 'function') ? turnsForDuration('month') : 0;
     var _dpv = (typeof _getDaysPerTurn === 'function') ? _getDaysPerTurn() : 30;
     // 月度层仅在一回合≤30天时有意义；大回合(季度/年度)跳过月度层直接走年度
-    if (_monthTurns < 1 || _dpv >= 90 || !P.ai || !P.ai.key) return;
+    if (_obsCtx.meta.aiMode === 'local' || _monthTurns < 1 || _dpv >= 90 || !P.ai || !P.ai.key) return;
     if (GM.turn % _monthTurns !== 0) return;
 
     var _mCfg = (P.mechanicsConfig && P.mechanicsConfig.chronicleConfig) || {};
