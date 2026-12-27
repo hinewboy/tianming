@@ -29,15 +29,20 @@
     return String(value == null ? '' : value).replace(/[<>\r\n]/g, ' ').slice(0, limit).trim();
   }
 
-  function spoken(value, preview) {
+  function spoken(value, preview, courtier) {
     // A new sentence can repeat the action prefix. Only the first code is authoritative.
     var clean = value.replace(/^\s*[0-3](?:[.、:：]\s*|\s+)(?=[\u3400-\u9fff])/, '')
       .replace(/(^|[。！？!?，,；;\s])\s*[0-3]\s*[|｜]\s*/g, '$1')
       .trim();
+    if (courtier) {
+      // A generated emperor's turn must never become the minister's speech or memory.
+      var switchAt = clean.search(/(?:^|[。！？!?\n])\s*(?:皇帝[：:]|朕|寡人|孤王)/);
+      if (switchAt >= 0) clean = clean.slice(0, switchAt ? switchAt + 1 : 0).trim();
+    }
     return preview ? clean.replace(/(?:^|[\s])[0-3]$/, '') : clean;
   }
 
-  async function complete(system, question, limit, timeout, mode, onText) {
+  async function complete(system, question, limit, timeout, mode, onText, courtier) {
     if (!available() || busy) return '';
     busy = true;
     var timer, poll, reading = false, closed = false;
@@ -50,7 +55,7 @@
         try {
           var update = await plugin.progress({id: id});
           var partial = /^[0-3]\|([^<>]+)/.exec(update.text || '');
-          if (!closed && partial) onText(spoken(partial[1], true));
+          if (!closed && partial) onText(spoken(partial[1], true, courtier));
         } catch (_) { /* Final completion is independent of preview support. */ }
         finally { reading = false; }
       }, 240);
@@ -112,16 +117,18 @@
     var context = policy ? facts.join('；') + ' ' + snippet(request.chronicle, deep ? 120 : 32) : location;
     var style = deep ? '权衡利弊，讲清对策与代价，可说一两百字。' :
       policy ? '用两句短话说主张和做法，不编军情。' : '闲聊只说一句家常话，二十字左右，不谈公事。';
+    var courtier = !person._envoy && !person.isEnvoy && !person.isSovereign;
     var answer = await complete(
-      '你是' + identity + '，与皇帝面谈。' + style +
+      '你是' + identity + (courtier ? '，向陛下回话，自称臣。只提建议，不代君下令。' : '，与皇帝面谈。') + style +
       '免套话旁白。编号|台词，0常1赏2责3慰。' +
       context + (history ? ' 前情：' + history : ''), current,
       deep ? 320 : policy ? 160 : 96, deep ? 105000 : 75000, deep ? 3 : 1,
-      /何职|官职|在哪里|何处|多少|几何/.test(current) ? null : request.onText);
+      /何职|官职|在哪里|何处|多少|几何/.test(current) ? null : request.onText, courtier);
     var match = /^([0-3])\|(.+)$/.exec(answer);
     if (!match || !/[\u3400-\u9fff]/.test(match[2])) return null;
     var effects = [[0, 0], [1, 0], [-1, 1], [0, -1]];
-    var text = spoken(match[2]);
+    var text = spoken(match[2], false, courtier);
+    if (!/[\u3400-\u9fff]/.test(text)) return null;
     if (!/[。？！!?…」”]$/.test(text)) text += '。';
     var question = request.message;
     // Report facts owned by the current save rather than trusting generated names or amounts.

@@ -48,6 +48,10 @@ async function test() {
   assert.equal((await model.reply(input)).reply, '关口须守。请拨援军。');
   response = '0|0 臣用过饭了。';
   assert.equal((await model.reply(input)).reply, '臣用过饭了。');
+  response = '0|臣请增援。朕已下令。';
+  assert.equal((await model.reply(input)).reply, '臣请增援。');
+  response = '0|朕已下令。';
+  assert.equal(await model.reply(input), null);
   response = '无效';
   assert.equal(await model.reply(input), null);
   console.log('local dialogue bridge passed');
