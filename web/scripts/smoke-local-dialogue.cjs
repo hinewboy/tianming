@@ -46,6 +46,8 @@ async function test() {
   bridge.complete = async request => ({mode: request.mode, text: response});
   response = '0|关口须守。 1| 请拨援军。';
   assert.equal((await model.reply(input)).reply, '关口须守。请拨援军。');
+  response = '0|0 臣用过饭了。';
+  assert.equal((await model.reply(input)).reply, '臣用过饭了。');
   response = '无效';
   assert.equal(await model.reply(input), null);
   console.log('local dialogue bridge passed');

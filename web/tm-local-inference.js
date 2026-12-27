@@ -31,7 +31,8 @@
 
   function spoken(value, preview) {
     // A new sentence can repeat the action prefix. Only the first code is authoritative.
-    var clean = value.replace(/(^|[。！？!?，,；;\s])\s*[0-3]\s*[|｜]\s*/g, '$1')
+    var clean = value.replace(/^\s*[0-3](?:[.、:：]\s*|\s+)(?=[\u3400-\u9fff])/, '')
+      .replace(/(^|[。！？!?，,；;\s])\s*[0-3]\s*[|｜]\s*/g, '$1')
       .trim();
     return preview ? clean.replace(/(?:^|[\s])[0-3]$/, '') : clean;
   }
@@ -110,7 +111,7 @@
     var identity = [title, snippet(person.name, 16), snippet(person.personality, 22)].filter(Boolean).join('，');
     var context = policy ? facts.join('；') + ' ' + snippet(request.chronicle, deep ? 120 : 32) : location;
     var style = deep ? '权衡利弊，讲清对策与代价，可说一两百字。' :
-      policy ? '用两句短话说主张和做法，不编军情。' : '自然闲聊一句，讲个小细节。';
+      policy ? '用两句短话说主张和做法，不编军情。' : '闲聊只说一句家常话，二十字左右，不谈公事。';
     var answer = await complete(
       '你是' + identity + '，与皇帝面谈。' + style +
       '免套话旁白。编号|台词，0常1赏2责3慰。' +
