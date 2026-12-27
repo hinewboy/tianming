@@ -1,0 +1,14 @@
+{
+  "runtime": "Wllama single-thread desktop Chromium",
+  "modelBytes": 491400032,
+  "remote": 0,
+  "initMs": 5635,
+  "dialogue": {
+    "answer": "为了防洪。",
+    "ms": 16620
+  },
+  "intent": {
+    "answer": "1",
+    "ms": 17748
+  }
+}
