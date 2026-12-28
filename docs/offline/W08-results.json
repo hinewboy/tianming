@@ -1,0 +1,266 @@
+{
+  "environment": "Pixel 7 viewport on host Chromium, R2 assets and GGUF, W08 web overlay",
+  "testEvent": "Same Open Kaifeng disaster fixture, reset from the same scenario state for each sample",
+  "mockOffline": {
+    "profile": "empty",
+    "online": false,
+    "external": {},
+    "model": [
+      {
+        "stage": "newGame",
+        "mode": 2,
+        "limit": 1,
+        "mock": true
+      },
+      {
+        "stage": "newGame",
+        "mode": 1,
+        "limit": 84,
+        "mock": true
+      },
+      {
+        "stage": "w08-choice-0",
+        "mode": 2,
+        "limit": 1,
+        "mock": true
+      },
+      {
+        "stage": "w08-choice-2",
+        "mode": 2,
+        "limit": 1,
+        "mock": true
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": false,
+      "ms": 17146
+    },
+    "choices": [
+      {
+        "original": "verify",
+        "action": "verify",
+        "cost": 0,
+        "actor": "胡廷宴",
+        "choice": 0,
+        "source": "local-model"
+      },
+      {
+        "original": "verify",
+        "action": "fundraising",
+        "cost": 1000,
+        "actor": "郭允厚",
+        "choice": 2,
+        "source": "local-model"
+      }
+    ],
+    "execution": {
+      "cancelled": true,
+      "insufficient": true,
+      "permission": true,
+      "doubleClick": true,
+      "linked": true,
+      "reload": true,
+      "isolated": true
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "realWithSimulatedKey": {
+    "profile": "saved",
+    "online": true,
+    "external": {},
+    "model": [
+      {
+        "stage": "newGame",
+        "mode": 2,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 1,
+        "budgetMs": 20000,
+        "ms": 19953,
+        "chars": 1
+      },
+      {
+        "stage": "newGame",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 84,
+        "budgetMs": 55000,
+        "ms": 22104,
+        "chars": 5
+      },
+      {
+        "stage": "w08-sample-1",
+        "mode": 2,
+        "context": 1024,
+        "thinking": 0,
+        "limit": 1,
+        "budgetMs": 40000,
+        "ms": 23163,
+        "chars": 1
+      },
+      {
+        "stage": "w08-sample-2",
+        "mode": 2,
+        "context": 1024,
+        "thinking": 0,
+        "limit": 1,
+        "budgetMs": 40000,
+        "ms": 29695,
+        "chars": 1
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": true,
+      "ms": 23754
+    },
+    "choices": [
+      {
+        "original": "verify",
+        "action": "fundraising",
+        "cost": 1000,
+        "actor": "郭允厚",
+        "choice": 2,
+        "source": "local-model"
+      },
+      {
+        "original": "verify",
+        "action": "fundraising",
+        "cost": 1000,
+        "actor": "郭允厚",
+        "choice": 2,
+        "source": "local-model"
+      }
+    ],
+    "execution": {
+      "cancelled": true,
+      "insufficient": true,
+      "permission": true,
+      "doubleClick": true,
+      "linked": true,
+      "reload": true,
+      "isolated": true
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "realWithW07Prompt": {
+    "profile": "saved",
+    "online": true,
+    "external": {},
+    "model": [
+      {
+        "stage": "newGame",
+        "mode": 2,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 1,
+        "budgetMs": 20000,
+        "ms": 20646,
+        "chars": 0
+      },
+      {
+        "stage": "newGame",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 84,
+        "budgetMs": 55000,
+        "ms": 47602,
+        "chars": 59
+      },
+      {
+        "stage": "w08-sample-1",
+        "mode": 2,
+        "context": 1024,
+        "thinking": 0,
+        "limit": 1,
+        "budgetMs": 40000,
+        "ms": 36367,
+        "chars": 1
+      },
+      {
+        "stage": "w08-sample-2",
+        "mode": 2,
+        "context": 1024,
+        "thinking": 0,
+        "limit": 1,
+        "budgetMs": 40000,
+        "ms": 17690,
+        "chars": 1
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": true,
+      "ms": 37238
+    },
+    "choices": [
+      {
+        "original": "verify",
+        "action": "verify",
+        "cost": 0,
+        "actor": "胡廷宴",
+        "choice": 0,
+        "source": "local-model"
+      },
+      {
+        "original": "verify",
+        "action": "verify",
+        "cost": 0,
+        "actor": "胡廷宴",
+        "choice": 0,
+        "source": "local-model"
+      }
+    ],
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "regression": {
+    "workspaceSmokes": "pass",
+    "fiscalTransactionAssertions": 8,
+    "imperialContinuityAssertions": 27,
+    "imperialFollowup": {
+      "passed": 16,
+      "failedOnW07AndW08": "content-only endturn completion must still verify the resolved task"
+    },
+    "archGuardFailureNames": {
+      "base": [
+        "lint-gm-writes",
+        "lint-global-providers",
+        "lint-renderer-module-boundaries",
+        "ref-check"
+      ],
+      "w08": [
+        "lint-gm-writes",
+        "lint-global-providers",
+        "lint-renderer-module-boundaries",
+        "ref-check"
+      ]
+    }
+  }
+}

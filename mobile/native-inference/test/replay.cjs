@@ -7,7 +7,7 @@ const { chromium, devices } = require('playwright');
 const [web,apk,offset,cp,lib,out,profile] = process.argv.slice(2);
 assert.ok(['empty','saved'].includes(profile));
 const variant=process.argv[9]||'normal';
-assert.ok(['reload','normal','fault','dialogue','court','court-mock','r2','r2-mock','w07','w07-mock'].includes(variant));
+assert.ok(['reload','normal','fault','dialogue','court','court-mock','r2','r2-mock','w07','w07-mock','w08','w08-mock'].includes(variant));
 const reload=variant==='reload';
 function checkEgress(){
   if(process.env.REQUIRE_ZERO_EGRESS!=='1') return;
@@ -25,7 +25,7 @@ function write() {
 }
 const { spawn } = require('node:child_process');
 const { createInterface } = require('node:readline');
-const model = variant!=='normal'&&variant!=='court'&&variant!=='r2'&&variant!=='w07'?null:spawn('java', ['-cp',cp,'com.tianming.history.LocalInferencePlugin',lib,apk,offset],
+const model = variant!=='normal'&&variant!=='court'&&variant!=='r2'&&variant!=='w07'&&variant!=='w08'?null:spawn('java', ['-cp',cp,'com.tianming.history.LocalInferencePlugin',lib,apk,offset],
   {stdio:['pipe','pipe','inherit']});
 const replies = model && createInterface({input:model.stdout})[Symbol.asyncIterator]();
 const mime = {
@@ -52,6 +52,7 @@ const server = http.createServer((req, res) => {
       if (variant.startsWith('w07') && mode===2 && limit===1 && budgetMs===20000) report.warmStarted=startedAt;
       if(variant.endsWith('-mock')) {
         report.model.push({stage,mode,limit,mock:true});
+        if (variant==='w08-mock' && stage.startsWith('w08-choice')) return {mode,text:stage.at(-1)};
         if(mode===2) return {mode,text:'1'};
         return {mode,text:report.model.length%2?'1|宜先增兵以固关防。':'2|若加征则百姓难支。'};
       }
@@ -165,6 +166,7 @@ const server = http.createServer((req, res) => {
       checkEgress();
       return;
     }
+    if (variant.startsWith('w08')) await page.evaluate(()=>window.TM_Changelog?.markRead());
     await page.locator('#btn-new-game').click();
     await page.locator('.scn-page-title', { hasText: '选 择 剧 本' }).first().waitFor();
     await page.getByText(/天启七年/).first().waitFor();
@@ -189,6 +191,97 @@ const server = http.createServer((req, res) => {
       });
     }
     stage='dialogue';
+    if (variant.startsWith('w08')) {
+      const mock=variant.endsWith('-mock');
+      await page.evaluate(async()=>{
+        await TM.localInference.warm();
+        TM.localInference.select('low');
+        window.w08Base=JSON.parse(JSON.stringify(_buildSaveState({detach:true})));
+      });
+      async function sample(choice) {
+        stage='w08-choice-'+choice;
+        return page.evaluate(async()=>{
+          await fullLoadGame({gameState:structuredClone(window.w08Base)},{source:'w08-reload'});
+          const api=TM.eventMemorials;
+          GM.battleHistory=[];
+          GM.activeDisasters=[{id:'w08-funds',type:'水灾',region:'开封',startedTurn:GM.turn,
+            reason:'转运所需饷银已查明，急缺调拨',severity:'urgent'}];
+          GM.currentIssues=[];
+          GM.memorials=api.merge(GM,[]);
+          const m=GM.memorials[0];
+          const baseline=api.candidate(GM,m);
+          if (!baseline.ok) throw Error(baseline.reason);
+          await api.prepare(GM);
+          const preview=api.candidate(GM,m);
+          if (!preview.ok) throw Error(preview.reason);
+          window.w08Preview=preview;
+          renderMemorials(true);
+          return {original:baseline.action.id,action:preview.action.id,
+            cost:preview.action.cost,actor:preview.responsible,choice:m.adviceChoice ?? null,source:m.adviceSource || 'original'};
+        });
+      }
+      report.choices=[await sample(0),await sample(2)];
+      if (mock) {
+        assert.equal(report.choices[0].action,'verify');
+        assert.equal(report.choices[1].action,'fundraising');
+        assert.deepEqual(report.choices.map(x=>x.choice),[0,2]);
+      }
+      if (report.choices[1].action==='fundraising') {
+        const before=await page.evaluate(()=>GM.guoku.money);
+        await page.evaluate(()=>_approveMemorial(GM.memorials[0].id));
+        const dialog=page.locator('#tm-event-order');
+        await dialog.getByText('筹饷调度 · 开封灾情').waitFor();
+        assert.match(await dialog.textContent(),/承办人.+国库支出 1,000 两.*限第/);
+        await dialog.getByRole('button',{name:'取消'}).click();
+        assert.equal(await page.evaluate(()=>GM.guoku.money),before);
+        report.execution=await page.evaluate(async()=>{
+          const api=TM.eventMemorials;
+          const old=GM;
+          const m=GM.memorials[0];
+          const preview=window.w08Preview;
+          const original=structuredClone(GM.guoku);
+          const checks={cancelled:!GM._eventExecutions?.length && m.status==='pending'};
+          GM.guoku.money=GM.guoku.balance=10;
+          if (GM.guoku.ledgers?.money) GM.guoku.ledgers.money.stock=10;
+          const low=JSON.stringify(GM.guoku);
+          const refused=api.execute(GM,m,preview,'');
+          checks.insufficient=!refused.ok && /余额不足/.test(refused.reason) && JSON.stringify(GM.guoku)===low &&
+            !GM._eventExecutions?.length && m.status==='pending';
+          GM.guoku=original;
+          const officer=GM.chars.find(c=>c.id===preview.actorId);
+          officer._imprisoned=true;
+          checks.permission=!api.execute(GM,m,preview,'').ok && !GM._eventExecutions?.length;
+          officer._imprisoned=false;
+          const money=GM.guoku.money;
+          document.getElementById('mem-reply-'+m.id).value='核实后具奏';
+          _approveMemorial(m.id);
+          const submit=document.querySelector('#tm-event-order button.approve');
+          submit.click();
+          submit.click();
+          const duplicate=api.execute(GM,m,preview,'');
+          checks.doubleClick=duplicate.duplicate && GM._eventExecutions.length===1 && GM.guoku.money===money-1000;
+          const record=duplicate.record;
+          checks.linked=TM.ImperialOrders.all(GM).filter(x=>x.c.id===record.taskId&&x.c.sourceId===record.key&&
+            x.c.deadline===2).length===1 && record.eventKey===m.eventKey && m.status==='approved' && m.reply==='核实后具奏';
+          const saved=JSON.parse(JSON.stringify(_buildSaveState({detach:true})));
+          await fullLoadGame({gameState:saved},{source:'w08-success-reload'});
+          const restored=GM.memorials.find(x=>x.id===m.id)||m;
+          checks.reload=api.execute(GM,restored,preview,'').duplicate && GM.guoku.money===money-1000 &&
+            GM._eventExecutions.length===1 && TM.ImperialOrders.all(GM).some(x=>x.c.id===record.taskId);
+          await fullLoadGame({gameState:structuredClone(window.w08Base)},{source:'w08-independent-slot'});
+          checks.isolated=!GM._eventExecutions?.length && !TM.ImperialOrders.all(GM).some(x=>x.c.id===record.taskId) &&
+            !api.execute(old,m,preview,'').ok;
+          return checks;
+        });
+        for (const [name,pass] of Object.entries(report.execution)) assert.ok(pass,name);
+      }
+      report.network=await page.evaluate(()=>TMNetwork.counts());
+      report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
+      assert.deepEqual(report.errors,[]);
+      checkEgress();
+      report.completed=true;
+      return;
+    }
     if (variant==='w07'||variant==='w07-mock') {
       assert.equal(report.warmStarted,'newGame');
       stage='preload';

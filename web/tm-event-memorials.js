@@ -116,6 +116,7 @@
         if (!current() || !answer || !Number.isInteger(answer.choice) || !plans[m.eventKind][answer.choice]) return;
         const now=sources(g).get(m.eventKey);
         if (!now || now.title+'。'+now.detail!==m.evidence || author(g,now)!==m.from) continue;
+        m.adviceChoice=answer.choice;
         m.request=plans[m.eventKind][answer.choice];
         m.suggestion=answer.suggestion;
         m.adviceSource='local-model';
@@ -127,5 +128,121 @@
     })().catch(error=>{ if (TM.errors) TM.errors.captureSilent(error,'event-memorial'); });
     return session.promise;
   }
-  TM.eventMemorials={sources,merge,prepare,note};
+  // Only structured event choices reach the order and fiscal ledgers.
+  const actions = [
+    {id:'verify', title:'复核原报', cost:0, deadline:1},
+    {id:'expedite', title:'加急核办', cost:0, deadline:1},
+    {id:'fundraising', title:'筹饷调度', cost:1000, deadline:2},
+    {id:'consult', title:'会商拟办', cost:0, deadline:2}
+  ];
+  const transactionKey = m => JSON.stringify(['event-order',m.eventKey,m.sourceTurn]);
+  const execution = (g,m) => list(g._eventExecutions).find(r=>r.key===transactionKey(m));
+  const failure = reason => ({ok:false,reason});
+
+  function availableOfficer(c) {
+    return c && c.id && c.name && c.officialTitle && !c._imprisoned && !c._exiled &&
+      !c.retired && !c._retired && root._memCanPresent(c);
+  }
+
+  function candidate(g,m) {
+    if (root.GM!==g || !g.running || g.busy || g._endTurnCommitPending || g._partyClassPreSubmitBusy ||
+        !list(g.memorials).includes(m) || !['pending','pending_review','approved','annotated','rejected','referred','court_debate'].includes(m.status) ||
+        m._commitApplied) return failure('奏疏已变化，请返回重批');
+    if (execution(g,m)) return failure('此奏疏已交办');
+    const faction = TM.TaxPolicy?.player(g);
+    const player=TM.Player?.getCharacter(g) || list(g.chars).find(c=>c?.isPlayer);
+    if (!faction?.id || !player || player.dead || player.alive===false || root._memIsIllegalPresenterName(m.from)) {
+      return failure('当前无权批复此奏疏');
+    }
+    const src=sources(g).get(m.eventKey);
+    if (!src || src.kind!==m.eventKind || src.title+'。'+src.detail!==m.evidence) {
+      return failure('原报已变化，请待奏疏更新后重批');
+    }
+    const choice=m.adviceSource==='local-model' ? (m.adviceChoice ?? plans[src.kind].indexOf(m.request)) : 0;
+    const action=actions[choice] || actions[0];
+    const officers=list(g.chars).filter(c=>availableOfficer(c) && (c.factionId===faction.id ||
+      (!c.factionId && (c.faction===faction.name || c.faction===faction.id || c.faction?.startsWith(faction.name+'·')))));
+    const responsible=action.id==='fundraising'
+      ? officers.find(c=>/户部尚书|度支尚书|三司使|大司农/.test(c.officialTitle)) ||
+        officers.find(c=>/户部|度支|财赋/.test(c.officialTitle))
+      : officers.find(c=>c.name===m.from) || officers.find(c=>/内阁|通政使|中书|尚书令/.test(c.officialTitle));
+    if (!responsible) return failure(action.id==='fundraising'?'暂无可领命的财赋官员':'暂无可领命官员');
+    return {ok:true,key:transactionKey(m),id:m.id,action,responsible:responsible.name,
+      actorId:responsible.id,office:responsible.officialTitle,turn:g.turn,dueTurn:g.turn+action.deadline,
+      eventKey:m.eventKey,sourceTurn:m.sourceTurn,title:src.title,evidence:m.evidence,status:m.status,
+      playerId:player.id || player.name,factionId:faction.id,generation:root._tmLoadGen};
+  }
+
+  function execute(g,m,preview,reply) {
+    if (root.GM!==g) return failure('存档已切换，请在当前存档重批');
+    const prior=execution(g,m);
+    if (prior) return {ok:true,duplicate:true,record:prior};
+    const current=candidate(g,m);
+    if (!current.ok) return current;
+    if (JSON.stringify(current)!==JSON.stringify(preview)) return failure('批复条件已变化，请重新核对后批复');
+
+    const {action}=current;
+    const fiscal=root.FiscalEngine;
+    const orders=TM.ImperialOrders;
+    if (!orders?.create || (action.cost && !fiscal?.trySpendFromGuoku)) return failure('交办系统尚未就绪');
+    // Prepare the debit on a copy. A refused order never publishes the debit.
+    let staged;
+    if (action.cost) {
+      staged={...g,guoku:JSON.parse(JSON.stringify(g.guoku || {}))};
+      const debit=fiscal.trySpendFromGuoku({gameRef:staged,amounts:{money:action.cost},
+        sinkTag:'筹饷调度 '+current.key});
+      if (!debit.ok) return failure(debit.resource==='money'?'国库余额不足，未扣款':'国库结算未完成，请重批');
+    }
+    const taskText=current.title+'：'+(action.cost
+      ? '筹措钱粮、核对可调拨饷源并呈报明细。国库已支付办理经费'+action.cost+'两。'
+      : plans[m.eventKind][actions.indexOf(action)]+'，具奏回报。');
+    const result=orders.create(g,current.actorId,taskText,{
+      deadline:action.deadline,sourceId:current.key,sourceType:'event-memorial',
+      category:action.cost?'finance':'query'
+    });
+    if (!result.ok) return failure(result.reason || '交办失败，请重批');
+    const record={key:current.key,eventKey:m.eventKey,sourceTurn:m.sourceTurn,memorialId:m.id,
+      title:current.title,action:action.id,actionTitle:action.title,taskId:result.task.id,
+      actorId:current.actorId,responsible:current.responsible,office:current.office,
+      cost:action.cost,turn:g.turn,dueTurn:current.dueTurn,status:'assigned'};
+    if (action.cost) g.guoku=staged.guoku;
+    root._stageMemorialDecision(m,'approved',reply);
+    g._eventExecutions=list(g._eventExecutions).concat(record);
+    return {ok:true,record};
+  }
+
+  function confirm(g,m,reply) {
+    const preview=candidate(g,m);
+    if (!preview.ok) { root.toast(preview.reason); return; }
+    const document=root.document;
+    const existing=document.getElementById('tm-event-order');
+    if (existing) return;
+    const dialog=document.createElement('dialog');
+    dialog.id='tm-event-order';
+    dialog.className='mem-card';
+    dialog.style.cssText='width:min(90vw,32rem);max-height:80vh;margin:auto;color:var(--txt);background:var(--bg-1);';
+    dialog.setAttribute('aria-labelledby','tm-event-order-title');
+    dialog.innerHTML='<h2 id="tm-event-order-title"></h2><p></p><p></p><p></p><div class="mem-actions">'+
+      '<button class="mem-btn" type="button">取消</button><button class="mem-btn approve" type="button">确认交办</button></div>';
+    dialog.querySelector('h2').textContent=preview.action.title+' · '+preview.title;
+    const fields=dialog.querySelectorAll('p');
+    fields[0].textContent='承办人 '+preview.responsible+'（'+preview.office+'）';
+    fields[1].textContent='国库支出 '+preview.action.cost.toLocaleString('zh-CN')+' 两';
+    fields[2].textContent='限第 '+preview.dueTurn+' 回合复命';
+    const [cancel,submit]=dialog.querySelectorAll('button');
+    cancel.onclick=()=>dialog.close();
+    submit.onclick=()=>{
+      if (!dialog.open) return;
+      submit.disabled=true;
+      const result=execute(g,m,preview,reply);
+      dialog.close();
+      if (result.ok) root.renderMemorials(true);
+      root.toast(result.ok?'已准奏并交办':result.reason);
+    };
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  TM.eventMemorials={sources,merge,prepare,note,execution,candidate,execute,confirm};
 })(window);

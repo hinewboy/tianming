@@ -298,13 +298,13 @@
     // The low-power path decodes one constrained token. The selected request
     // is built from the actual event category, even when free prose is too slow.
     if (config.id === 'low') {
-      var pick = await complete('0核实1急办2调度，选编号',snippet(report.evidence,64),
+      var pick = await complete('按原报选择下一步：未核实选0，须急办选1，已核实且须调拨钱粮选2。只答编号。',snippet(report.evidence,64),
         1,50000,2,null,null,config,null,'report');
       if (!/^[012]$/.test(pick) || !report.current() || config !== profile()) return null;
       return {choice:Number(pick),suggestion:''};
     }
     var input = snippet(report.evidence,128);
-    var prompt = '0核实1急办2调度3会商，答编号|一句简短建议。勿虚构或下令。';
+    var prompt = '按原报拟议：0核实未明事实，1加急办理，2筹措调拨钱粮，3会商。答编号|一句简短建议。勿虚构或下令。';
     var raw = await complete(prompt,input,Math.min(config.limit,84),65000,1,null,null,config,null,'report');
     var found = /^([0-3])[|｜](.+)$/.exec(raw);
     if (!found || !report.current() || config !== profile()) return null;

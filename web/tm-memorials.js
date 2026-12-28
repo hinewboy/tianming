@@ -729,6 +729,13 @@ function renderMemorials(force){
       + '<div><span class="lbl">\u9A7F \u7AD9 \u6765 \u62A5 \uFF1A</span>\u5C1A\u6709 <strong style="color:var(--amber-400);">' + _transitMems.length + '</strong> \u4EFD\u594F\u758F\u5728\u9014\u3002</div></div>';
   }
 
+  var executions=(GM._eventExecutions || []).slice(-10).reverse();
+  if (executions.length) {
+    _transitHtml += '<details class="mem-body"><summary>交办执行记录</summary><ul>' + executions.map(function(r) {
+      return '<li>'+escHtml(r.title+' · '+r.actionTitle+' · '+r.responsible+' · 支出 '+r.cost+' 两 · 限第 '+r.dueTurn+' 回合复命')+'</li>';
+    }).join('')+'</ul></details>';
+  }
+
   // 渲染本回合全部奏疏
   var visible=GM.memorials.filter(function(m){
     if (!m || _memMarkIllegalPresenter(m, 'render')) return false;
@@ -855,8 +862,7 @@ function renderMemorials(force){
       + _contentHtml
       + (m.eventKey && TM.eventMemorials ? '<div class="mem-body" id="tm-advice-'+escHtml(key)+'">'+escHtml(TM.eventMemorials.note(m))+'</div>' : '')
       + _qiaozhi
-      + _reply
-      + _acts
+      + (m.eventKey && TM.eventMemorials?.execution(GM,m) ? '<div class="mem-body">已交办</div>' : _reply + _acts)
       + '</div>';
   }
 
@@ -954,6 +960,7 @@ function _memorialSendReply(m, actionLabel) {
 /** 暂存奏疏决定（允许反复修改，末回合提交才落实 NPC 记忆/回传） */
 function _stageMemorialDecision(m, action, reply, extra) {
   if (!m) return;
+  if (m.eventKey && TM.eventMemorials?.execution(GM,m) && action !== 'approved') return;
   if (_memMarkIllegalPresenter(m, 'decision')) return;
   m.status = action;
   if(m._taskReportId){m._playerRead=true;var report=(GM._imperialReports||[]).find(function(r){return r.id===m._taskReportId;});if(report)report.state='read';}
@@ -983,6 +990,7 @@ function _approveMemorial(idx) {
   var m = _memResolve(idx);
   if (!m) return;
   var reply = (_$('mem-reply-' + idx) || {}).value || '';
+  if (m.eventKey && TM.eventMemorials) return TM.eventMemorials.confirm(GM,m,reply);
   _stageMemorialDecision(m, 'approved', reply);
   renderMemorials();
   toast('\u51C6\u594F\uFF08\u672A\u63D0\u4EA4\uFF0C\u8FC7\u56DE\u5408\u751F\u6548\uFF09');
