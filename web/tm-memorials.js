@@ -128,18 +128,23 @@ function generateMemorials(){
   var minCount = P.conf.memorialMin || 6;
   var maxCount = P.conf.memorialMax || 10;
   var count = minCount + Math.floor(random() * (maxCount - minCount + 1));
-  if(!GM.chars || GM.chars.length === 0){ GM.memorials = _memMergeTaskReports([]); renderMemorials(); return; }
-  // 开局首回合：保留剧本预置奏疏(_sid 标记)·不被生成/AI 覆盖（修「开局空占位奏疏」bug：
-  //   绍宋等剧本由 tm-patches 在 doActualStart 把 sc.memorials 真内容载入 GM.memorials，
-  //   随后本函数被调用会把它们冲掉，故首回合若已有剧本预置奏疏则原样保留）
-  if((GM.turn||1) <= 1){
-    var _scMems = (GM.memorials||[]).filter(function(m){ return m && m._sid; });
-    if(_scMems.length){ GM.memorials = _memMergeTaskReports(_scMems); renderMemorials(); return; }
+  var preset = (GM.memorials||[]).filter(function(m){return m && m._sid;});
+  var local = globalThis.TM && TM.eventMemorials && (TM.localInference.available() ||
+    !P.ai || !P.ai.key || (globalThis.TMNetwork && TMNetwork.blocked()));
+  if (local) {
+    var base = _memMergeTaskReports(preset).filter(function(m){return m && !m.eventKey;});
+    GM.memorials = TM.eventMemorials.merge(GM,base);
+    renderMemorials();
+    TM.eventMemorials.prepare(GM);
+    return;
   }
-  if(!(globalThis.TMNetwork && globalThis.TMNetwork.blocked()) && P.ai.key){ genMemorialsAI(count); return; }
-  // 无AI：不再凭空生成空占位奏疏（原「<官>奏报：臣以为当务之急…」无实义·只会塞满空奏疏）。
-  //   保留剧本预置(若有)·否则留空——等玩家配置 AI 或由剧本作者预置开局奏疏。
-  GM.memorials = _memMergeTaskReports((GM.memorials||[]).filter(function(m){ return m && m._sid; }));
+  if (!GM.chars || !GM.chars.length || ((GM.turn||1)<=1 && preset.length)) {
+    GM.memorials = _memMergeTaskReports(preset);
+    renderMemorials();
+    return;
+  }
+  if (!(globalThis.TMNetwork && TMNetwork.blocked()) && P.ai && P.ai.key) return genMemorialsAI(count);
+  GM.memorials = _memMergeTaskReports(preset);
   renderMemorials();
 }
 
@@ -848,6 +853,7 @@ function renderMemorials(force){
       + '</div>'
       + '<div class="mem-body-label">\u672C \u3000 \u594F</div>'
       + _contentHtml
+      + (m.eventKey && TM.eventMemorials ? '<div class="mem-body" id="tm-advice-'+escHtml(key)+'">'+escHtml(TM.eventMemorials.note(m))+'</div>' : '')
       + _qiaozhi
       + _reply
       + _acts

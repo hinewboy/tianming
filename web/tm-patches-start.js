@@ -2184,6 +2184,7 @@ function doActualStart(sid, requestToken){
   if (window.TMMapLocations) window.TMMapLocations.syncWorld(GM);
   _tmStartPrimeFormalRuntime(sid, sc, _hasStartAI ? 'before-enter-api' : 'before-enter-local');
   var _hasPresetMemorials = Array.isArray(GM.memorials) && GM.memorials.some(function(m){ return m && m._sid; });
+  if (window.TM && TM.localInference && TM.localInference.warm) TM.localInference.warm();
   if (!_hasStartAI || _hasPresetMemorials) generateMemorials();
   else {
     if (typeof renderMemorials === 'function') renderMemorials();

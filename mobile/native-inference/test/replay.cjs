@@ -7,7 +7,7 @@ const { chromium, devices } = require('playwright');
 const [web,apk,offset,cp,lib,out,profile] = process.argv.slice(2);
 assert.ok(['empty','saved'].includes(profile));
 const variant=process.argv[9]||'normal';
-assert.ok(['reload','normal','fault','dialogue','court','court-mock','r2','r2-mock'].includes(variant));
+assert.ok(['reload','normal','fault','dialogue','court','court-mock','r2','r2-mock','w07','w07-mock'].includes(variant));
 const reload=variant==='reload';
 function checkEgress(){
   if(process.env.REQUIRE_ZERO_EGRESS!=='1') return;
@@ -25,7 +25,7 @@ function write() {
 }
 const { spawn } = require('node:child_process');
 const { createInterface } = require('node:readline');
-const model = variant!=='normal'&&variant!=='court'&&variant!=='r2'?null:spawn('java', ['-cp',cp,'com.tianming.history.LocalInferencePlugin',lib,apk,offset],
+const model = variant!=='normal'&&variant!=='court'&&variant!=='r2'&&variant!=='w07'?null:spawn('java', ['-cp',cp,'com.tianming.history.LocalInferencePlugin',lib,apk,offset],
   {stdio:['pipe','pipe','inherit']});
 const replies = model && createInterface({input:model.stdout})[Symbol.asyncIterator]();
 const mime = {
@@ -48,8 +48,11 @@ const server = http.createServer((req, res) => {
     const context = await browser.newContext({...devices['Pixel 7'],serviceWorkers:'block'});
     let stage='boot';
     await context.exposeFunction('runJNI', async ({mode,limit,budgetMs,prompt,context=2048,thinking=64}) => {
+      const startedAt=stage;
+      if (variant.startsWith('w07') && mode===2 && limit===1 && budgetMs===20000) report.warmStarted=startedAt;
       if(variant.endsWith('-mock')) {
-        report.model.push({stage,mode,mock:true});
+        report.model.push({stage,mode,limit,mock:true});
+        if(mode===2) return {mode,text:'1'};
         return {mode,text:report.model.length%2?'1|宜先增兵以固关防。':'2|若加征则百姓难支。'};
       }
       if(!model) {
@@ -61,7 +64,7 @@ const server = http.createServer((req, res) => {
       const line=await replies.next();
       assert.match(line.value||'',/^result:/);
       const text=Buffer.from(line.value.slice(7),'base64').toString();
-      report.model.push({stage,mode,context,thinking,limit,budgetMs,ms:Date.now()-t,chars:text.length});
+      report.model.push({stage:startedAt,mode,context,thinking,limit,budgetMs,ms:Date.now()-t,chars:text.length});
       return {mode,text};
     });
     await context.exposeFunction('recordNative', (site,frames)=>{
@@ -177,7 +180,79 @@ const server = http.createServer((req, res) => {
     report.start={...start,ms:Date.now()-started};
     assert.equal(start.cloudKeyConfigured,profile==='saved');
     write();
+    if (!variant.startsWith('w07') && variant!=='fault') {
+      await page.evaluate(async()=>{
+        if (TM.eventMemorials) {
+          await TM.localInference.warm();
+          await TM.eventMemorials.prepare(GM);
+        }
+      });
+    }
     stage='dialogue';
+    if (variant==='w07'||variant==='w07-mock') {
+      assert.equal(report.warmStarted,'newGame');
+      stage='preload';
+      await page.evaluate(()=>openPause());
+      const control=page.locator('#tm-game-profile');
+      await control.click({timeout:6000});
+      const panel=page.locator('#tm-profile-panel');
+      assert.equal(await panel.getByRole('radio').count(),5);
+      const selected=profile==='saved'?'medium':'low';
+      await panel.locator('input[value='+selected+']').check();
+      await panel.locator('[data-apply]').click();
+      assert.equal(await control.textContent(),'离线模型 · '+(selected==='low'?'低档':'中等'));
+      await page.evaluate(()=>closePause());
+      report.warm=await page.evaluate(async()=>{
+        await TM.localInference.warm();
+        return TM.localInference.status();
+      });
+      write();
+      assert.equal(report.model.filter(x=>x.mode===2&&x.limit===1).length,1);
+      await page.evaluate(()=>TM.eventMemorials.prepare(GM));
+      stage='warm-dialogue';
+      report.chat=await page.evaluate(async()=>{
+        const character=GM.chars.find(c=>c.officialTitle&&!c.isPlayer&&!c.dead);
+        const answer=await TM.localInference.reply({character,message:'你今天用过饭了吗？',history:[]});
+        return answer?.reply?.length||0;
+      });
+      stage='turn';
+      await page.evaluate(()=>{
+        const sample={battleId:'w07-test',turn:GM.turn,location:'山海关',verdict:'小胜',attackerLoss:12,defenderLoss:8,priority:'urgent'};
+        GM.battleHistory=[sample,{...sample,attackerLoss:17}];
+        GM.currentIssues=[];
+        window.endTurn();
+      });
+      await page.evaluate(()=>_postTurnCourtChoose(false));
+      const max=Date.now()+120000;
+      while (!await page.evaluate(()=>GM.turn===2&&!GM.busy&&!GM._endTurnCommitPending)) {
+        if(Date.now()>max) throw Error('Turn did not settle');
+        await page.waitForTimeout(300);
+      }
+      report.events=await page.evaluate(async()=>{
+        await TM.eventMemorials.prepare(GM);
+        const battle=()=>GM.memorials.filter(m=>m.eventKind==='battle'&&m.eventKey.includes('w07-test'));
+        const [first]=battle();
+        renderMemorials(true);
+        const original=first?.id;
+        const shown=!!document.getElementById('tm-advice-'+original);
+        generateMemorials();
+        const [next]=battle();
+        return {turn:GM.turn,count:battle().length,same:!!original&&original===next?.id,shown,
+          actual:next?.content.includes('17')&&!next.content.includes('12'),
+          model:next?.adviceSource==='local-model',request:next?.request,
+          suggestionChars:next?.suggestion?.length||0};
+      });
+      report.network=await page.evaluate(()=>TMNetwork.counts());
+      report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
+      assert.ok(report.model.some(x=>x.stage==='turn' && x.mode===(selected==='low'?2:1)));
+      assert.equal(report.events.count,1);
+      for (const key of ['same','shown','actual','model']) assert.equal(report.events[key],true,key);
+      assert.ok(report.chat);
+      assert.deepEqual(report.errors,[]);
+      checkEgress();
+      report.completed=true;
+      return;
+    }
     if (variant==='r2' || variant==='r2-mock') {
       stage='r2';
       report.meetings=await page.evaluate(async()=>{
@@ -229,7 +304,7 @@ const server = http.createServer((req, res) => {
       report.network=await page.evaluate(()=>TMNetwork.counts());
       report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
       for(const [key,value] of Object.entries(report.meetings)) assert.equal(value,true,key);
-      assert.equal(report.model.length,6);
+      assert.equal(report.model.filter(x=>x.stage==='r2').length,6);
       assert.deepEqual(report.errors,[]);
       checkEgress();
       report.completed=true;
@@ -273,7 +348,7 @@ const server = http.createServer((req, res) => {
       report.network=await page.evaluate(()=>TMNetwork.counts());
       report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
       for(const [key,value] of Object.entries(report.court.checks)) assert.equal(value,true,key);
-      assert.equal(report.model.length,4);
+      assert.equal(report.model.filter(x=>x.stage==='court').length,4);
       assert.deepEqual(report.errors,[]);
       checkEgress();
       report.completed=true;

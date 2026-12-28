@@ -1803,6 +1803,7 @@ async function _fullLoadGameApplyImpl(data, loadOptions, _loadTxn){
 
   if(GM){
     GM.running=true;
+    if (window.TM && TM.localInference && TM.localInference.warm) TM.localInference.warm();
     // 旧档可能没有或带着陈旧 GM.year/month/day；读档后按 turn + P.time 重新派生。
     _tmRunCriticalLoadStep('calendar sync', function() {
       if (typeof _tmSyncGMCalendar === 'function') _tmSyncGMCalendar(GM, GM.turn || 1);

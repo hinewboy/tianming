@@ -586,7 +586,8 @@
         // 早设 flag·若 render 抛错也防止 legacy 重跑同一段·两次 push 灾难
         ctx.input._renderFinalizeRan = true;
         var ar = ctx.results.aiResult || {};
-        if (ctx.meta.aiMode === 'local' && TM.localInference) {
+        if (ctx.meta.aiMode === 'local' && TM.localInference &&
+            !(TM.eventMemorials && TM.eventMemorials.sources(GM).size)) {
           var localDecision = await TM.localInference.council(GM, P.playerInfo && P.playerInfo.characterName);
           if (localDecision) {
             ar.szjTitle = '朝廷召勉';

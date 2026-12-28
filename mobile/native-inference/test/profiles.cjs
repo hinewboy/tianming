@@ -37,14 +37,14 @@ const rows=[
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(origin,{waitUntil:'domcontentloaded'});
     const button=page.locator('#tm-profile');
-    assert.equal(await button.textContent(),'推理 · 中等');
+    assert.equal(await button.textContent(),'离线模型 · 中等');
     for(const [name,context,thinking,limit,budgetMs] of rows){
       await button.click({timeout:8000});
       const dialog=page.locator('#tm-profile-panel');
       await dialog.locator('label').filter({hasText:name}).click({timeout:5000});
       await dialog.locator('[data-apply]').click({timeout:5000});
       await page.reload({waitUntil:'domcontentloaded'});
-      assert.equal(await button.textContent(),'推理 · '+name);
+      assert.equal(await button.textContent(),'离线模型 · '+name);
       const result=await page.evaluate(async()=>{
         const model=TM.localInference;
         const input={character:{name:'甲'},history:[],message:'详陈如何守关？'};

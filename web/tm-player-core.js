@@ -70,6 +70,14 @@ function openPause(){
   if (!_tmPlayerGameSurfaceActive() || GM._endTurnBusy) return;
   var _pi = typeof tmIcon === 'function' ? tmIcon : function(){return '';};
   _$("pause-bg").innerHTML="<div class=\"pause-menu\"><div class=\"pause-title\">\u3014 \u5929 \u547D \u3015</div><button class=\"pause-btn\" onclick=\"closePause()\">\u7EE7 \u7EED</button><button class=\"pause-btn\" onclick=\"closePause();openSaveManager()\">"+_pi('save',16)+" \u6848\u5377\u7BA1\u7406</button><button class=\"pause-btn\" onclick=\"closePause();openSettings()\">"+_pi('settings',16)+" \u8BBE \u7F6E</button><button class=\"pause-btn\" onclick=\"closePause();openShiji()\">"+_pi('history',16)+" \u53F2 \u8BB0</button><button class=\"pause-btn\" onclick=\"closePause();openAbdication()\">\u7985\u8BA9\u9000\u4F4D</button><button class=\"pause-btn\" style=\"color:var(--vermillion-400);\" onclick=\"closePause();backToLaunch()\">\u5F52\u53BB\u6765\u516E</button></div>";
+  if (window.TM && TM.localInference && TM.localInference.showSettings) {
+    var settings = document.createElement('button');
+    settings.className = 'pause-btn';
+    settings.id = 'tm-game-profile';
+    settings.textContent = '离线模型 · ' + TM.localInference.profile().name;
+    settings.onclick = TM.localInference.showSettings;
+    _$("pause-bg").querySelector('.pause-btn').after(settings);
+  }
   _$("pause-bg").classList.add("show");
 }
 function closePause(){_$("pause-bg").classList.remove("show");}

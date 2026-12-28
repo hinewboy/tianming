@@ -24,13 +24,14 @@
     if (!next) throw new RangeError('未知推理档位');
     root.localStorage.setItem(pref, id);
     if (profile() !== next) throw new Error('未能保存档位');
-    if (next.id === 'safe' && active && active.mode === 2) active.stop();
+    if (next.id === 'safe' && active && (active.mode === 2 || active.background)) active.stop();
   }
   if (root.document && root.Capacitor && root.Capacitor.getPlatform() === 'android') {
     root.document.addEventListener('DOMContentLoaded', function () {
       var button = root.document.getElementById('tm-profile');
       if (!button) return;
       var panel = root.document.getElementById('tm-profile-panel');
+      root.document.body.appendChild(panel);
       var options = panel.querySelector('fieldset');
       profiles.forEach(function (p) {
         var label = document.createElement('label');
@@ -44,10 +45,15 @@
         label.appendChild(detail);
         options.appendChild(label);
       });
-      function refresh() {button.textContent = '推理 · ' + profile().name;}
+      function refresh() {
+        button.textContent = '离线模型 · ' + profile().name;
+        var game = root.document.getElementById('tm-game-profile');
+        if (game) game.textContent = button.textContent;
+      }
       refresh();
       button.hidden = false;
-      button.onclick = function () {
+      TM.localInference.showSettings = button.onclick = function () {
+        status(profile().id === 'safe' ? '保守档不自动预热' : lastReady && Date.now()-lastReady >= 180000 ? '空闲已久，按需重新加载' : warmState);
         panel.querySelector('input[value="' + profile().id + '"]').checked = true;
         panel.showModal();
       };
@@ -56,6 +62,7 @@
           select(options.querySelector(':checked').value);
           refresh();
           panel.close();
+          warm();
         } catch (_) {root.alert('无法保存，请检查本机存储。');}
       };
       panel.querySelector('[data-close]').onclick = function () {panel.close();};
@@ -260,7 +267,54 @@
     return clean;
   }
 
-  async function complete(system, question, limit, timeout, mode, onText, speaker, config, signal) {
+  // A real one-token native pass faults in mmap pages on the existing worker.
+  // Keep the same memory checks and idle-unload policy as ordinary inference.
+  var warming = null, lastReady = 0, warmState = '尚未预热';
+  function status(value) {
+    if (value) warmState = value;
+    var field = root.document && root.document.getElementById('tm-warm-status');
+    if (field) field.textContent = warmState;
+    return warmState;
+  }
+  function warm() {
+    if (warming) return warming;
+    if (!available() || profile().id === 'safe' || !root.GM || !root.GM.running ||
+        root.document && root.document.hidden || active || waiting) return Promise.resolve(false);
+    if (Date.now()-lastReady < 165000) return Promise.resolve(true);
+    status('后台预热中，可继续游戏');
+    warming = complete('只答1','一',1,90000,2,null,null,profile(),null,'warm')
+      .then(function (out) {
+        status(out ? '预热完成，空闲后自动释放' : '未完成预热，提问时重试');
+        return !!out;
+      }).finally(function () { warming = null; });
+    return warming;
+  }
+
+  async function advise(report) {
+    var config = profile();
+    if (config.id === 'safe' || !available()) return null;
+    if (warming) await warming;
+    if (active || waiting || config !== profile() || !report.current()) return null;
+    // The low-power path decodes one constrained token. The selected request
+    // is built from the actual event category, even when free prose is too slow.
+    if (config.id === 'low') {
+      var pick = await complete('0核实1急办2调度，选编号',snippet(report.evidence,64),
+        1,50000,2,null,null,config,null,'report');
+      if (!/^[012]$/.test(pick) || !report.current() || config !== profile()) return null;
+      return {choice:Number(pick),suggestion:''};
+    }
+    var input = snippet(report.evidence,128);
+    var prompt = '0核实1急办2调度3会商，答编号|一句简短建议。勿虚构或下令。';
+    var raw = await complete(prompt,input,Math.min(config.limit,84),65000,1,null,null,config,null,'report');
+    var found = /^([0-3])[|｜](.+)$/.exec(raw);
+    if (!found || !report.current() || config !== profile()) return null;
+    var line = found[2].trim();
+    // Only recommendations may accompany the evidence. Never parse quantities from prose.
+    if (!/[。！？]$/.test(line) || line.length < 6 || /[<>|｜]|待查|圣旨|朕|奉旨|已[经令查派拨发]|据报|接获|查得|即刻下令|[0-9０-９百千万亿]/.test(line)) line = '';
+    return {choice:Number(found[1]),suggestion:line};
+  }
+
+  async function complete(system, question, limit, timeout, mode, onText, speaker, config, signal, purpose) {
     if (!available() || (signal && signal.aborted)) return '';
     var world = root.GM, turn = world && world.turn, generation = root._tmLoadGen;
     function current() {
@@ -268,9 +322,10 @@
     }
     // One worker, one bounded foreground waiter. Never queue background work.
     if (active || waiting) {
-      if (mode === 2 || waiting) return '';
+      if (mode === 2 || waiting || purpose === 'report') return '';
+      if (active && active.background === 'report') active.stop();
       var ready = await new Promise(function (resolve) {
-        var deadline = setTimeout(function () { next.stop(); }, 4500);
+        var deadline = setTimeout(function () { next.stop(); }, active && active.background === 'warm' ? 92000 : 4500);
         function finish(ok) {
           if (waiting !== next) return;
           clearTimeout(deadline);
@@ -295,7 +350,7 @@
           if (typeof plugin.cancel === 'function') Promise.resolve(plugin.cancel({id:id})).catch(function () {});
         } catch (_) {}
       }
-      active = {mode:mode, stop:stop};
+      active = {mode:mode, stop:stop, background:purpose};
       timer = setTimeout(stop, timeout);
     });
     var task = active;
@@ -319,11 +374,12 @@
         prompt: '<|im_start|>system\n' + system + '<|im_end|>\n<|im_start|>user\n' +
           question + '<|im_end|>\n<|im_start|>assistant\n<think>\n' + (mode === 3 ? '' : '\n</think>\n\n'),
         limit: limit, context:config.context, thinking:mode === 3 ? config.thinking : 0,
-        budgetMs: mode === 2 ? 3500 : config.budget,
+        budgetMs: purpose === 'warm' ? 20000 : purpose === 'report' ? (mode === 2 ? 40000 : 55000) : mode === 2 ? 3500 : config.budget,
         mode: mode
       });
     }).then(function (response) {
       if (response.mode !== mode) return '';
+      if (response.text) lastReady = Date.now();
       return snippet(String(response.text || '').split('<|')[0], 1200);
     }).catch(function () {
       return '';
@@ -337,7 +393,12 @@
       clearTimeout(timer);
       if (signal) signal.removeEventListener("abort", task.stop);
       active = null;
-      if (waiting) waiting.start();
+      if (waiting && purpose === 'report') {
+        // Java releases BUSY only after decoding has unwound.
+        var queued = waiting;
+        await Promise.race([result, new Promise(function(resolve){setTimeout(resolve,1200);})]);
+        if (waiting === queued) queued.start();
+      } else if (waiting) waiting.start();
     }
   }
 
@@ -505,7 +566,7 @@
     return result.ok && !result.skipped ? { name: selected.name, delta: result.delta } : null;
   }
 
-  TM.localInference = { profile:profile, select:select, available: available, canUseCloud: canUseCloud,
+  TM.localInference = { warm:warm, status:status, advise:advise, profile:profile, select:select, available: available, canUseCloud: canUseCloud,
     cancelAll:cancelAll, cancelDialogue:function () {cancel(true);},
     reply: reply, deliberate: deliberate, useForDialogue: useForDialogue, council: council };
 })(window);

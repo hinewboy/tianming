@@ -791,15 +791,17 @@ function _cc2_collectAgendaSources(opts) {
   var mems = [];
   if (Array.isArray(g.memorials)) mems = mems.concat(g.memorials);
   if (Array.isArray(g.zoushuPool)) mems = mems.concat(g.zoushuPool);
+  var issueRefs = new Set();
   mems.filter(function(m) {
     return m && _cc2_agendaStatusOpen(m.status) && !m._commitApplied && !m._phase8Fallback;
-  }).slice(0, 8).forEach(function(m) {
+  }).sort(function(a,b){return Number(b.priority==='urgent')-Number(a.priority==='urgent');}).slice(0, 8).forEach(function(m) {
+    if (m.eventKind === 'issue') issueRefs.add(m.eventKey);
     _cc2_pushAgendaSource(out, seen, {
       source: '百官奏疏',
       title: m.title || m.topic || m.subject || ((m.from || m.author || '臣工') + '奏事'),
       dept: m.dept || m.department || m.type || m.category || '通政司',
       presenter: m.from || m.author || m.proposer || m.official || '',
-      detail: m.content || m.text || m.body || m.desc || m.summary,
+      detail: m.eventKey ? m.request + '。原报：' + m.evidence : m.content || m.text || m.body || m.desc || m.summary,
       urgency: m.urgency || m.priority,
       agendaType: m.subtype || m.type || 'request',
       importance: m.priority === 'urgent' ? 8 : 6,
@@ -809,7 +811,9 @@ function _cc2_collectAgendaSources(opts) {
   });
 
   (g.currentIssues || []).filter(function(i) {
-    return i && i.status === 'pending' && i.allocatedTo !== 'tinyi';
+    return i && i.status === 'pending' && i.allocatedTo !== 'tinyi' && !i.hidden && !i.secret &&
+      !i.private && i.visible !== false && !i.secretOrigin && !['secret','private','hidden'].includes(i.visibility) &&
+      !issueRefs.has(JSON.stringify(['issue', String(i.id)]));
   }).slice(0, 6).forEach(function(i) {
     _cc2_pushAgendaSource(out, seen, {
       source: '御案时政',

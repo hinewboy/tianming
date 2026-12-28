@@ -37,7 +37,7 @@ replace=(assets/capacitor.plugins.json)
 add=(assets/capacitor.plugins.json classes6.dex assets/public/vendor/models/llama.cpp-LICENSE.txt assets/public/vendor/models/Qwen3-LICENSE.txt)
 for name in "${web_files[@]}"; do
   cp "$repo/web/$name" "assets/public/$name"
-  [[ "$name" == tm-local-inference.js || "$name" == tm-network-policy.js ]] || replace+=("assets/public/$name")
+  [[ "$name" == tm-event-memorials.js || "$name" == tm-local-inference.js || "$name" == tm-network-policy.js ]] || replace+=("assets/public/$name")
   add+=("assets/public/$name")
 done
 python3 - "$baseline" <<'PYTHON'

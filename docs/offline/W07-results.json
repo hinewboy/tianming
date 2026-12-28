@@ -1,0 +1,298 @@
+{
+  "environment": "Linux JNI Qwen3.5-4B Q4_K_S from R2 APK, Chromium, fixture battle, no Android device",
+  "profilesMock": [
+    {
+      "context": 4096,
+      "thinking": 256,
+      "limit": 384,
+      "budgetMs": 120000,
+      "mode": 3,
+      "ordinary": 0,
+      "name": "极致"
+    },
+    {
+      "context": 3072,
+      "thinking": 128,
+      "limit": 256,
+      "budgetMs": 90000,
+      "mode": 3,
+      "ordinary": 0,
+      "name": "高级"
+    },
+    {
+      "context": 1024,
+      "thinking": 0,
+      "limit": 96,
+      "budgetMs": 40000,
+      "mode": 1,
+      "ordinary": 0,
+      "name": "低档"
+    },
+    {
+      "context": 768,
+      "thinking": 0,
+      "limit": 64,
+      "budgetMs": 30000,
+      "mode": 1,
+      "ordinary": 0,
+      "name": "保守"
+    },
+    {
+      "context": 2048,
+      "thinking": 64,
+      "limit": 160,
+      "budgetMs": 60000,
+      "mode": 3,
+      "ordinary": 0,
+      "name": "中等"
+    }
+  ],
+  "low": {
+    "profile": "empty",
+    "online": false,
+    "model": [
+      {
+        "stage": "newGame",
+        "mode": 2,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 1,
+        "budgetMs": 20000,
+        "ms": 9383,
+        "chars": 1
+      },
+      {
+        "stage": "warm-dialogue",
+        "mode": 1,
+        "context": 1024,
+        "thinking": 0,
+        "limit": 96,
+        "budgetMs": 40000,
+        "ms": 35036,
+        "chars": 56
+      },
+      {
+        "stage": "turn",
+        "mode": 2,
+        "context": 1024,
+        "thinking": 0,
+        "limit": 1,
+        "budgetMs": 40000,
+        "ms": 17523,
+        "chars": 1
+      }
+    ],
+    "warmStarted": "newGame",
+    "chat": 54,
+    "events": {
+      "turn": 2,
+      "count": 1,
+      "same": true,
+      "shown": true,
+      "actual": true,
+      "model": true,
+      "request": "复核战报与伤亡名册",
+      "suggestionChars": 0
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true,
+    "errors": []
+  },
+  "medium": {
+    "profile": "saved",
+    "online": true,
+    "model": [
+      {
+        "stage": "newGame",
+        "mode": 2,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 1,
+        "budgetMs": 20000,
+        "ms": 9530,
+        "chars": 1
+      },
+      {
+        "stage": "preload",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 84,
+        "budgetMs": 55000,
+        "ms": 29540,
+        "chars": 23
+      },
+      {
+        "stage": "warm-dialogue",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 96,
+        "budgetMs": 60000,
+        "ms": 15240,
+        "chars": 48
+      },
+      {
+        "stage": "turn",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 84,
+        "budgetMs": 55000,
+        "ms": 41987,
+        "chars": 4
+      }
+    ],
+    "warmStarted": "newGame",
+    "chat": 46,
+    "events": {
+      "turn": 2,
+      "count": 1,
+      "same": true,
+      "shown": true,
+      "actual": true,
+      "model": true,
+      "request": "复核战报与伤亡名册",
+      "suggestionChars": 0
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true,
+    "errors": []
+  },
+  "earlierTimeouts": [
+    {
+      "profile": "empty",
+      "online": false,
+      "model": [
+        {
+          "stage": "newGame",
+          "mode": 2,
+          "context": 2048,
+          "thinking": 0,
+          "limit": 1,
+          "budgetMs": 20000,
+          "ms": 13432,
+          "chars": 1
+        },
+        {
+          "stage": "warm-dialogue",
+          "mode": 1,
+          "context": 1024,
+          "thinking": 0,
+          "limit": 96,
+          "budgetMs": 40000,
+          "ms": 28169,
+          "chars": 38
+        },
+        {
+          "stage": "turn",
+          "mode": 1,
+          "context": 1024,
+          "thinking": 0,
+          "limit": 84,
+          "budgetMs": 28000,
+          "ms": 28341,
+          "chars": 0
+        }
+      ],
+      "warmStarted": "newGame",
+      "chat": 36,
+      "events": {
+        "turn": 2,
+        "count": 1,
+        "same": true,
+        "shown": true,
+        "actual": true,
+        "model": false,
+        "request": "复核战报与伤亡名册",
+        "suggestionChars": 0
+      },
+      "network": {
+        "fetch": 0,
+        "xhr": 0,
+        "native": 0,
+        "blocked": 0
+      },
+      "nativeAttempts": 0,
+      "errors": []
+    },
+    {
+      "profile": "saved",
+      "online": true,
+      "model": [
+        {
+          "stage": "newGame",
+          "mode": 2,
+          "context": 2048,
+          "thinking": 0,
+          "limit": 1,
+          "budgetMs": 20000,
+          "ms": 7954,
+          "chars": 1
+        },
+        {
+          "stage": "preload",
+          "mode": 1,
+          "context": 2048,
+          "thinking": 0,
+          "limit": 84,
+          "budgetMs": 55000,
+          "ms": 31744,
+          "chars": 34
+        },
+        {
+          "stage": "warm-dialogue",
+          "mode": 1,
+          "context": 2048,
+          "thinking": 0,
+          "limit": 96,
+          "budgetMs": 60000,
+          "ms": 15280,
+          "chars": 50
+        },
+        {
+          "stage": "turn",
+          "mode": 1,
+          "context": 2048,
+          "thinking": 0,
+          "limit": 84,
+          "budgetMs": 55000,
+          "ms": 55261,
+          "chars": 0
+        }
+      ],
+      "warmStarted": "newGame",
+      "chat": 48,
+      "events": {
+        "turn": 2,
+        "count": 1,
+        "same": true,
+        "shown": true,
+        "actual": true,
+        "model": false,
+        "request": "复核战报与伤亡名册",
+        "suggestionChars": 0
+      },
+      "network": {
+        "fetch": 0,
+        "xhr": 0,
+        "native": 0,
+        "blocked": 0
+      },
+      "nativeAttempts": 0,
+      "errors": []
+    }
+  ]
+}
