@@ -2251,8 +2251,8 @@ function _wdReplyExtrasHtml(suggestions, toneEffect) {
   return html;
 }
 function _wdInferenceLabel(entry) {
-  if (!entry || !['local-model','cloud-model'].includes(entry.source)) return '';
-  var name = entry.source === 'local-model' ? '本地' : '云端';
+  if (!entry || !['local-model','cloud-model','local-record'].includes(entry.source)) return '';
+  var name = entry.source === 'local-record' ? '本地记录' : entry.source === 'local-model' ? '本地' : '云端';
   if (['极致','高级','中等','低档','保守'].includes(entry.profile)) name += ' · ' + entry.profile;
   if (Number.isFinite(entry.elapsedMs)) name += ' · ' + (entry.elapsedMs / 1000).toFixed(1) + ' 秒';
   return ' · ' + name;
@@ -2354,8 +2354,25 @@ function _wdGenerateGreeting(name, _ch) {
 }
 
 /**
- * 发送问对消息（新版：弹窗模式 + 流式）
+ * 本地问对只在回复有效时计入久谈次数。
  */
+function _wdCountExchange() {
+  // 疲惫检查
+  var _state = GM._wdState && GM._wdState[GM.wenduiTarget];
+  if (_state) {
+    _state.turns++;
+    if (_state.turns > 10 && !_state.fatigued) {
+      _state.fatigued = true;
+      var _fChat = _$('wd-modal-chat');
+      if (_fChat) { var _fd = document.createElement('div'); _fd.style.cssText = 'text-align:center;font-size:0.71rem;color:var(--amber-400);padding:4px;'; _fd.textContent = '（对话已久，' + GM.wenduiTarget + '面露疲态。皇帝亦觉乏倦。精力额外消耗5。）'; _fChat.appendChild(_fd); }
+      if (typeof _spendEnergy === 'function') _spendEnergy(5, '问对久谈');
+    } else if (_state.turns === 6) {
+      var _fChat2 = _$('wd-modal-chat');
+      if (_fChat2) { var _fd2 = document.createElement('div'); _fd2.style.cssText = 'text-align:center;font-size:0.71rem;color:var(--ink-300);padding:2px;'; _fd2.textContent = '（对话已有数轮，' + GM.wenduiTarget + '口渐干燥。）'; _fChat2.appendChild(_fd2); }
+    }
+  }
+}
+
 async function sendWendui(){
   if (_wenduiSending) return;
   if(!GM.wenduiTarget){toast('请先选择人物');return;}
@@ -2392,24 +2409,11 @@ async function sendWendui(){
   // 自动移除未点击的仪式div
   var _cDiv2 = _$('wd-ceremony');
   if (_cDiv2) _cDiv2.remove();
-  // 疲惫检查
-  var _state = GM._wdState && GM._wdState[GM.wenduiTarget];
-  if (_state) {
-    _state.turns++;
-    if (_state.turns > 10 && !_state.fatigued) {
-      _state.fatigued = true;
-      var _fChat = _$('wd-modal-chat');
-      if (_fChat) { var _fd = document.createElement('div'); _fd.style.cssText = 'text-align:center;font-size:0.71rem;color:var(--amber-400);padding:4px;'; _fd.textContent = '（对话已久，' + GM.wenduiTarget + '面露疲态。皇帝亦觉乏倦。精力额外消耗5。）'; _fChat.appendChild(_fd); }
-      if (typeof _spendEnergy === 'function') _spendEnergy(5, '问对久谈');
-    } else if (_state.turns === 6) {
-      var _fChat2 = _$('wd-modal-chat');
-      if (_fChat2) { var _fd2 = document.createElement('div'); _fd2.style.cssText = 'text-align:center;font-size:0.71rem;color:var(--ink-300);padding:2px;'; _fd2.textContent = '（对话已有数轮，' + GM.wenduiTarget + '口渐干燥。）'; _fChat2.appendChild(_fd2); }
-    }
-  }
   if(input)input.value='';_wdUpdateCounter();
   var name=GM.wenduiTarget;
   if(!GM.wenduiHistory[name])GM.wenduiHistory[name]=[];
-  GM.wenduiHistory[name].push({role:'player',content:msg});
+  var playerEntry = {role:'player',content:msg,mode:_wenduiMode || 'formal'};
+  GM.wenduiHistory[name].push(playerEntry);
 
   var chat=_$('wd-modal-chat');if(!chat)return;
   _wdAppendPlayerBubble(chat, msg);
@@ -2418,6 +2422,7 @@ async function sendWendui(){
   var ch=findCharByName(name);
   var localModel = window.TM && TM.localInference;
   var localDialogue = ch && localModel && localModel.useForDialogue(msg, P);
+  if (!localDialogue) _wdCountExchange();
   if(ch && (localDialogue || (P.ai && P.ai.key))){
     _wenduiSending = true;
     var sendBtn = _$('wd-send-btn');
@@ -2444,7 +2449,13 @@ async function sendWendui(){
         }
         showElapsed();
         var waitingTimer = setInterval(showElapsed, 1000);
+        var localMode = _wenduiMode || 'formal';
+        playerEntry.failed = true;
         var localReply = await localModel.reply({
+          consort: _wdIsPlayerConsort(ch), year: GM.year, dynasty: GM.dynasty,
+          treasury: GM.guoku && (GM.guoku.money != null ? GM.guoku.money : GM.guoku.balance),
+          currency: GM.fiscalConfig && GM.fiscalConfig.unit && GM.fiscalConfig.unit.money,
+          perceived: GM.minxin && GM.minxin.perceivedIndex,
           onText: function (text) {
             if (!waitingBubble || !waitingBubble.isConnected || localWorld !== GM ||
                 localTurn !== GM.turn || localEpoch !== _wdTargetEpoch || GM.wenduiTarget !== name) return;
@@ -2454,15 +2465,23 @@ async function sendWendui(){
             if (bottom) chat.scrollTop = chat.scrollHeight;
           },
           character: ch, message: msg, variables: GM.vars,
-          history: GM.wenduiHistory[name].slice(-6, -1).filter(function (entry) {
-            return entry && (entry.role === 'player' || entry.role === 'npc') &&
+          history: GM.wenduiHistory[name].slice(-12, -1).filter(function (entry, index, rows) {
+            if (!entry || entry.failed) return false;
+            // Older player entries inherit the following NPC response's privacy mode.
+            var next = rows[index+1];
+            var mode = entry.mode || (entry.role === 'player' && next && next.role === 'npc' && next.mode) || 'formal';
+            return mode === localMode && (entry.role === 'player' || entry.role === 'npc') &&
               !entry._histConflict && !(typeof _tmWenduiEntryConflict === 'function' && _tmWenduiEntryConflict(entry, GM));
           }),
           chronicle: latestChronicle && latestChronicle.shizhengji
         }).finally(function () { clearInterval(waitingTimer); });
         if (localWorld === GM && localTurn === GM.turn && localEpoch === _wdTargetEpoch &&
             GM.wenduiTarget === name && findCharByName(name) === ch && !ch.dead && ch.alive !== false) {
-          if (localReply) rawReply = JSON.stringify(localReply);
+          if (localReply && localMode === (_wenduiMode || 'formal')) {
+            rawReply = JSON.stringify(localReply);
+            delete playerEntry.failed;
+            _wdCountExchange();
+          }
           else if (streamDiv.isConnected && chat.isConnected) {
             var notice = document.createElement('div');
             notice.className = 'wd-local-notice';
@@ -2553,7 +2572,7 @@ async function sendWendui(){
         var _stressDelta = 0;
         // 根治(2026-06-26)：真机 [问对诊断·深] 证实——此模型常把问对回复写成沉浸式散文·不返 {reply,loyaltyDelta} JSON
         //（甚至混入史记式 JSON）。优先抽末尾标记〔忠诚±N 压力±N〕(对这种模型远比 JSON 可靠)·抽到即用并从展示正文抹去。
-        var _tagM = String(rawReply || '').match(/忠诚\s*([+\-]?\d+)[\s\S]{0,8}?压力\s*([+\-]?\d+)/);
+        var _tagM = !localDialogue && String(rawReply || '').match(/忠诚\s*([+\-]?\d+)[\s\S]{0,8}?压力\s*([+\-]?\d+)/);
         if (_tagM) {
           loyaltyDelta = clamp(parseInt(_tagM[1]) || 0, -_ldMax, _ldMax);
           _stressDelta = clamp(parseInt(_tagM[2]) || 0, -5, 5);
@@ -2641,7 +2660,7 @@ async function sendWendui(){
         if (_wenduiMode === 'cedui' && typeof window !== 'undefined' && window._kjpCurrentCeduiDigest) {
           _wdEntry.ceduiParadigmDigest = window._kjpCurrentCeduiDigest;
         }
-        _wdEntry.source = localDialogue ? 'local-model' : 'cloud-model';
+        _wdEntry.source = localDialogue ? (localReply.source || 'local-model') : 'cloud-model';
         _wdEntry.elapsedMs = Math.max(0, Date.now() - replyStartedAt);
         if (localDialogue) _wdEntry.profile = localReply.profile;
         GM.wenduiHistory[name].push(_wdFlagVitalConflict(_wdEntry));

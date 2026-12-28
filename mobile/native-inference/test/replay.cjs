@@ -7,7 +7,7 @@ const { chromium, devices } = require('playwright');
 const [web,apk,offset,cp,lib,out,profile] = process.argv.slice(2);
 assert.ok(['empty','saved'].includes(profile));
 const variant=process.argv[9]||'normal';
-assert.ok(['reload','normal','fault'].includes(variant));
+assert.ok(['reload','normal','fault','dialogue'].includes(variant));
 const reload=variant==='reload';
 function checkEgress(){
   if(process.env.REQUIRE_ZERO_EGRESS!=='1') return;
@@ -174,6 +174,67 @@ const server = http.createServer((req, res) => {
     assert.equal(start.cloudKeyConfigured,profile==='saved');
     write();
     stage='dialogue';
+    if (variant==='dialogue') {
+      report.probe=await page.evaluate(async()=>{
+        const ch=GM.chars.find(c=>c.name && c.alive!==false && !c.dead && c.officialTitle &&
+          c.name!==P.playerInfo.characterName && !_wdIsPlayerConsort(c) && _wdIsPlayerSideChar(c) &&
+          (!c.location || _isSameLocation(c.location,_getPlayerLocation())));
+        openWenduiModal(ch.name,'formal');
+        const input=document.getElementById('wd-modal-input');
+        const send=async message=>{input.value=message; await sendWendui();};
+        const log=()=>GM.wenduiHistory[ch.name];
+        const state=GM._wdState[ch.name];
+        state.turns=10;
+        state.fatigued=false;
+        const attrs=()=>JSON.stringify([ch.loyalty,ch.stress,ch._rapport,state.turns,state.fatigued,
+          GM.jishiRecords?.length,log()?.filter(x=>x.role==='npc').length]);
+        const initial=attrs();
+        const plugin=Capacitor.Plugins.LocalInference;
+        plugin.complete=async()=>{throw Error('mock rejection');};
+        await send('尚书如何守关？');
+        const rejected=initial===attrs() && log().at(-1).failed===true;
+        plugin.complete=async()=>({mode:1,text:'1|待查。'});
+        await send('有功当赏。');
+        const invalid=initial===attrs() && log().at(-1).failed===true;
+        let preview=false, hidden=false;
+        const probe='私下密谈样例';
+        log().push({role:'player',content:'旧版私话'},{role:'npc',mode:'private',content:probe});
+        plugin.progress=async()=>({text:'0|0|臣请先核粮道'});
+        plugin.complete=async req=>{
+          hidden=!req.prompt.includes(probe) && !req.prompt.includes('有功当赏') && !req.prompt.includes('旧版私话');
+          for(let n=0;n<25;n++) {
+            await new Promise(resolve=>setTimeout(resolve,80));
+            if(document.querySelector('#wd-stream-text')?.textContent==='臣请先核粮道'){preview=true;break;}
+          }
+          return {mode:1,text:'0|0|臣请先核粮道。忠诚+4 压力+5'};
+        };
+        const count=GM.jishiRecords?.length||0, loyalty=ch.loyalty, stress=ch.stress;
+        await send('接着说。');
+        const valid=log().at(-1);
+        const written=valid.source==='local-model' && valid.content==='臣请先核粮道。' &&
+          GM.jishiRecords.length===count+1 && ch.loyalty===loyalty && ch.stress===stress &&
+          state.turns===11 && state.fatigued;
+        plugin.complete=async()=>{throw Error('Record queries must bypass inference');};
+        await send('你现任何职？');
+        const record=log().at(-1);
+        await send('国库还有多少两？');
+        const cash=GM.guoku.money ?? GM.guoku.balance;
+        const treasury=log().at(-1).source==='local-record' && log().at(-1).content.includes(String(Number(cash.toFixed(2))));
+        await send('民心几何？');
+        const morale=log().at(-1).source==='local-record' &&
+          log().at(-1).content.includes(String(Number(GM.minxin.perceivedIndex.toFixed(2))));
+        return {rejected,invalid,preview,hidden,written,treasury,morale,
+          title:record.source==='local-record' && record.content.includes(ch.officialTitle),
+          unlocked:!_wenduiSending && !document.getElementById('wd-send-btn').disabled};
+      });
+      report.network=await page.evaluate(()=>TMNetwork.counts());
+      report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
+      assert.deepEqual(report.errors,[]);
+      for(const [key,value] of Object.entries(report.probe)) assert.equal(value,true,key);
+      checkEgress();
+      report.completed=true;
+      return;
+    }
     const dialogue = await page.evaluate(async () => {
       const candidates = GM.chars.filter(ch => ch.name && ch.alive !== false && !ch.dead &&
         ch.name !== P.playerInfo.characterName && ch.officialTitle && !_wdIsPlayerConsort(ch) && _wdIsPlayerSideChar(ch) &&
