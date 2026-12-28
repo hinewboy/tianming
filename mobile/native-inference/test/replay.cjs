@@ -7,7 +7,7 @@ const { chromium, devices } = require('playwright');
 const [web,apk,offset,cp,lib,out,profile] = process.argv.slice(2);
 assert.ok(['empty','saved'].includes(profile));
 const variant=process.argv[9]||'normal';
-assert.ok(['reload','normal','fault','dialogue'].includes(variant));
+assert.ok(['reload','normal','fault','dialogue','court','court-mock'].includes(variant));
 const reload=variant==='reload';
 function checkEgress(){
   if(process.env.REQUIRE_ZERO_EGRESS!=='1') return;
@@ -25,7 +25,7 @@ function write() {
 }
 const { spawn } = require('node:child_process');
 const { createInterface } = require('node:readline');
-const model = variant!=='normal'?null:spawn('java', ['-cp',cp,'com.tianming.history.LocalInferencePlugin',lib,apk,offset],
+const model = variant!=='normal'&&variant!=='court'?null:spawn('java', ['-cp',cp,'com.tianming.history.LocalInferencePlugin',lib,apk,offset],
   {stdio:['pipe','pipe','inherit']});
 const replies = model && createInterface({input:model.stdout})[Symbol.asyncIterator]();
 const mime = {
@@ -48,6 +48,10 @@ const server = http.createServer((req, res) => {
     const context = await browser.newContext({...devices['Pixel 7'],serviceWorkers:'block'});
     let stage='boot';
     await context.exposeFunction('runJNI', async ({mode,limit,budgetMs,prompt,context=2048,thinking=64}) => {
+      if(variant==='court-mock') {
+        report.model.push({stage,mode,mock:true});
+        return {mode,text:report.model.length%2?'1|宜先增兵以固关防。':'2|若加征则百姓难支。'};
+      }
       if(!model) {
         report.model.push({stage,mode,rejected:true});
         throw Error('W01 model unavailable');
@@ -174,6 +178,50 @@ const server = http.createServer((req, res) => {
     assert.equal(start.cloudKeyConfigured,profile==='saved');
     write();
     stage='dialogue';
+    if (variant==='court' || variant==='court-mock') {
+      stage='court';
+      report.court=await page.evaluate(async()=>{
+        const actors=GM.chars.filter(c=>c.name && !c.isPlayer && !_cyCannotAttend(c) && findCharByName(c.name)===c).slice(0,2);
+        actors[0].officialTitle='兵部尚书';
+        actors[1].officialTitle='户部尚书';
+        const names=actors.map(c=>c.name), topic='是否增派边军驻守山海关，由各州加征粮饷？';
+        const marker='青竹密函';
+        const plugin=Capacitor.Plugins.LocalInference, original=plugin.complete;
+        const prompts=[];
+        plugin.complete=r=>{prompts.push(r.prompt);return original(r);};
+        openChaoyi();
+        CY._ty2={topic,attendees:names,stances:{},roundNum:1,stanceHistory:[]};
+        CY._yq2={topic,advisors:names,opinions:{},record:'secret',topicCustom:marker};
+        const before=(GM.jishiRecords||[]).length;
+        for(const name of names) await _yq2_oneAdvisorSpeak(name,1);
+        const privateCount=(GM.jishiRecords||[]).length-before;
+        for(const name of names) await _ty2_genOneSpeech(name,1,[]);
+        const speeches=CY._ty2._allSpeeches||[], opinions=Object.values(CY._yq2.opinions);
+        const records=(GM.jishiRecords||[]).slice(before);
+        const visible=[...document.querySelectorAll('#cy-body .cy-bubble')].filter(b=>b.textContent.includes('〔本地·')).length;
+        const counts=_ty2_countStances();
+        await _ty2_decide('majority');
+        const decision=GM._courtRecords.at(-1).decision;
+        const expected=counts.supportW>counts.opposeW?'允行':counts.supportW<counts.opposeW?'否决':'折中观望';
+        const valid=list=>list.length===2 && list.every((s,i)=>s.source==='local-model' && s.name===names[i] &&
+          s.actorId && s.reason && s.line && s.stance) && list[0].actorId!==list[1].actorId &&
+          list[0].line!==list[1].line && list[1].respondTo===names[0];
+        return {tinyi:_ty2_countStances(),yuqian:_yq2_opinionCounts(),
+          lengths:[...opinions,...speeches].map(x=>x.line.length),
+          checks:{visible:visible===4,decision:decision.direction===expected,public:valid(speeches),private:valid(opinions),
+            isolation:privateCount===0 && prompts.length===4 && prompts.every((p,i)=>p.includes(marker)===(i<2)),
+            recorded:records.length===2 && records.every((r,i)=>r.source==='local-model' && r.actorId===speeches[i].actorId && r.stance===speeches[i].stance),
+            votes:speeches.every(s=>CY._ty2.stances[s.name].current===s.stance)}};
+      });
+      report.network=await page.evaluate(()=>TMNetwork.counts());
+      report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
+      for(const [key,value] of Object.entries(report.court.checks)) assert.equal(value,true,key);
+      assert.equal(report.model.length,4);
+      assert.deepEqual(report.errors,[]);
+      checkEgress();
+      report.completed=true;
+      return;
+    }
     if (variant==='dialogue') {
       report.probe=await page.evaluate(async()=>{
         const ch=GM.chars.find(c=>c.name && c.alive!==false && !c.dead && c.officialTitle &&

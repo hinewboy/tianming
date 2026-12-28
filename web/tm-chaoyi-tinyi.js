@@ -474,6 +474,7 @@ function _ty2_pickCoreDebaters(attendees, stances, maxN) {
 }
 
 async function _ty2_phaseInitialRound() {
+  var meeting = CY._ty2, world = GM, turn = GM.turn;
   if (!CY._ty2) return;
   CY._ty2.currentPhase = 'initial';
   _ty2_render();
@@ -495,17 +496,20 @@ async function _ty2_phaseInitialRound() {
       ? CY._ty2._coreDebaters : CY._ty2.attendees;
     if (_rd === 2) addCYBubble('内侍', (_roundList !== CY._ty2.attendees ? '（党争核心者再议·诸卿据他官之言交锋。）' : '（再议一轮，诸卿可据他官之言修订立场。）'), true);
     for (var i = 0; i < _roundList.length; i++) {
-      if (CY._abortChaoyi) { CY._abortChaoyi=false; break; }
+      if (CY._abortChaoyi) break;
       // 玩家中途插言
       if (CY._pendingPlayerLine) {
         var _pl = CY._pendingPlayerLine; CY._pendingPlayerLine = null;
-        addCYBubble('皇帝', _pl, false);
+        addCYBubble('皇帝', escHtml(_pl), false);
         _cy_jishiAdd('tinyi', CY._ty2.topic, '皇帝', _pl, { round: _rd, playerInterject: true });
         CY._ty2._playerInterjects.push({ round: _rd, text: _pl });
         try { await _ty2_playerTriggeredResponse(_pl); } catch(e){try{window.TM&&TM.errors&&TM.errors.captureSilent(e,'tm-chaoyi-keju');}catch(_){}}
       }
+      if (!CY.open || CY._ty2 !== meeting || GM !== world || GM.turn !== turn) return;
+      if (CY._abortChaoyi) break;
       var nm = _roundList[i];
       var res = await _ty2_genOneSpeech(nm, _rd, _prevSpeeches);
+      if (!CY.open || CY._ty2 !== meeting || GM !== world || GM.turn !== turn) return;
       if (res) {
         // v2.6 Slice 7·confront mode auto trigger·若 NPC reason 含 "点名 X"·启 chain
         try {
@@ -540,7 +544,7 @@ async function _ty2_phaseInitialRound() {
         } catch (_affE) {}
         _prevSpeeches.push({ name: nm, stance: res.stance, line: res.line });
         // 镜像收集到 CY._ty2._allSpeeches·后续 phase14 取用
-        CY._ty2._allSpeeches.push({ round: _rd, name: nm, stance: res.stance, line: (res.line || '').slice(0, 80) });
+        if (res.source !== 'local-model') CY._ty2._allSpeeches.push({round:_rd,name:nm,stance:res.stance,line:(res.line||'').slice(0,80)});
         // 朝堂博弈 S3·辩论轨迹可观测：消费 S1 的 respondTo / stanceShiftReason（开关控制·关时 S1 不输出这俩字段·自然跳过）
         if ((typeof agentFlagOn==='function' ? agentFlagOn('courtDebateEnabled') : (P.conf && P.conf.courtDebateEnabled)) && res) {
           var _lastSp = CY._ty2._allSpeeches[CY._ty2._allSpeeches.length - 1];
@@ -552,17 +556,19 @@ async function _ty2_phaseInitialRound() {
             addCYBubble('内侍', '（' + nm + ' 闻同僚之论·立场有动：' + String(res.stanceShiftReason).slice(0, 40) + '）', true);
           }
         }
-        var _stEntry = CY._ty2.stances[nm] || (CY._ty2.stances[nm] = {});
-        // v2.6 Slice 3·hybrid stance·initial 锁 (dims-initial 时不 overwrite)·current 可变
-        var _hybridLocked = _stEntry.source === 'dims-initial';
-        if (_rd === 1 && res.stance && !_hybridLocked) _stEntry.initial = res.stance;  // v2 paradigm·LLM 锚 initial
-        if (res.stance) _stEntry.current = res.stance;
-        if (res.confidence != null) _stEntry.confidence = res.confidence;
-        // v2.6 history audit (hybrid 时·若 current != initial·必含 reason)
-        _stEntry.history = _stEntry.history || [];
-        _stEntry.history.push({ round: _rd, stance: res.stance, reason: res.reason || '', t: Date.now() });
-        if (_hybridLocked && res.stance && res.stance !== _stEntry.initial) {
-          _stEntry.source = 'llm-adjusted';
+        if (res.source !== 'local-model') {
+          var _stEntry = CY._ty2.stances[nm] || (CY._ty2.stances[nm] = {});
+          // v2.6 Slice 3·hybrid stance·initial 锁 (dims-initial 时不 overwrite)·current 可变
+          var _hybridLocked = _stEntry.source === 'dims-initial';
+          if (_rd === 1 && res.stance && !_hybridLocked) _stEntry.initial = res.stance;  // v2 paradigm·LLM 锚 initial
+          if (res.stance) _stEntry.current = res.stance;
+          if (res.confidence != null) _stEntry.confidence = res.confidence;
+          // v2.6 history audit (hybrid 时·若 current != initial·必含 reason)
+          _stEntry.history = _stEntry.history || [];
+          _stEntry.history.push({ round: _rd, stance: res.stance, reason: res.reason || '', t: Date.now() });
+          if (_hybridLocked && res.stance && res.stance !== _stEntry.initial) {
+            _stEntry.source = 'llm-adjusted';
+          }
         }
       }
       _ty2_render();
@@ -580,12 +586,8 @@ async function _ty2_phaseInitialRound() {
 
 /** 生成一位与议者的一轮发言 */
 async function _ty2_genOneSpeech(name, roundNum, prevSpeeches) {
+  if (_cyUseLocal()) return _cyLocalSpeech('tinyi', name, roundNum);
   if (CY._ty2) CY._ty2._lastSpeaker = name;  // 记上一发言者·供玩家插言"卿/你说"代词消解
-  if (!P.ai || !P.ai.key) {
-    addCYBubble(name, '（臣以为……）', false);
-    _cy_jishiAdd('tinyi', CY._ty2.topic, name, '（臣以为……）', { round: roundNum });
-    return { stance: '中立' };
-  }
   var ch = findCharByName(name);
   var ttypeLbl = { war:'战和',succession:'立储',reform:'变法',judgment:'重案',finance:'财赋',relief:'灾赈',appointment:'廷推',other:'其他' }[CY._ty2.topicType] || '';
   var prompt = '廷议·第 ' + roundNum + ' 轮。议题类型：' + ttypeLbl + '\n';
@@ -892,16 +894,21 @@ function _ty2_offerDebatePhase() {
 }
 
 async function _ty2_playerInterjectEarly() {
+  if (!CY._ty2 || CY._ty2.decision || CY._localPending) return;
+  CY._abortChaoyi = false;
   var q = prompt('陛下欲先言何事？（直接输入发言内容）');
   if (!q || !q.trim()) return;
-  addCYBubble('皇帝', q.trim(), false);
+  var activeMeeting = CY._ty2;
+  addCYBubble('皇帝', escHtml(q.trim()), false);
   _cy_jishiAdd('tinyi', CY._ty2.topic, '皇帝', q.trim(), { round: CY._ty2.roundNum, playerInterject: true });
   // 让百官回应皇帝发言——触发一轮
   await _ty2_playerTriggeredResponse(q.trim());
+  if (!CY.open || CY._ty2 !== activeMeeting) return;
   _ty2_offerDebatePhase();
 }
 
 async function _ty2_playerTriggeredResponse(playerText) {
+  var responding = CY._ty2;
   if (!CY._ty2) return;
   // 智能选人回应(点名 > 代词指上一发言者 > 相关者)·走共享 _cyInterjectRespond·非随机挑人
   try {
@@ -911,10 +918,13 @@ async function _ty2_playerTriggeredResponse(playerText) {
       lastSpeaker: CY._ty2._lastSpeaker, round: CY._ty2.roundNum
     });
   } catch(e){try{window.TM&&TM.errors&&TM.errors.captureSilent(e,'tm-chaoyi-keju');}catch(_){}}
-  _ty2_render();
+  if (CY.open && CY._ty2 === responding) _ty2_render();
 }
 
 async function _ty2_startDebate() {
+  if (!CY._ty2 || CY._ty2.decision || CY._localPending) return;
+  CY._abortChaoyi = false;
+  var meeting = CY._ty2, world = GM, turn = GM.turn;
   CY._ty2.currentPhase = 'debate';
   CY._ty2.roundNum++;
   _ty2_render();
@@ -935,12 +945,15 @@ async function _ty2_startDebate() {
     // 玩家中途插言·辩论阶段也可插话(治"只有第一阶段能插")
     if (CY._pendingPlayerLine) {
       var _pl = CY._pendingPlayerLine; CY._pendingPlayerLine = null;
-      addCYBubble('皇帝', _pl, false);
+      addCYBubble('皇帝', escHtml(_pl), false);
       _cy_jishiAdd('tinyi', CY._ty2.topic, '皇帝', _pl, { round: CY._ty2.roundNum, playerInterject: true });
       if (Array.isArray(CY._ty2._playerInterjects)) CY._ty2._playerInterjects.push({ round: CY._ty2.roundNum, text: _pl });
       try { await _ty2_playerTriggeredResponse(_pl); } catch(e){try{window.TM&&TM.errors&&TM.errors.captureSilent(e,'tm-chaoyi-keju');}catch(_){}}
     }
+    if (!CY.open || CY._ty2 !== meeting || GM !== world || GM.turn !== turn) return;
+    if (CY._abortChaoyi) { CY._abortChaoyi = false; break; }
     var r = await _ty2_genOneSpeech(speakers[i], CY._ty2.roundNum, prevSpeeches);
+    if (!CY.open || CY._ty2 !== meeting || GM !== world || GM.turn !== turn) return;
     if (r) prevSpeeches.push({ name: speakers[i], stance: r.stance, line: r.line });
   }
 
@@ -961,7 +974,7 @@ async function _ty2_startDebate() {
 
 /** 立场迁移（AI 判定谁在本轮被说服） */
 async function _ty2_judgeStanceShifts(speechesThisRound) {
-  if (!P.ai || !P.ai.key) return;
+  if (_cyUseLocal()) return;
   var prompt = '廷议立场迁移判定。议题：' + CY._ty2.topic + '\n';
   prompt += '本轮发言：\n';
   speechesThisRound.forEach(function(s){ prompt += '  ' + s.name + '(' + s.stance + ')：' + s.line.slice(0, 80) + '\n'; });
@@ -1002,6 +1015,8 @@ async function _ty2_judgeStanceShifts(speechesThisRound) {
 }
 
 async function _ty2_offerMediation() {
+  if (!CY._ty2 || CY._ty2.decision || CY._localPending) return;
+  CY._abortChaoyi = false;
   if (!CY._ty2) return;
   addCYBubble('内侍', '（陛下令调和派陈折中之议。）', true);
   // 挑一位调和派（折中 stance）或高 diplomacy/benevolence 者
@@ -1016,6 +1031,12 @@ async function _ty2_offerMediation() {
     mediator = sorted[0];
   }
   if (!mediator) return _ty2_enterDecide();
+  if (_cyUseLocal()) {
+    var current = CY._ty2;
+    await _cyLocalSpeech('tinyi', mediator, current.roundNum, '如何兼顾双方利益？请提折中方案。', null, true);
+    if (CY.open && CY._ty2 === current) _ty2_enterDecide();
+    return;
+  }
   var prompt = '你扮演' + mediator + '，廷议议题：' + CY._ty2.topic + '\n';
   prompt += '当前立场分布：\n';
   Object.keys(CY._ty2.stances).forEach(function(n){ prompt += '  ' + n + '：' + CY._ty2.stances[n].current + '\n'; });
@@ -1063,11 +1084,15 @@ function _ty2_enterDecide() {
 }
 
 async function _ty2_playerInterjectMidDecide() {
+  if (!CY._ty2 || CY._ty2.decision || CY._localPending) return;
+  CY._abortChaoyi = false;
   var q = prompt('陛下欲言何事？');
   if (!q || !q.trim()) return;
-  addCYBubble('皇帝', q.trim(), false);
+  var activeMeeting = CY._ty2;
+  addCYBubble('皇帝', escHtml(q.trim()), false);
   _cy_jishiAdd('tinyi', CY._ty2.topic, '皇帝', q.trim(), { round: CY._ty2.roundNum, playerInterject: true });
   await _ty2_playerTriggeredResponse(q.trim());
+  if (!CY.open || CY._ty2 !== activeMeeting) return;
   _ty2_enterDecide();
 }
 
@@ -1150,7 +1175,7 @@ function _ty2_buildDebateMemory(direction, counts) {
 }
 
 async function _ty2_decide(mode) {
-  if (!CY._ty2) return;
+  if (!CY._ty2 || CY._ty2.decision || CY._localPending) return;
   var counts = _ty2_countStances();
   var groups = _ty2_groupByStance();
   var decision = { mode: mode, counts: counts };
@@ -1178,7 +1203,7 @@ async function _ty2_decide(mode) {
     actualDirection = '从折中';
     decision.direction = actualDirection;
     decision.mediation = CY._ty2._mediation;
-    addCYBubble('皇帝', '卿等所议，折中为宜：' + (CY._ty2._mediation.content||'').slice(0, 60) + '……', false);
+    addCYBubble('皇帝', '卿等所议，折中为宜：' + escHtml((CY._ty2._mediation.content||'').slice(0, 60)) + '……', false);
   } else if (mode === 'defer') {
     actualDirection = '留待再议';
     decision.direction = actualDirection;
@@ -1357,7 +1382,9 @@ async function _ty2_decide(mode) {
   } catch (_strE) { try { window.TM && TM.errors && TM.errors.captureSilent(_strE, 'v2-tinyi-strife'); } catch (_) {} }
 
   // 结束
+  var decided = CY._ty2;
   setTimeout(function() {
+    if (!CY.open || CY._ty2 !== decided) return;
     var footer = _$('cy-footer');
     footer.innerHTML = '<div style="text-align:center;"><button class="bt bp" onclick="_ty2_finalEnd()">卷帘退朝</button></div>';
   }, 800);
@@ -1368,7 +1395,7 @@ async function _ty2_afterOverride(groups, direction) {
   // AI 判定遗祸
   var minority = direction === '允行' ? groups.oppose : groups.support;
   if (!minority || minority.length === 0) return;
-  if (!P.ai || !P.ai.key) return;
+  if (_cyUseLocal()) return;
   var prompt = '廷议结束。议题：' + CY._ty2.topic + '\n';
   prompt += '皇帝逆众议而行。少数派（被压制者）：\n';
   minority.forEach(function(m) {
@@ -1415,6 +1442,7 @@ async function _ty2_afterOverride(groups, direction) {
 }
 
 function _ty2_finalEnd() {
+  if (CY._localPending) CY._localPending.abort();
   // 双写收口兜底：v3 编排但玩家跳过用印径直退朝→裁决的阶层落账被挂起未销·此处补落（粗账好过漏账）
   try {
     var _pend = CY._ty3 && CY._ty3._classOutcomePending;

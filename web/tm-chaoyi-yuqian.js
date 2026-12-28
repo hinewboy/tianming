@@ -182,7 +182,7 @@ function _yq2_triggerExcludedFeelings() {
       ch.loyalty = Math.max(0, oldL - 3);
     }
     if (typeof NpcMemorySystem !== 'undefined') {
-      NpcMemorySystem.remember(nm, '陛下未召我议密事（' + CY._yq2.topic.slice(0,15) + '）——疑心中有他意', '忧', 4);
+      NpcMemorySystem.remember(nm, '陛下未召我议事。', '轻', 3);
     }
   });
 }
@@ -198,6 +198,9 @@ function _yq2_phaseQuestion() {
 }
 
 async function _yq2_startRoundQuery() {
+  if (!CY._yq2 || CY._yq2.decision || CY._localPending) return;
+  CY._abortChaoyi = false;
+  var meeting = CY._yq2, world = GM, turn = GM.turn;
   CY._yq2.currentPhase = 'roundQuery';
   var footer = _$('cy-footer');
   footer.innerHTML = '<div style="text-align:center;color:var(--color-foreground-muted);font-size:0.72rem;padding:0.4rem;">心腹依次直言……（可在下方输入框插言或打断）</div>';
@@ -207,7 +210,7 @@ async function _yq2_startRoundQuery() {
   for (var _rd = 1; _rd <= 2; _rd++) {
     if (_rd === 2) addCYBubble('内侍', '（帝意未决，再令诸卿各抒所见。）', true);
     for (var i = 0; i < CY._yq2.advisors.length; i++) {
-      if (CY._abortChaoyi) { CY._abortChaoyi=false; break; }
+      if (CY._abortChaoyi) break;
       // 玩家中途插言
       if (CY._pendingPlayerLine) {
         var _pl = CY._pendingPlayerLine; CY._pendingPlayerLine = null;
@@ -217,8 +220,11 @@ async function _yq2_startRoundQuery() {
         // 令心腹应答皇帝插言(治御前只塞 transcript 无人回应)·智能选人·秘议不入纪事
         try { await _cyInterjectRespond(_pl, { kind: 'yuqian', topic: CY._yq2.topic, attendees: CY._yq2.advisors, lastSpeaker: CY._yq2._lastSpeaker, round: _rd, noJishi: CY._yq2.record === 'secret' }); } catch(e){try{window.TM&&TM.errors&&TM.errors.captureSilent(e,'tm-chaoyi-keju');}catch(_){}}
       }
+      if (!CY.open || CY._yq2 !== meeting || GM !== world || GM.turn !== turn) return;
+      if (CY._abortChaoyi) break;
       var nm = CY._yq2.advisors[i];
       await _yq2_oneAdvisorSpeak(nm, _rd);
+      if (!CY.open || CY._yq2 !== meeting || GM !== world || GM.turn !== turn) return;
     }
     if (CY._abortChaoyi) { CY._abortChaoyi=false; break; }
   }
@@ -228,7 +234,7 @@ async function _yq2_startRoundQuery() {
 
 async function _yq2_oneAdvisorSpeak(name, roundNum) {
   roundNum = roundNum || 1;
-  if (CY._yq2) CY._yq2._lastSpeaker = name;  // 记上一发言者·供玩家插言"卿/你说"代词消解
+  if (!_cyUseLocal() && CY._yq2) CY._yq2._lastSpeaker = name;
   var ch = findCharByName(name);
   if (!ch) return;
   // B3·坦白度从预计算表取·无则兜底
@@ -245,11 +251,7 @@ async function _yq2_oneAdvisorSpeak(name, roundNum) {
     candorLevel = candor > 80 ? '推心置腹' : candor > 50 ? '大致坦言' : '揣摩圣意';
   }
 
-  if (!P.ai || !P.ai.key) {
-    addCYBubble(name, '（臣以为……）', false);
-    CY._yq2.opinions[name] = { line: '(无 AI)', candor: candor };
-    return;
-  }
+  if (_cyUseLocal()) return _cyLocalSpeech('yuqian', name, roundNum, '', candor);
 
   var prompt = '御前会议·坦言直陈（第 ' + roundNum + ' 轮）。议题：' + CY._yq2.topic + '\n';
   prompt += '你扮演' + name + '（' + (ch.officialTitle||ch.title||'') + '）。\n';
@@ -324,7 +326,9 @@ async function _yq2_oneAdvisorSpeak(name, roundNum) {
       try { CY._yq2.opinions[name] = { line: obj.line, candor: candor, stance: obj.stance, inward: obj.inwardThought, round: roundNum }; } catch(_oe){ try{window.TM&&TM.errors&&TM.errors.captureSilent(_oe,'yuqian-opinions');}catch(_){} }
       try { if (CY._yq2._transcript != null) CY._yq2._transcript += '\n' + name + '：' + obj.line; } catch(_te){ try{window.TM&&TM.errors&&TM.errors.captureSilent(_te,'yuqian-transcript');}catch(_){} }
       try { if (CY._yq2.record !== 'secret') { _cy_jishiAdd('yuqian', CY._yq2 && CY._yq2.topic, name, obj.line, { candor: candor, stance: obj.stance, round: roundNum }); } } catch(_je){ try{window.TM&&TM.errors&&TM.errors.captureSilent(_je,'yuqian-jishi');}catch(_){} }
+      if (CY._yq2.record !== 'secret') {
       try { if (typeof NpcMemorySystem !== 'undefined') NpcMemorySystem.remember(name, '御前密议「' + (CY._yq2 && CY._yq2.topic ? String(CY._yq2.topic).slice(0,20) : '') + '」第' + roundNum + '轮陈言——' + (obj.stance||''), '平', 5); } catch(_me){ try{window.TM&&TM.errors&&TM.errors.captureSilent(_me,'yuqian-mem');}catch(_){} }
+      }
     } else if (_yqBubble && raw) { _yqBubble.textContent = raw.slice(0, 200); _yqRendered = true; }
   } catch(e){
     try{window.TM&&TM.errors&&TM.errors.captureSilent(e,'yuqian-bubble');}catch(_){}
@@ -367,10 +371,18 @@ function _yq2_askAdvisor(name) {
 }
 
 async function _yq2_doAskAdvisor(name, question) {
+  if (!CY._yq2 || CY._yq2.decision || CY._localPending) return;
+  CY._abortChaoyi = false;
   _yq2_emp('问' + name + '：' + question);
   var ch = findCharByName(name);
   if (!ch) return;
   var candor = (CY._yq2.opinions[name] && CY._yq2.opinions[name].candor) || 70;
+  if (_cyUseLocal()) {
+    var session = CY._yq2;
+    await _cyLocalSpeech('yuqian', name, (session.opinions[name] || {}).round || 1, question, candor);
+    if (CY.open && CY._yq2 === session) _yq2_offerFollowUp();
+    return;
+  }
   var prompt = '御前密议·深入问答。议题：' + CY._yq2.topic + '\n';
   prompt += '你扮演' + name + '（' + (ch.officialTitle||ch.title||'') + '，性格' + (ch.personality||'') + '，忠' + (ch.loyalty||50) + '，党:' + (ch.party||'无') + '）\n';
   // 深问补记忆（2026-07-03）：此前深问 prompt 无记忆无党——密谈本该是最见心性处
@@ -447,6 +459,7 @@ function _yq2_enterDecide() {
 }
 
 function _yq2_decide(mode) {
+  if (!CY._yq2 || CY._yq2.decision || CY._localPending) return;
   var actualDir = mode;
   var customText = '';
   if (mode === 'custom') {
@@ -458,8 +471,8 @@ function _yq2_decide(mode) {
   CY._yq2.decision = { mode: mode, custom: customText };
 
   // 御前落账（2026-07-03）：此前决断后不写 _courtRecords——AI 推演的高权威决议源看不见御前决议·
-  // 「开完白开」。密议亦入（带 secret 标·推演本就经 _secretMeetings 知情·此处补结构化决议面）。
-  try {
+  // 不录的决议只进专属密议账。
+  if (CY._yq2.record !== 'secret') try {
     if (!GM._courtRecords) GM._courtRecords = [];
     var _isPostTurnYq = !!GM._isPostTurnCourt;
     var _yqStances = {};
@@ -483,7 +496,7 @@ function _yq2_decide(mode) {
   try {
     var _yqC2 = _yq2_opinionCounts();
     var _againstMajority = (mode === 'approve' && _yqC2.oppose > _yqC2.approve) || (mode === 'reject' && _yqC2.approve > _yqC2.oppose);
-    if (_againstMajority && typeof NpcMemorySystem !== 'undefined' && NpcMemorySystem.remember) {
+    if (CY._yq2.record !== 'secret' && _againstMajority && typeof NpcMemorySystem !== 'undefined' && NpcMemorySystem.remember) {
       Object.keys(CY._yq2.opinions || {}).forEach(function(nm) {
         var s = String((CY._yq2.opinions[nm] && CY._yq2.opinions[nm].stance) || '');
         var dissent = (mode === 'approve' && /反对/.test(s)) || (mode === 'reject' && /支持/.test(s));
@@ -528,7 +541,7 @@ function _yq2_decide(mode) {
         source: 'yuqian2',
         secret: CY._yq2.record === 'secret'
       });
-      addEB('密谋', '【御前】' + CY._yq2.topic + '——暗中推进');
+      if (CY._yq2.record !== 'secret') addEB('密谋', '【御前】' + CY._yq2.topic + '——暗中推进');
     } else {
       // 公开议题 → 诏令
       if (!GM._edictTracker) GM._edictTracker = [];
@@ -567,14 +580,15 @@ function _yq2_decide(mode) {
   }
 
   // 给心腹写入机密记忆
-  if (typeof NpcMemorySystem !== 'undefined') {
+  if (CY._yq2.record !== 'secret' && typeof NpcMemorySystem !== 'undefined') {
     CY._yq2.advisors.forEach(function(nm) {
       NpcMemorySystem.remember(nm, '【机密】御前议「' + CY._yq2.topic.slice(0,15) + '」——决:' + line.slice(0,30), '重', 8);
     });
   }
 
   // 泄密判定
-  setTimeout(function(){ _yq2_evaluateLeak(); }, 500);
+  var decided = CY._yq2;
+  setTimeout(function(){ if (CY.open && CY._yq2 === decided) _yq2_evaluateLeak(); }, 500);
 }
 
 async function _yq2_evaluateLeak() {
@@ -602,7 +616,7 @@ async function _yq2_evaluateLeak() {
   CY._yq2.leakRisk = avgRisk;
 
   var actuallyLeaks = Math.random() < (leakProb * 0.4); // 实际泄密概率较低
-  if (actuallyLeaks && P.ai && P.ai.key) {
+  if (actuallyLeaks && !_cyUseLocal() && P.ai && P.ai.key) {
     // AI 决定谁泄密、怎么泄
     var prompt = '御前密议结束。议题：' + CY._yq2.topic + '\n';
     prompt += '与会者：' + advisors.join('、') + '\n';
@@ -648,6 +662,7 @@ function _yq2_finalEnd() {
 }
 
 function _yq2_doCloseSession() {
+  if (CY._localPending) CY._localPending.abort();
   CY._yq2 = null;
   if (typeof closeChaoyi === 'function') closeChaoyi();
 }
@@ -664,7 +679,7 @@ function _yq2_makeDiv(html) { var d = document.createElement('div'); d.innerHTML
 
 // 皇帝气泡（右对齐·朱金·朕印·对齐预览 msg.emp）
 function _yq2_emp(text) {
-  var d = addCYBubble('皇帝', text, false);
+  var d = addCYBubble('皇帝', escHtml(text), false);
   if (d) {
     d.classList.add('yq-emp');
     var av = d.firstElementChild;

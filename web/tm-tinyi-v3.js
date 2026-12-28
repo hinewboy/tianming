@@ -2739,7 +2739,7 @@ async function _ty3_safeGenSpeech(name, roundNum, prevSpeeches) {
   if (typeof _ty2_genOneSpeech !== 'function') return null;
   try {
     var r = await _ty2_genOneSpeech(name, roundNum, prevSpeeches);
-    if (r && r.stance && CY._ty2 && CY._ty2.stances && CY._ty2.stances[name]) {
+    if (r && r.source !== 'local-model' && r.stance && CY._ty2 && CY._ty2.stances && CY._ty2.stances[name]) {
       var _stE = CY._ty2.stances[name];
       // v2.6 Slice 3·hybrid·initial 锁 (dims-initial 时不 overwrite)·current 可变
       _stE.current = r.stance;

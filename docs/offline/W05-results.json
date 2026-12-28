@@ -1,0 +1,271 @@
+{
+  "initial": {
+    "profile": "saved",
+    "online": true,
+    "external": {},
+    "model": [
+      {
+        "stage": "court",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 41761,
+        "chars": 67
+      },
+      {
+        "stage": "court",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 26997,
+        "chars": 110
+      },
+      {
+        "stage": "court",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 24182,
+        "chars": 106
+      },
+      {
+        "stage": "court",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 18833,
+        "chars": 57
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": true,
+      "ms": 21832
+    },
+    "court": {
+      "tinyi": {
+        "support": 1,
+        "oppose": 0,
+        "neutral": 0,
+        "mediate": 0,
+        "supportW": 0.7,
+        "opposeW": 0
+      },
+      "yuqian": {
+        "approve": 1,
+        "oppose": 0,
+        "hedge": 1
+      },
+      "lengths": [
+        65,
+        108,
+        55
+      ],
+      "checks": {
+        "public": false,
+        "private": true,
+        "isolation": true,
+        "recorded": false,
+        "votes": true
+      }
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0
+  },
+  "offline": {
+    "profile": "empty",
+    "online": false,
+    "external": {},
+    "model": [
+      {
+        "stage": "court",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 34658,
+        "chars": 30
+      },
+      {
+        "stage": "court",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 15486,
+        "chars": 35
+      },
+      {
+        "stage": "court",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 11490,
+        "chars": 27
+      },
+      {
+        "stage": "court",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 12708,
+        "chars": 25
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": false,
+      "ms": 20667
+    },
+    "court": {
+      "tinyi": {
+        "support": 0,
+        "oppose": 0,
+        "neutral": 0,
+        "mediate": 2,
+        "supportW": 0,
+        "opposeW": 0
+      },
+      "yuqian": {
+        "approve": 1,
+        "oppose": 0,
+        "hedge": 1
+      },
+      "lengths": [
+        28,
+        33,
+        25,
+        23
+      ],
+      "checks": {
+        "visible": true,
+        "decision": true,
+        "public": true,
+        "private": true,
+        "isolation": true,
+        "recorded": true,
+        "votes": true
+      }
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "configured": {
+    "profile": "saved",
+    "online": true,
+    "external": {},
+    "model": [
+      {
+        "stage": "court",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 36547,
+        "chars": 36
+      },
+      {
+        "stage": "court",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 17089,
+        "chars": 42
+      },
+      {
+        "stage": "court",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 11867,
+        "chars": 34
+      },
+      {
+        "stage": "court",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 14589,
+        "chars": 30
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": true,
+      "ms": 20907
+    },
+    "court": {
+      "tinyi": {
+        "support": 0,
+        "oppose": 0,
+        "neutral": 0,
+        "mediate": 2,
+        "supportW": 0,
+        "opposeW": 0
+      },
+      "yuqian": {
+        "approve": 0,
+        "oppose": 0,
+        "hedge": 2
+      },
+      "lengths": [
+        34,
+        40,
+        32,
+        28
+      ],
+      "checks": {
+        "visible": true,
+        "decision": true,
+        "public": true,
+        "private": true,
+        "isolation": true,
+        "recorded": true,
+        "votes": true
+      }
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  }
+}

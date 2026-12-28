@@ -260,11 +260,11 @@
     return clean;
   }
 
-  async function complete(system, question, limit, timeout, mode, onText, speaker, config) {
-    if (!available()) return '';
+  async function complete(system, question, limit, timeout, mode, onText, speaker, config, signal) {
+    if (!available() || (signal && signal.aborted)) return '';
     var world = root.GM, turn = world && world.turn, generation = root._tmLoadGen;
     function current() {
-      return root.GM === world && (!world || world.turn === turn) && root._tmLoadGen === generation;
+      return !(signal && signal.aborted) && root.GM === world && (!world || world.turn === turn) && root._tmLoadGen === generation;
     }
     // One worker, one bounded foreground waiter. Never queue background work.
     if (active || waiting) {
@@ -274,10 +274,12 @@
         function finish(ok) {
           if (waiting !== next) return;
           clearTimeout(deadline);
+          if (signal) signal.removeEventListener("abort", next.stop);
           waiting = null;
           resolve(ok);
         }
         var next = waiting = {stop:function () {finish(false);}, start:function () {finish(true);}};
+        if (signal) signal.addEventListener("abort", next.stop, {once:true});
       });
       if (!ready || !current() || active) return '';
     }
@@ -296,6 +298,8 @@
       active = {mode:mode, stop:stop};
       timer = setTimeout(stop, timeout);
     });
+    var task = active;
+    if (signal) signal.addEventListener("abort", task.stop, {once:true});
     if (onText && typeof plugin.progress === 'function') {
       poll = setInterval(async function () {
         if (reading || closed) return;
@@ -331,6 +335,7 @@
       closed = true;
       clearInterval(poll);
       clearTimeout(timer);
+      if (signal) signal.removeEventListener("abort", task.stop);
       active = null;
       if (waiting) waiting.start();
     }
@@ -415,6 +420,56 @@
     return { profile:config.name, reply: text, loyaltyDelta: delta[0], stressDelta: delta[1] };
   }
 
+  // Mode 1 already constrains the first token to 0..3 in the native engine.
+  // Court requests interpret it as a vote, never as a loyalty adjustment.
+  async function deliberate(req) {
+    var config = profile();
+    if (!available() || config.id === 'safe' && !req.question) return null;
+    var person = req.character;
+    var title = snippet(person.officialTitle || person.title, 28);
+    var topic = snippet(req.topic, 128);
+    var question = snippet(req.question, 96);
+    if (!topic || !person.name || !req.actorId || person.dead || person.alive === false) return null;
+    var role = persona(person, false);
+    role.border = issue(topic + question) === 'border';
+    role.evidence = '';
+    role.year = req.year;
+    role.chinese = true;
+    var prior = req.prior;
+    var own = req.own;
+    role.previous = own && own.line;
+    var context = '';
+    if (own) context += '上次你说：' + snippet(own.line, 48) + '。';
+    if (prior) context += '同议者' + snippet(prior.name, 16) + '说：' + snippet(prior.line, 56) + '。';
+    var task = question ? '先直接回应皇帝追问。' : prior ? '指出前议的不足或补充不同办法。' : '先说主张，再给理由。';
+    var system = (req.private ? '御前密议。' : req.kind === 'yuqian' ? '御前会议。' : '廷议。') +
+      '你是' + title + snippet(person.name,16) + '，' + snippet(person.personality,16) +
+      '。' + (role.angle || role.role) + '。' + task +
+      '紧扣本职，限两句共六十字，不能代君下令，不编数字、军报。只输出一次编号|台词，0中立1全案支持2反对3部分同意或折中。';
+    var prompt = '议题：' + topic + '。' + context + (question ? '皇帝追问：' + question : '');
+    var raw = await complete(system,prompt,Math.min(config.limit,160),config.budget+15000,
+      1,req.onText,role,config,req.signal);
+    var match = /^([0-3])[|｜](.+)$/.exec(raw);
+    if (!match) return null;
+    // Some decoders append another numbered candidate or separate the rationale.
+    var body = match[2].split(/[0-3]\s*[|｜]/)[0].replace(/[|｜]+/g,'。');
+    var line = spoken(body,false,role).replace(/^(?:支持|反对|折中|中立)[|｜：:]/,'').trim();
+    if (!/[\u3400-\u9fff]{2}/.test(line) || line.length < 6 || /[|｜]|无 AI|^\s*待查[。…]*$/.test(line) ||
+        (prior && line === prior.line) || (own && line === own.line)) return null;
+    if (!/[。？！!?」”]$/.test(line)) line += '。';
+    var stance = ['中立','支持','反对','折中'][Number(match[1])];
+    // An explicit spoken vote takes precedence over an inconsistent numeric prefix.
+    var vote = line.match(/^(?:臣|微臣)?(?:坚决|明确|主张)?(反对|不赞成|不可赞同|赞成|支持|附议|折中|暂缓)/);
+    if (vote) stance = /反对|不赞成|不可赞同/.test(vote[1]) ? '反对' :
+      /暂缓|折中/.test(vote[1]) ? '折中' : '支持';
+    if (stance === '支持' && /(?:但|却|然而|然若|而|然).{0,20}(?:不宜|不可|恐|不妥|切勿|暂缓)/.test(line)) stance = '折中';
+    var clauses = line.split(/[。；！？]/).filter(Boolean);
+    var objection = clauses.find(function (s) {return /反对|不可|不宜|不妥|恐|未必|难以|不足|风险/.test(s);});
+    return {source:'local-model',profile:config.name,actorId:req.actorId,name:person.name,
+      round:req.round,stance:stance,line:line,reason:clauses.find(function(s){return /因|若|恐|故|以免|倘/.test(s);}) || line,
+      objection:objection || (stance==='反对' ? line : ''),respondTo:prior ? prior.name : ''};
+  }
+
   async function council(world, playerName) {
     var config = profile();
     if (config.id === 'safe') return null;
@@ -449,5 +504,5 @@
 
   TM.localInference = { profile:profile, select:select, available: available, canUseCloud: canUseCloud,
     cancelAll:cancelAll, cancelDialogue:function () {cancel(true);},
-    reply: reply, useForDialogue: useForDialogue, council: council };
+    reply: reply, deliberate: deliberate, useForDialogue: useForDialogue, council: council };
 })(window);

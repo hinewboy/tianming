@@ -98,6 +98,7 @@ function _cySubmitPlayerLine(){
 function _cyAbortChaoyi(){
   if(!CY || !CY.open) return;
   CY._abortChaoyi = true;
+  CY._pendingPlayerLine = null;
   if(CY.abortCtrl){ try { CY.abortCtrl.abort(); } catch(e){try{window.TM&&TM.errors&&TM.errors.captureSilent(e,'tm-chaoyi-keju');}catch(_){}} }
   try { if(typeof addCYBubble==='function') addCYBubble('内侍','（陛下拊案——群臣噤声。）', true); } catch(e){try{window.TM&&TM.errors&&TM.errors.captureSilent(e,'tm-chaoyi-keju');}catch(_){}}
 }
@@ -136,6 +137,12 @@ async function _cyInterjectRespond(playerText, opts){
   for(var i = 0; i < responders.length; i++){
     if(!CY.open || CY._abortChaoyi) break;
     var nm = responders[i];
+    if ((opts.kind === 'tinyi' || yuqian) && _cyUseLocal()) {
+      var activeSession = yuqian ? CY._yq2 : CY._ty2;
+      await _cyLocalSpeech(opts.kind, nm, opts.round || 1, txt);
+      if (activeSession !== (yuqian ? CY._yq2 : CY._ty2)) return;
+      continue;
+    }
     var ch = (typeof findCharByName === 'function') ? findCharByName(nm) : null;
     var stance = (opts.stances && opts.stances[nm] && opts.stances[nm].current) || '';
     var p = '皇帝在' + (yuqian ? '御前密议' : '廷议') + '中发话：「' + txt + '」\n';
@@ -209,6 +216,9 @@ function _cy_jishiAdd(kind, topic, speaker, line, meta) {
       rescued: !!meta.rescued,
       secret: !!meta.secret,
       outcome: meta.outcome || ''   // 决议结论(仅 final 决议条有意义·史官实录纪事「结论」区块读此)
+    });
+    if (meta.source === 'local-model') Object.assign(GM.jishiRecords[GM.jishiRecords.length-1], {
+      actorId:meta.actorId, source:meta.source, reason:meta.reason, objection:meta.objection, respondTo:meta.respondTo
     });
 
     if (meta.final || meta.leaked || meta.playerInterject) {
@@ -1206,4 +1216,102 @@ function _cc2_fallbackAgenda() {
     });
   }
   return items;
+}
+
+// Meeting context belongs to one session. Never seed it from global NPC memories.
+function _cyUseLocal() {
+  var ai = window.TM && TM.localInference;
+  return !ai || ai.available() || !ai.canUseCloud(P) ||
+    !!(window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform() === 'android');
+}
+
+async function _cyLocalSpeech(kind, name, round, question, candor, mediation) {
+  var court = CY, world = GM, turn = GM.turn;
+  var key = kind === 'tinyi' ? '_ty2' : '_yq2';
+  var session = court[key], ai = window.TM && TM.localInference;
+  if (!session || session.decision || !court.open || court._abortChaoyi || court._localPending) return null;
+  var topic = session.topic, extra = session.topicCustom, phase = session.currentPhase;
+  var record = session.record, secret = record === 'secret';
+  var ch = findCharByName(name);
+  function valid() {
+    return CY === court && court.open && !court._abortChaoyi && court[key] === session &&
+      GM === world && GM.turn === turn && session.topic === topic && session.topicCustom === extra &&
+      session.currentPhase === phase && session.record === record &&
+      (session.attendees || session.advisors || []).indexOf(name) >= 0 &&
+      ch && ch.name === name && !_cyCannotAttend(ch) && ch === findCharByName(name);
+  }
+  if (!valid()) return null;
+  if (!ai || !ai.available() || (!question && ai.profile().id === 'safe')) {
+    if (!session._localNotice || question) addCYBubble('内侍', ai && ai.available() ?
+      '保守档仅应点名提问，可插言或直接裁决。' : '本地模型不可用，可继续裁决。', true);
+    session._localNotice = true;
+    return null;
+  }
+  var actorId = String(ch.id || ch.uid || 'npc-' + (GM.chars || []).indexOf(ch) + '-' + name);
+  var history = session._localSpeeches || (session._localSpeeches = []);
+  var prior, own;
+  for (var i = history.length - 1; i >= 0; i--) {
+    var past = history[i];
+    if (past.secret !== secret) continue;
+    if (past.actorId === actorId) {
+      if (!question && past.round === round && !past.asked) return null;
+      if (!own) own = past;
+    } else if (!prior) prior = past;
+  }
+  var row = addCYBubble(name, '本地推理中…', false);
+  var bubble = row && row.querySelector('.cy-bubble');
+  if (row) {
+    if (kind === 'tinyi') _ty2_setSpeaker(name);
+    else {
+      _yq2_setSpeaker(name);
+      if (candor != null) _yq2_tagBubbleCandor(row, candor > 80 ? '推心置腹' : candor > 50 ? '大致坦言' : '揣摩圣意');
+    }
+  }
+  var ctrl = court.abortCtrl = court._localPending = new AbortController();
+  var saved = false;
+  try {
+    var result;
+    try {
+      result = await ai.deliberate({kind:kind, private:secret, actorId:actorId, character:ch,
+      year:GM.year, round:round, topic:topic + (extra ? '，' + extra : ''), question:question,
+      own:own, prior:prior, signal:ctrl.signal, onText:function(text) {
+        if (bubble && valid() && !ctrl.signal.aborted) bubble.textContent = text;
+      }});
+    } catch (error) {
+      if (TM.errors && TM.errors.captureSilent) TM.errors.captureSilent(error, 'court-local');
+      return null;
+    }
+    if (!valid() || ctrl.signal.aborted || !result || result.actorId !== actorId || result.name !== name) return null;
+    result.secret = secret;
+    result.asked = !!question;
+    result.mediation = !!mediation;
+    if (kind === 'tinyi') {
+      var entry = session.stances[name] || (session.stances[name] = {});
+      if (!entry.initial || entry.initial === '待定' || (entry.source === 'init' && !own)) entry.initial = result.stance;
+      if (entry.source === 'dims-initial' && entry.initial !== result.stance) entry.source = 'llm-adjusted';
+      entry.current = result.stance;
+      (entry.history || (entry.history = [])).push({round:round, stance:result.stance, reason:result.reason, t:Date.now()});
+      (session._allSpeeches || (session._allSpeeches = [])).push(result);
+      if (mediation) session._mediation = {author:name, content:result.line};
+    } else {
+      var known = session.opinions[name] || (session.candorMap || {})[name];
+      result.candor = candor != null ? candor : known && known.candor != null ? known.candor : 70;
+      session.opinions[name] = result;
+      session._transcript = (session._transcript || '') + '\n' + name + '：' + result.line;
+    }
+    session._lastSpeaker = name;
+    history.push(result);
+    if (history.length > 80) history.shift();
+    if (!secret) _cy_jishiAdd(kind, topic, name, result.line, result);
+    if (bubble) bubble.textContent = '〔本地·' + result.stance + '〕' + result.line;
+    saved = true;
+    return result;
+  } finally {
+    if (court.abortCtrl === ctrl) court.abortCtrl = null;
+    if (court._localPending === ctrl) court._localPending = null;
+    if (!saved) {
+      if (row) row.remove();
+      if (valid() && !ctrl.signal.aborted) addCYBubble('内侍', name + '本次未能作答，保留原立场，可点名重问。', true);
+    }
+  }
 }
