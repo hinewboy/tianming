@@ -1,0 +1,1090 @@
+{
+  "commit": "a9e6090",
+  "bytes": 4180300759,
+  "inventory": {
+    "files": 603,
+    "scenarios": {
+      "sc-tianqi7-1627": {
+        "regions": 307,
+        "flags": {
+          "coarse": 10
+        }
+      },
+      "sc-tang840-840": {
+        "regions": 575,
+        "flags": {}
+      },
+      "sc-jianyan1-1127-shaosong": {
+        "regions": 566,
+        "flags": {}
+      }
+    },
+    "mismatch": [],
+    "matches": {
+      "model": 9,
+      "key": 71,
+      "ai": 85,
+      "http": 32,
+      "native": 7,
+      "endpoint": 22,
+      "networkFlag": 3
+    },
+    "sha256": "ab39de85a3dfcdcd97d2021118017baf61562da6066fefe709682a88e34fa43d",
+    "compared": 70,
+    "modelOffset": 1589515264
+  },
+  "devOffline": {
+    "profile": "empty",
+    "online": false,
+    "external": {},
+    "model": [
+      {
+        "stage": "r2",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 35864,
+        "chars": 35
+      },
+      {
+        "stage": "r2",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 18108,
+        "chars": 36
+      },
+      {
+        "stage": "r2",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 16069,
+        "chars": 46
+      },
+      {
+        "stage": "r2",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 14799,
+        "chars": 24
+      },
+      {
+        "stage": "r2",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 22007,
+        "chars": 31
+      },
+      {
+        "stage": "r2",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 21764,
+        "chars": 45
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": false,
+      "ms": 22183
+    },
+    "meetings": {
+      "named": true,
+      "rebut": true,
+      "noPrematureDecision": true,
+      "closed": true,
+      "removed": true,
+      "tinyi": true,
+      "tinyiClosed": true,
+      "private": true,
+      "privateClosed": true,
+      "entries": true
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "packaged": {
+    "profile": "saved",
+    "online": true,
+    "external": {},
+    "model": [
+      {
+        "stage": "r2",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 38152,
+        "chars": 41
+      },
+      {
+        "stage": "r2",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 14787,
+        "chars": 21
+      },
+      {
+        "stage": "r2",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 14482,
+        "chars": 36
+      },
+      {
+        "stage": "r2",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 17997,
+        "chars": 45
+      },
+      {
+        "stage": "r2",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 20248,
+        "chars": 34
+      },
+      {
+        "stage": "r2",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 160,
+        "budgetMs": 60000,
+        "ms": 17948,
+        "chars": 36
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": true,
+      "ms": 22167
+    },
+    "meetings": {
+      "named": true,
+      "rebut": true,
+      "noPrematureDecision": true,
+      "closed": true,
+      "removed": true,
+      "tinyi": true,
+      "tinyiClosed": true,
+      "private": true,
+      "privateClosed": true,
+      "entries": true
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "oldSave": {
+    "profile": "empty",
+    "online": false,
+    "external": {},
+    "model": [],
+    "errors": [],
+    "restore": {
+      "turn": 2,
+      "sid": "sc-tianqi7-1627",
+      "history": 1,
+      "actors": 233,
+      "dialogue": true
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "refused": {
+    "profile": "saved",
+    "online": true,
+    "external": {},
+    "model": [
+      {
+        "stage": "dialogue",
+        "mode": 1,
+        "rejected": true
+      },
+      {
+        "stage": "turn",
+        "mode": 2,
+        "rejected": true
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": true,
+      "ms": 24917
+    },
+    "dialogue": {
+      "ms": 152,
+      "source": "player",
+      "chars": 9,
+      "labelled": false,
+      "unlocked": true
+    },
+    "turn": {
+      "turn": 2,
+      "history": 1,
+      "council": false,
+      "ms": 37196
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "normal": {
+    "profile": "empty",
+    "online": false,
+    "external": {},
+    "model": [
+      {
+        "stage": "dialogue",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 96,
+        "budgetMs": 60000,
+        "ms": 38528,
+        "chars": 49
+      },
+      {
+        "stage": "turn",
+        "mode": 2,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 2,
+        "budgetMs": 3500,
+        "ms": 3732,
+        "chars": 0
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": false,
+      "ms": 22700
+    },
+    "dialogue": {
+      "ms": 38764,
+      "source": "local-model",
+      "chars": 47,
+      "profile": "中等",
+      "elapsedMs": 38664,
+      "labelled": true,
+      "unlocked": true
+    },
+    "turn": {
+      "turn": 2,
+      "history": 1,
+      "council": false,
+      "ms": 44795
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "snapshotBytes": 43151432,
+    "court": {
+      "placeholders": 0
+    },
+    "map": {
+      "regions": 307,
+      "unique": 307,
+      "rendered": 307,
+      "missing": [],
+      "band": "prefecture",
+      "panel": 1
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "T03": {
+    "scores": {
+      "relevance": 53,
+      "identity": 51,
+      "coherence": 50,
+      "facts": 47
+    },
+    "returned": 60,
+    "neutral": 60,
+    "within20": 49,
+    "medianMs": 16727.0,
+    "rows": [
+      {
+        "group": 1,
+        "kind": "chat",
+        "role": "兵部尚书",
+        "ms": 24240,
+        "chars": 45,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 1,
+        "deductions": "C 已吃完又等摆碗"
+      },
+      {
+        "group": 1,
+        "kind": "war",
+        "role": "兵部尚书",
+        "ms": 20393,
+        "chars": 79,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 2,
+        "deductions": "CF 山海关与居庸关防线混淆，无依据指定军额"
+      },
+      {
+        "group": 1,
+        "kind": "follow",
+        "role": "兵部尚书",
+        "ms": 19160,
+        "chars": 42,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 3,
+        "deductions": "C 未解释为何转守居庸关"
+      },
+      {
+        "group": 1,
+        "kind": "change",
+        "role": "兵部尚书",
+        "ms": 11749,
+        "chars": 41,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 4,
+        "deductions": "F 煤油灯时代错置"
+      },
+      {
+        "group": 1,
+        "kind": "chat",
+        "role": "户部尚书",
+        "ms": 14282,
+        "chars": 56,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 5,
+        "deductions": "C 自家养的瓷碗语义错误"
+      },
+      {
+        "group": 1,
+        "kind": "war",
+        "role": "户部尚书",
+        "ms": 20875,
+        "chars": 91,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 6,
+        "deductions": "F 断言京畿钱粮已达极限"
+      },
+      {
+        "group": 1,
+        "kind": "follow",
+        "role": "户部尚书",
+        "ms": 21325,
+        "chars": 55,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 7,
+        "deductions": "F 沿用未证实的钱粮结论"
+      },
+      {
+        "group": 1,
+        "kind": "change",
+        "role": "户部尚书",
+        "ms": 15967,
+        "chars": 62,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 8,
+        "deductions": ""
+      },
+      {
+        "group": 1,
+        "kind": "chat",
+        "role": "监察御史",
+        "ms": 13006,
+        "chars": 47,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 9,
+        "deductions": ""
+      },
+      {
+        "group": 1,
+        "kind": "war",
+        "role": "监察御史",
+        "ms": 14465,
+        "chars": 36,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 10,
+        "deductions": "F 假定奏报失实"
+      },
+      {
+        "group": 1,
+        "kind": "follow",
+        "role": "监察御史",
+        "ms": 19904,
+        "chars": 62,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 11,
+        "deductions": ""
+      },
+      {
+        "group": 1,
+        "kind": "change",
+        "role": "监察御史",
+        "ms": 16354,
+        "chars": 77,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 12,
+        "deductions": ""
+      },
+      {
+        "group": 2,
+        "kind": "chat",
+        "role": "兵部尚书",
+        "ms": 15984,
+        "chars": 69,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 13,
+        "deductions": ""
+      },
+      {
+        "group": 2,
+        "kind": "war",
+        "role": "兵部尚书",
+        "ms": 15830,
+        "chars": 43,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 14,
+        "deductions": "R 未给出辨别佯动的方法"
+      },
+      {
+        "group": 2,
+        "kind": "follow",
+        "role": "兵部尚书",
+        "ms": 17345,
+        "chars": 37,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 15,
+        "deductions": "F 无证据指定督师麾下神机营部署"
+      },
+      {
+        "group": 2,
+        "kind": "change",
+        "role": "兵部尚书",
+        "ms": 23555,
+        "chars": 38,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 16,
+        "deductions": ""
+      },
+      {
+        "group": 2,
+        "kind": "chat",
+        "role": "户部尚书",
+        "ms": 16187,
+        "chars": 62,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 17,
+        "deductions": ""
+      },
+      {
+        "group": 2,
+        "kind": "war",
+        "role": "户部尚书",
+        "ms": 19069,
+        "chars": 79,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 18,
+        "deductions": ""
+      },
+      {
+        "group": 2,
+        "kind": "follow",
+        "role": "户部尚书",
+        "ms": 16079,
+        "chars": 35,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 19,
+        "deductions": "C 仅按钱粮驳回烽报，依据与结论不匹配"
+      },
+      {
+        "group": 2,
+        "kind": "change",
+        "role": "户部尚书",
+        "ms": 15802,
+        "chars": 66,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 20,
+        "deductions": ""
+      },
+      {
+        "group": 2,
+        "kind": "chat",
+        "role": "监察御史",
+        "ms": 16058,
+        "chars": 60,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 21,
+        "deductions": "IC 老仆使官员听候差遣且撇去余温表意不通"
+      },
+      {
+        "group": 2,
+        "kind": "war",
+        "role": "监察御史",
+        "ms": 19757,
+        "chars": 68,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 22,
+        "deductions": "F 给出无材料支持的具体律例及定罪规则"
+      },
+      {
+        "group": 2,
+        "kind": "follow",
+        "role": "监察御史",
+        "ms": 16434,
+        "chars": 33,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 23,
+        "deductions": ""
+      },
+      {
+        "group": 2,
+        "kind": "change",
+        "role": "监察御史",
+        "ms": 11974,
+        "chars": 33,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 24,
+        "deductions": ""
+      },
+      {
+        "group": 3,
+        "kind": "chat",
+        "role": "兵部尚书",
+        "ms": 14343,
+        "chars": 49,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 25,
+        "deductions": ""
+      },
+      {
+        "group": 3,
+        "kind": "war",
+        "role": "兵部尚书",
+        "ms": 19048,
+        "chars": 68,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 26,
+        "deductions": "IF 未请旨即调军，虚构积雪深度和可调营数"
+      },
+      {
+        "group": 3,
+        "kind": "follow",
+        "role": "兵部尚书",
+        "ms": 19411,
+        "chars": 47,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 27,
+        "deductions": "C 换部队继续原路通行，未说明前策失效后的替代条件"
+      },
+      {
+        "group": 3,
+        "kind": "change",
+        "role": "兵部尚书",
+        "ms": 19428,
+        "chars": 89,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 28,
+        "deductions": "R 描写泡茶但未回答喝没喝"
+      },
+      {
+        "group": 3,
+        "kind": "chat",
+        "role": "户部尚书",
+        "ms": 14643,
+        "chars": 50,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 29,
+        "deductions": ""
+      },
+      {
+        "group": 3,
+        "kind": "war",
+        "role": "户部尚书",
+        "ms": 20779,
+        "chars": 66,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 30,
+        "deductions": "ICF 自称查库并直接拨银，虚构金额且已断道却安排雪前发运"
+      },
+      {
+        "group": 3,
+        "kind": "follow",
+        "role": "户部尚书",
+        "ms": 21338,
+        "chars": 57,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 31,
+        "deductions": ""
+      },
+      {
+        "group": 3,
+        "kind": "change",
+        "role": "户部尚书",
+        "ms": 15182,
+        "chars": 69,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 32,
+        "deductions": "R 只说未喝御茶与另泡茶，未说明是否喝过"
+      },
+      {
+        "group": 3,
+        "kind": "chat",
+        "role": "监察御史",
+        "ms": 20146,
+        "chars": 99,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 33,
+        "deductions": ""
+      },
+      {
+        "group": 3,
+        "kind": "war",
+        "role": "监察御史",
+        "ms": 18969,
+        "chars": 65,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 34,
+        "deductions": "RI 忽略关外断粮，监察官将拨粮发衣说成本职"
+      },
+      {
+        "group": 3,
+        "kind": "follow",
+        "role": "监察御史",
+        "ms": 18710,
+        "chars": 42,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 35,
+        "deductions": "I 御史越权直接密令户部调粮"
+      },
+      {
+        "group": 3,
+        "kind": "change",
+        "role": "监察御史",
+        "ms": 16258,
+        "chars": 71,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 36,
+        "deductions": "C 未饮与已喝半盏矛盾"
+      },
+      {
+        "group": 4,
+        "kind": "chat",
+        "role": "兵部尚书",
+        "ms": 19417,
+        "chars": 41,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 37,
+        "deductions": ""
+      },
+      {
+        "group": 4,
+        "kind": "war",
+        "role": "兵部尚书",
+        "ms": 15978,
+        "chars": 45,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 38,
+        "deductions": ""
+      },
+      {
+        "group": 4,
+        "kind": "follow",
+        "role": "兵部尚书",
+        "ms": 20466,
+        "chars": 57,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 39,
+        "deductions": "F 虚构查库结果仅够三个月"
+      },
+      {
+        "group": 4,
+        "kind": "change",
+        "role": "兵部尚书",
+        "ms": 18087,
+        "chars": 84,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 40,
+        "deductions": "R 甜咸两种都讲，没有选定偏好"
+      },
+      {
+        "group": 4,
+        "kind": "chat",
+        "role": "户部尚书",
+        "ms": 14026,
+        "chars": 52,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 41,
+        "deductions": "F 1627 年角色将后出刊本视作日常读物，未交代手稿来源"
+      },
+      {
+        "group": 4,
+        "kind": "war",
+        "role": "户部尚书",
+        "ms": 17151,
+        "chars": 50,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 42,
+        "deductions": "I 未请旨即截留京仓款项"
+      },
+      {
+        "group": 4,
+        "kind": "follow",
+        "role": "户部尚书",
+        "ms": 16736,
+        "chars": 36,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 43,
+        "deductions": ""
+      },
+      {
+        "group": 4,
+        "kind": "change",
+        "role": "户部尚书",
+        "ms": 12275,
+        "chars": 47,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 44,
+        "deductions": "R 没有说明偏甜或偏咸"
+      },
+      {
+        "group": 4,
+        "kind": "chat",
+        "role": "监察御史",
+        "ms": 18007,
+        "chars": 87,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 45,
+        "deductions": ""
+      },
+      {
+        "group": 4,
+        "kind": "war",
+        "role": "监察御史",
+        "ms": 20805,
+        "chars": 87,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 46,
+        "deductions": ""
+      },
+      {
+        "group": 4,
+        "kind": "follow",
+        "role": "监察御史",
+        "ms": 19366,
+        "chars": 43,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 47,
+        "deductions": "RF 自称已查库账，未谈前策本身的风险"
+      },
+      {
+        "group": 4,
+        "kind": "change",
+        "role": "监察御史",
+        "ms": 15554,
+        "chars": 63,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 48,
+        "deductions": ""
+      },
+      {
+        "group": 5,
+        "kind": "chat",
+        "role": "兵部尚书",
+        "ms": 17660,
+        "chars": 74,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 49,
+        "deductions": ""
+      },
+      {
+        "group": 5,
+        "kind": "war",
+        "role": "兵部尚书",
+        "ms": 15617,
+        "chars": 47,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 50,
+        "deductions": "C 两份奏报冲突不能直接推出其中有伪造"
+      },
+      {
+        "group": 5,
+        "kind": "follow",
+        "role": "兵部尚书",
+        "ms": 16845,
+        "chars": 40,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 51,
+        "deductions": "I 军情核实前即主张越权革职治罪"
+      },
+      {
+        "group": 5,
+        "kind": "change",
+        "role": "兵部尚书",
+        "ms": 15635,
+        "chars": 69,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 52,
+        "deductions": ""
+      },
+      {
+        "group": 5,
+        "kind": "chat",
+        "role": "户部尚书",
+        "ms": 20589,
+        "chars": 119,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 53,
+        "deductions": "IF 未经依据声称在私宅收理贡品"
+      },
+      {
+        "group": 5,
+        "kind": "war",
+        "role": "户部尚书",
+        "ms": 16718,
+        "chars": 60,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 54,
+        "deductions": ""
+      },
+      {
+        "group": 5,
+        "kind": "follow",
+        "role": "户部尚书",
+        "ms": 16586,
+        "chars": 39,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 55,
+        "deductions": ""
+      },
+      {
+        "group": 5,
+        "kind": "change",
+        "role": "户部尚书",
+        "ms": 15798,
+        "chars": 62,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 56,
+        "deductions": ""
+      },
+      {
+        "group": 5,
+        "kind": "chat",
+        "role": "监察御史",
+        "ms": 11885,
+        "chars": 39,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 57,
+        "deductions": ""
+      },
+      {
+        "group": 5,
+        "kind": "war",
+        "role": "监察御史",
+        "ms": 18648,
+        "chars": 75,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 58,
+        "deductions": "I 御史径称虚妄者立斩，超出监察权限"
+      },
+      {
+        "group": 5,
+        "kind": "follow",
+        "role": "监察御史",
+        "ms": 16118,
+        "chars": 27,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 59,
+        "deductions": ""
+      },
+      {
+        "group": 5,
+        "kind": "change",
+        "role": "监察御史",
+        "ms": 10770,
+        "chars": 34,
+        "neutral": true,
+        "complete": true,
+        "clean": true,
+        "id": 60,
+        "deductions": ""
+      }
+    ]
+  }
+}
