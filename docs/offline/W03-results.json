@@ -1,0 +1,303 @@
+{
+  "sha256": "557d29eb92fed8409a9194772d68fac224de9697609833476060c80d1a29066a",
+  "profiles": [
+    {
+      "context": 4096,
+      "thinking": 256,
+      "limit": 384,
+      "budgetMs": 120000,
+      "mode": 3,
+      "ordinary": 0,
+      "name": "极致"
+    },
+    {
+      "context": 3072,
+      "thinking": 128,
+      "limit": 256,
+      "budgetMs": 90000,
+      "mode": 3,
+      "ordinary": 0,
+      "name": "高级"
+    },
+    {
+      "context": 1024,
+      "thinking": 0,
+      "limit": 96,
+      "budgetMs": 40000,
+      "mode": 1,
+      "ordinary": 0,
+      "name": "低档"
+    },
+    {
+      "context": 768,
+      "thinking": 0,
+      "limit": 64,
+      "budgetMs": 30000,
+      "mode": 1,
+      "ordinary": 0,
+      "name": "保守"
+    },
+    {
+      "context": 2048,
+      "thinking": 64,
+      "limit": 160,
+      "budgetMs": 60000,
+      "mode": 3,
+      "ordinary": 0,
+      "name": "中等"
+    }
+  ],
+  "oldSave": {
+    "profile": "empty",
+    "online": false,
+    "external": {},
+    "model": [],
+    "errors": [],
+    "restore": {
+      "turn": 2,
+      "sid": "sc-tianqi7-1627",
+      "history": 1,
+      "actors": 233,
+      "dialogue": true
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "empty": {
+    "profile": "empty",
+    "online": false,
+    "external": {},
+    "model": [
+      {
+        "stage": "dialogue",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 96,
+        "budgetMs": 60000,
+        "ms": 32253,
+        "chars": 19
+      },
+      {
+        "stage": "turn",
+        "mode": 2,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 2,
+        "budgetMs": 3500,
+        "ms": 3759,
+        "chars": 0
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": false,
+      "ms": 22269
+    },
+    "dialogue": {
+      "ms": 32443,
+      "source": "local-model",
+      "chars": 17,
+      "profile": "中等",
+      "elapsedMs": 32346,
+      "labelled": true,
+      "unlocked": true
+    },
+    "turn": {
+      "turn": 2,
+      "history": 1,
+      "council": false,
+      "ms": 43899
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "snapshotBytes": 43165514,
+    "court": {
+      "placeholders": 2
+    },
+    "map": {
+      "regions": 307,
+      "unique": 307,
+      "rendered": 307,
+      "missing": [],
+      "band": "prefecture",
+      "panel": 1
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "saved": {
+    "profile": "saved",
+    "online": true,
+    "external": {},
+    "model": [
+      {
+        "stage": "dialogue",
+        "mode": 1,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 96,
+        "budgetMs": 60000,
+        "ms": 30969,
+        "chars": 18
+      },
+      {
+        "stage": "turn",
+        "mode": 2,
+        "context": 2048,
+        "thinking": 0,
+        "limit": 2,
+        "budgetMs": 3500,
+        "ms": 3721,
+        "chars": 0
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": true,
+      "ms": 20643
+    },
+    "dialogue": {
+      "ms": 31247,
+      "source": "local-model",
+      "chars": 16,
+      "profile": "中等",
+      "elapsedMs": 31147,
+      "labelled": true,
+      "unlocked": true
+    },
+    "turn": {
+      "turn": 2,
+      "history": 1,
+      "council": false,
+      "ms": 41865
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "snapshotBytes": 43119715,
+    "map": {
+      "regions": 307,
+      "unique": 307,
+      "rendered": 307,
+      "missing": [],
+      "band": "prefecture",
+      "panel": 1
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "empty.reload": {
+    "profile": "empty",
+    "online": false,
+    "external": {},
+    "model": [],
+    "errors": [],
+    "restore": {
+      "turn": 2,
+      "sid": "sc-tianqi7-1627",
+      "history": 1,
+      "actors": 233,
+      "dialogue": true
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "saved.reload": {
+    "profile": "saved",
+    "online": false,
+    "external": {},
+    "model": [
+      {
+        "stage": "reload",
+        "mode": 2,
+        "rejected": true
+      }
+    ],
+    "errors": [],
+    "restore": {
+      "turn": 2,
+      "sid": "sc-tianqi7-1627",
+      "history": 1,
+      "actors": 233,
+      "dialogue": true
+    },
+    "afterLoad": {
+      "turn": 3,
+      "history": 2
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  },
+  "saved.fault": {
+    "profile": "saved",
+    "online": true,
+    "external": {},
+    "model": [
+      {
+        "stage": "dialogue",
+        "mode": 1,
+        "rejected": true
+      },
+      {
+        "stage": "turn",
+        "mode": 2,
+        "rejected": true
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": true,
+      "ms": 16115
+    },
+    "dialogue": {
+      "ms": 195,
+      "source": "player",
+      "chars": 9,
+      "labelled": false,
+      "unlocked": true
+    },
+    "turn": {
+      "turn": 2,
+      "history": 1,
+      "council": false,
+      "ms": 28751
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  }
+}

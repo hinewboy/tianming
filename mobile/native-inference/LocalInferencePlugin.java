@@ -65,7 +65,7 @@ public final class LocalInferencePlugin extends Plugin {
     }
 
     private static volatile String active = "";
-    private static native byte[] generate(byte[] prompt, int limit, int threads, int budget, int mode);
+    private static native byte[] generate(byte[] prompt, int limit, int threads, int budget, int mode, int context, int thinking);
     private static native void unload();
 
     @PluginMethod
@@ -74,7 +74,11 @@ public final class LocalInferencePlugin extends Plugin {
         final int limit = call.getInt("limit", 32);
         final int budget = call.getInt("budgetMs", 10000);
         final int mode = call.getInt("mode", 0);
-        if (prompt.isEmpty() || prompt.length() > 2000) {
+        final int context = call.getInt("context", 2048);
+        final int thinking = call.getInt("thinking", mode == 3 ? 64 : 0);
+        if (context < 768 || context > 4096 || thinking < 0 || thinking > 256 ||
+                limit < 1 || limit > 384 || mode < 1 || mode > 3 ||
+                prompt.isEmpty() || prompt.length() > 4096) {
             call.reject("Invalid local prompt");
             return;
         }
@@ -104,7 +108,7 @@ public final class LocalInferencePlugin extends Plugin {
                     active = id;
                 }
                 int threads = Math.min(4, Math.max(1, Runtime.getRuntime().availableProcessors() / 2));
-                byte[] answer = generate(prompt.getBytes(StandardCharsets.UTF_8), limit, threads, budget, mode);
+                byte[] answer = generate(prompt.getBytes(StandardCharsets.UTF_8), limit, threads, budget, mode, context, thinking);
                 JSObject result = new JSObject();
                 result.put("text", new String(answer, StandardCharsets.UTF_8));
                 result.put("mode", mode);

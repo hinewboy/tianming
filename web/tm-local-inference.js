@@ -4,6 +4,64 @@
   var TM = root.TM || (root.TM = {});
   var active = null, waiting = null, sequence = 0;
 
+  var profiles = [
+    {id:'max', name:'极致', context:4096, thinking:256, limit:384, budget:120000, history:5, hint:'复杂推演，等待和耗电最高'},
+    {id:'high', name:'高级', context:3072, thinking:128, limit:256, budget:90000, history:5, hint:'适合比较多种方案'},
+    {id:'medium', name:'中等', context:2048, thinking:64, limit:160, budget:60000, history:3, hint:'推荐，日常直接回答，需要时深思'},
+    {id:'low', name:'低档', context:1024, thinking:0, limit:96, budget:40000, history:2, hint:'简短回复，关闭深思'},
+    {id:'safe', name:'保守', context:768, thinking:0, limit:64, budget:30000, history:1, hint:'只做主动问对，关闭深思与后台召勉'}
+  ];
+  profiles.forEach(Object.freeze);
+  var pref = 'tm.android.inference.v1';
+  function profile() {
+    try {
+      var selected = root.localStorage.getItem(pref);
+      return profiles.find(function (p) {return p.id === selected;}) || profiles[2];
+    } catch (_) {return profiles[2];}
+  }
+  function select(id) {
+    var next = profiles.find(function (p) {return p.id === id;});
+    if (!next) throw new RangeError('未知推理档位');
+    root.localStorage.setItem(pref, id);
+    if (profile() !== next) throw new Error('未能保存档位');
+    if (next.id === 'safe' && active && active.mode === 2) active.stop();
+  }
+  if (root.document && root.Capacitor && root.Capacitor.getPlatform() === 'android') {
+    root.document.addEventListener('DOMContentLoaded', function () {
+      var button = root.document.getElementById('tm-profile');
+      if (!button) return;
+      var panel = root.document.getElementById('tm-profile-panel');
+      var options = panel.querySelector('fieldset');
+      profiles.forEach(function (p) {
+        var label = document.createElement('label');
+        var radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'strength';
+        radio.value = p.id;
+        label.append(radio, p.name + ' · ' + p.hint);
+        var detail = document.createElement('small');
+        detail.textContent = '上下文 ' + p.context + '　深思 ' + p.thinking + '　回复 ' + p.limit;
+        label.appendChild(detail);
+        options.appendChild(label);
+      });
+      function refresh() {button.textContent = '推理 · ' + profile().name;}
+      refresh();
+      button.hidden = false;
+      button.onclick = function () {
+        panel.querySelector('input[value="' + profile().id + '"]').checked = true;
+        panel.showModal();
+      };
+      panel.querySelector('[data-apply]').onclick = function () {
+        try {
+          select(options.querySelector(':checked').value);
+          refresh();
+          panel.close();
+        } catch (_) {root.alert('无法保存，请检查本机存储。');}
+      };
+      panel.querySelector('[data-close]').onclick = function () {panel.close();};
+    });
+  }
+
   function cancel(dialogueOnly) {
     if (waiting) waiting.stop();
     if (active && (!dialogueOnly || active.mode !== 2)) active.stop();
@@ -49,7 +107,7 @@
     return preview ? clean.replace(/(?:^|[\s])[0-3]$/, '') : clean;
   }
 
-  async function complete(system, question, limit, timeout, mode, onText, courtier) {
+  async function complete(system, question, limit, timeout, mode, onText, courtier, config) {
     if (!available()) return '';
     var world = root.GM, turn = world && world.turn, generation = root._tmLoadGen;
     function current() {
@@ -103,8 +161,8 @@
         id: id,
         prompt: '<|im_start|>system\n' + system + '<|im_end|>\n<|im_start|>user\n' +
           question + '<|im_end|>\n<|im_start|>assistant\n<think>\n' + (mode === 3 ? '' : '\n</think>\n\n'),
-        limit: limit,
-        budgetMs: mode === 3 ? 90000 : mode === 1 ? 60000 : 3500,
+        limit: limit, context:config.context, thinking:mode === 3 ? config.thinking : 0,
+        budgetMs: mode === 2 ? 3500 : config.budget,
         mode: mode
       });
     }).then(function (response) {
@@ -126,11 +184,12 @@
   }
 
   async function reply(request) {
+    var config = profile();
     var person = request.character;
     var current = snippet(request.message, 400);
     // Keep context for follow-ups, omit unrelated speeches on a subject change.
-    var deep = wantsDepth(current);
-    var recent = request.history.slice(deep ? -5 : -3);
+    var deep = config.thinking > 0 && wantsDepth(current);
+    var recent = request.history.slice(-config.history);
     var followUp = /刚才|方才|接着|继续|还有|再说|此事|那么|怎么做|为何|为什么|上次|刚刚|那|呢|他|她|它|详细|具体/.test(current);
     var related = recent.some(function (entry) {
       var prior = snippet(entry.content, 200);
@@ -140,7 +199,7 @@
       return false;
     });
     var history = (followUp || related ? recent : []).map(function (entry) {
-      return (entry.role === 'player' ? '帝：' : '臣：') + snippet(entry.content, deep ? 80 : 48);
+      return (entry.role === 'player' ? '帝：' : '臣：') + snippet(entry.content, config.context <= 1024 ? 28 : deep ? 80 : 48);
     }).join('；');
     var title = snippet(person.officialTitle || person.title, 24);
     var location = snippet(person.location, 20);
@@ -159,8 +218,8 @@
       '你是' + identity + (courtier ? '，向陛下回话，自称臣。只提建议，不代君下令。' : '，与皇帝面谈。') + style +
       '免套话旁白。编号|台词，0常1赏2责3慰。' +
       context + (history ? ' 前情：' + history : ''), current,
-      deep ? 320 : policy ? 160 : 96, deep ? 105000 : 75000, deep ? 3 : 1,
-      /何职|官职|在哪里|何处|多少|几何/.test(current) ? null : request.onText, courtier);
+      policy || deep ? config.limit : Math.min(96, config.limit), config.budget + 15000, deep ? 3 : 1,
+      /何职|官职|在哪里|何处|多少|几何/.test(current) ? null : request.onText, courtier, config);
     var match = /^([0-3])\|(.+)$/.exec(answer);
     if (!match || !/[\u3400-\u9fff]/.test(match[2])) return null;
     var effects = [[0, 0], [1, 0], [-1, 1], [0, -1]];
@@ -183,10 +242,12 @@
       /罚|责|斥|失职|混账|大胆|废物|无能|问罪/, /宽心|莫怕|无妨|放心|别怕|免礼|不必担心|不怪/];
     var tag = Number(match[1]);
     var delta = cues[tag] && cues[tag].test(current) ? effects[tag] : effects[0];
-    return { reply: text, loyaltyDelta: delta[0], stressDelta: delta[1] };
+    return { profile:config.name, reply: text, loyaltyDelta: delta[0], stressDelta: delta[1] };
   }
 
   async function council(world, playerName) {
+    var config = profile();
+    if (config.id === 'safe') return null;
     var turn = world.turn;
     var eligible = (world.chars || []).filter(function (ch) {
       return ch && ch.name && ch.name !== playerName && !ch.isPlayer && ch.alive !== false &&
@@ -204,7 +265,7 @@
         snippet(ch.officialTitle, 18) + '，忠' + Math.round(ch.loyalty) + '）';
     });
     var choice = await complete('选一名最需勉励的大臣，只答编号。', options.join('；'),
-      2, 4500, 2);
+      2, 4500, 2, null, false, config);
     if (!/^[12]$/.test(choice)) return null;
     var selected = candidates[Number(choice) - 1];
     if (root.GM !== world || world.turn !== turn || !selected || selected.dead || selected.alive === false || !world.chars.includes(selected) ||
@@ -216,7 +277,7 @@
     return result.ok && !result.skipped ? { name: selected.name, delta: result.delta } : null;
   }
 
-  TM.localInference = { available: available, canUseCloud: canUseCloud,
+  TM.localInference = { profile:profile, select:select, available: available, canUseCloud: canUseCloud,
     cancelAll:cancelAll, cancelDialogue:function () {cancel(true);},
     reply: reply, useForDialogue: useForDialogue, council: council };
 })(window);

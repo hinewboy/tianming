@@ -2208,7 +2208,7 @@ function _wdRenderHistory(name, ch) {
       _sysD.textContent = String(msg.content || '');
       chat.appendChild(_sysD);
     } else {
-      _wdAppendNpcBubble(chat, name, ch, msg.content, msg.loyaltyDelta, msg.suggestions, msg.toneEffect);
+      _wdAppendNpcBubble(chat, name, ch, msg.content, msg.loyaltyDelta, msg.suggestions, msg.toneEffect, msg);
     }
   });
 
@@ -2250,7 +2250,14 @@ function _wdReplyExtrasHtml(suggestions, toneEffect) {
   }
   return html;
 }
-function _wdAppendNpcBubble(chat, name, ch, text, loyaltyDelta, suggestions, toneEffect) {
+function _wdInferenceLabel(entry) {
+  if (!entry || !['local-model','cloud-model'].includes(entry.source)) return '';
+  var name = entry.source === 'local-model' ? '本地' : '云端';
+  if (['极致','高级','中等','低档','保守'].includes(entry.profile)) name += ' · ' + entry.profile;
+  if (Number.isFinite(entry.elapsedMs)) name += ' · ' + (entry.elapsedMs / 1000).toFixed(1) + ' 秒';
+  return ' · ' + name;
+}
+function _wdAppendNpcBubble(chat, name, ch, text, loyaltyDelta, suggestions, toneEffect, entry) {
   var div = document.createElement('div');
   div.className = 'wendui-msg wendui-npc';
   var deltaTag = '';
@@ -2259,7 +2266,7 @@ function _wdAppendNpcBubble(chat, name, ch, text, loyaltyDelta, suggestions, ton
   else if (loyaltyDelta && loyaltyDelta < 0) deltaTag = ' <span style="color:var(--red);font-size:0.7rem;">忠' + _lF(loyaltyDelta) + '</span>';
   var _portrait = ch && ch.portrait ? '<img src="'+escHtml(ch.portrait)+'" loading="lazy" decoding="async" style="width:28px;height:28px;object-fit:cover;border-radius:50%;flex-shrink:0;">' : '';
   var _ts = (typeof _wdShichen === 'function') ? _wdShichen(chat.children.length) : '';
-  div.innerHTML = _portrait + '<div style="flex:1;min-width:0;"><div class="wendui-npc-name">' + escHtml(name) + deltaTag + '</div>'
+  div.innerHTML = _portrait + '<div style="flex:1;min-width:0;"><div class="wendui-npc-name">' + escHtml(name) + _wdInferenceLabel(entry) + deltaTag + '</div>'
     + '<div class="wendui-npc-bubble wd-selectable">' + escHtml(text) + '<span class="wd-ts">' + _ts + '</span></div>'
     + _wdReplyExtrasHtml(suggestions, toneEffect) + '</div>';
   chat.appendChild(div);
@@ -2426,7 +2433,7 @@ async function sendWendui(){
     chat.scrollTop = chat.scrollHeight;
 
     try{
-      var rawReply;
+      var rawReply, replyStartedAt = Date.now();
       if (localDialogue) {
         var localWorld = GM, localTurn = GM.turn, localEpoch = _wdTargetEpoch;
         var latestChronicle = (GM.shijiHistory || []).slice(-1)[0];
@@ -2634,7 +2641,9 @@ async function sendWendui(){
         if (_wenduiMode === 'cedui' && typeof window !== 'undefined' && window._kjpCurrentCeduiDigest) {
           _wdEntry.ceduiParadigmDigest = window._kjpCurrentCeduiDigest;
         }
-        if (localDialogue) _wdEntry.source = 'local-model';
+        _wdEntry.source = localDialogue ? 'local-model' : 'cloud-model';
+        _wdEntry.elapsedMs = Math.max(0, Date.now() - replyStartedAt);
+        if (localDialogue) _wdEntry.profile = localReply.profile;
         GM.wenduiHistory[name].push(_wdFlagVitalConflict(_wdEntry));
         // 性能·2026-06-10·写入端封顶:单人 400 条(AI 上下文只用 slice(-10)·UI 只渲最近 60·起居注/纪事另有完整留痕)·防长局单人史无界膨胀存档
         if (GM.wenduiHistory[name].length > 400) GM.wenduiHistory[name] = GM.wenduiHistory[name].slice(-400);
@@ -2688,7 +2697,7 @@ async function sendWendui(){
             });
             _sugHtml += '</div>';
           }
-          sd.innerHTML = '<div style="flex:1;min-width:0;"><div class="wendui-npc-name">' + escHtml(name) + (localDialogue ? ' · 本地推理' : '') + deltaTag + '</div>'
+          sd.innerHTML = '<div style="flex:1;min-width:0;"><div class="wendui-npc-name">' + escHtml(name) + _wdInferenceLabel(_wdEntry) + deltaTag + '</div>'
             + '<div class="wendui-npc-bubble wd-selectable">' + escHtml(replyText) + '</div>' + _toneHtml + _sugHtml + '</div>';
         }
         chat.scrollTop = chat.scrollHeight;

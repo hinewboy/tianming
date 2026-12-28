@@ -54,6 +54,21 @@ async function test() {
   assert.equal(await model.reply(input), null);
   response = '无效';
   assert.equal(await model.reply(input), null);
-  console.log('local dialogue bridge passed');
+  let pref='unknown', calls=0, changes=0;
+  window.localStorage={getItem:()=>pref,setItem:(key,value)=>{pref=value;}};
+  assert.equal(model.profile().id,'medium');
+  assert.throws(()=>model.select('typo'),RangeError);
+  window.GM={turn:1,chars:[{name:'甲',officialTitle:'侍郎',loyalty:40}]};
+  window._tmIsPlayerFactionCharLoose=()=>true;
+  window.adjustCharacterLoyalty=()=>{changes++;return {ok:true,delta:1};};
+  bridge.complete=async req=>{calls++;return {mode:req.mode,text:'1'};};
+  model.select('safe');
+  assert.equal(await model.council(window.GM,''),null);
+  assert.equal(calls,0);
+  model.select('medium');
+  assert.equal((await model.council(window.GM,'')).delta,1);
+  assert.equal(calls,1);
+  assert.equal(changes,1);
+  console.log('local dialogue bridge and background policy passed');
 }
 test().catch(error => { console.error(error); process.exitCode = 1; });

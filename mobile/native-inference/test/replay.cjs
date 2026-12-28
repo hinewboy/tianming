@@ -47,17 +47,17 @@ const server = http.createServer((req, res) => {
   try {
     const context = await browser.newContext({...devices['Pixel 7'],serviceWorkers:'block'});
     let stage='boot';
-    await context.exposeFunction('runJNI', async ({mode,limit,budgetMs,prompt}) => {
+    await context.exposeFunction('runJNI', async ({mode,limit,budgetMs,prompt,context=2048,thinking=64}) => {
       if(!model) {
         report.model.push({stage,mode,rejected:true});
         throw Error('W01 model unavailable');
       }
       const t=Date.now();
-      model.stdin.write([mode,limit,budgetMs,Buffer.from(prompt).toString('base64')].join(' ')+'\n');
+      model.stdin.write([mode,limit,budgetMs,Buffer.from(prompt).toString('base64'),context,thinking].join(' ')+'\n');
       const line=await replies.next();
       assert.match(line.value||'',/^result:/);
       const text=Buffer.from(line.value.slice(7),'base64').toString();
-      report.model.push({stage,mode,ms:Date.now()-t,chars:text.length});
+      report.model.push({stage,mode,context,thinking,limit,budgetMs,ms:Date.now()-t,chars:text.length});
       return {mode,text};
     });
     await context.exposeFunction('recordNative', (site,frames)=>{
@@ -189,10 +189,21 @@ const server = http.createServer((req, res) => {
       const then=performance.now();
       await sendWendui();
       const row=GM.wenduiHistory[ch.name].at(-1);
-      return {ms:Math.round(performance.now()-then),source:row.source||row.role,chars:row.content.length,name:ch.name};
+      return {ms:Math.round(performance.now()-then),source:row.source||row.role,chars:row.content.length,name:ch.name,
+        profile:row.profile,elapsedMs:row.elapsedMs,
+        labelled:Array.from(document.querySelectorAll('.wendui-npc-name')).some(x=>/本地 · 中等 · [0-9.]+ 秒/.test(x.textContent)),
+        unlocked:!document.getElementById('wd-send-btn')?.disabled && !_wenduiSending};
     });
     const {name,...meta}=dialogue;
     report.dialogue=meta;
+    if (process.env.R1_PACKAGE==='1') {
+      assert.ok(meta.unlocked);
+      if(variant==='normal'){
+        assert.ok(meta.labelled && meta.elapsedMs>0 && meta.profile==='中等');
+        const q=report.model.find(x=>x.stage==='dialogue');
+        assert.ok(q.context===2048 && q.thinking===0 && q.limit===96);
+      }
+    }
     if (process.env.REQUIRE_ZERO_EGRESS==='1') {
       assert.ok(await page.evaluate(()=>window.TMNetwork?.offlineOnly()));
       if (variant==='fault') assert.equal(await page.locator('.wd-local-notice').count(),1);

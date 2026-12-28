@@ -33,16 +33,18 @@ std::string readBytes(JNIEnv *env, jbyteArray bytes) {
     return text;
 }
 
-std::string generate(const std::string &prompt, int limit, int threads, int budgetMs, int mode) {
+std::string generate(const std::string &prompt, int limit, int threads, int budgetMs, int mode, int context, int thinking) {
     if (!model) return {};
     const auto *vocab = llama_model_get_vocab(model.get());
-    std::vector<llama_token> tokens(3072);
+    std::vector<llama_token> tokens(context);
     const int count = llama_tokenize(vocab, prompt.data(), prompt.size(), tokens.data(), tokens.size(), false, true);
-    if (count <= 0) return {};
+    // Reserve space for the action prefix, thinking delimiter and spoken answer.
+    const int needed = count + limit + (mode == 3 ? thinking : 0) + 16;
+    if (count <= 0 || needed > context) return {};
     const auto started = Clock::now();
     auto deadline = started + std::chrono::milliseconds(budgetMs);
     auto params = llama_context_default_params();
-    params.n_ctx = std::max(512, count + limit + (mode == 3 ? 144 : 0));
+    params.n_ctx = std::max(512, needed);
     params.n_batch = std::max(count, 512);
     params.n_ubatch = 128;
     params.n_threads = params.n_threads_batch = threads;
@@ -62,10 +64,10 @@ std::string generate(const std::string &prompt, int limit, int threads, int budg
     if (mode == 3) {
         // Keep deliberation in the KV cache only. Reserve time for the spoken response.
         sampling();
-        const auto cutoff = started + std::chrono::seconds(12);
+        const auto cutoff = started + std::chrono::seconds(std::max(6, thinking / 8));
         llama_token end;
         if (llama_tokenize(vocab, "</think>", 8, &end, 1, false, true) != 1) return {};
-        for (int i = 0; i < 128 && Clock::now() < cutoff; ++i) {
+        for (int i = 0; i < thinking && !expired(&deadline) && Clock::now() < cutoff; ++i) {
             auto t = llama_sampler_sample(sampler.get(), ctx.get(), -1);
             if (t == end || llama_vocab_is_eog(vocab, t)) break;
             if (llama_decode(ctx.get(), llama_batch_get_one(&t, 1))) return {};
@@ -147,10 +149,11 @@ Java_com_tianming_history_LocalInferencePlugin_loadModel(JNIEnv *env, jclass, jb
 }
 
 extern "C" JNIEXPORT jbyteArray JNICALL
-Java_com_tianming_history_LocalInferencePlugin_generate(JNIEnv *env, jclass, jbyteArray prompt, jint limit, jint threads, jint budget, jint mode) {
+Java_com_tianming_history_LocalInferencePlugin_generate(JNIEnv *env, jclass, jbyteArray prompt, jint limit, jint threads, jint budget, jint mode, jint context, jint thinking) {
     publish({});
     const auto output = generate(readBytes(env, prompt), std::clamp<int>(limit, 1, 384),
-                                 std::clamp<int>(threads, 1, 4), std::clamp<int>(budget, 500, 180000), mode);
+                                 std::clamp<int>(threads, 1, 4), std::clamp<int>(budget, 500, 180000), mode,
+                                 std::clamp<int>(context, 768, 4096), std::clamp<int>(thinking, 0, 256));
     publish({});
     auto bytes = env->NewByteArray(output.size());
     if (bytes) env->SetByteArrayRegion(bytes, 0, output.size(), reinterpret_cast<const jbyte *>(output.data()));

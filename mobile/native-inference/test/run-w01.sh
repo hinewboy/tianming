@@ -23,7 +23,7 @@ if [[ ${W02_OVERLAY:-0} == 1 ]]; then
 fi
 status=0
 for profile in empty saved; do
-  if [[ ${W02_OVERLAY:-0} == 1 ]]; then
+  if [[ ${REQUIRE_ZERO_EGRESS:-0} == 1 ]]; then
     export START_ONLINE=0
     if [[ $profile == saved ]]; then export START_ONLINE=1; fi
   fi
