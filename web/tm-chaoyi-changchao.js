@@ -163,6 +163,15 @@ function stanceLbl(s) {
 // ═══════════════════════════════════════════════
 async function onPlayerSpeak(text) {
   if (!text) return;
+  if (_cyUseLocal() && !state.done && ['detail','debate','announce'].includes(state.phase)) {
+    const item = AGENDA[state.currentIdx];
+    if (!item || item._settled) return;
+    // Questions like 是否可行 must never be interpreted as a veto.
+    if (state.phase === 'announce' && /^(奏来|讲来|说|奏闻|免议|留中)[。！]?$/.test(text)) return onSpeakAnnounce(text);
+    if (state.phase !== 'announce' && /^(准奏|准|可|驳奏|驳|不准|否|留中|下廷议)[。！]?$/.test(text))
+      return doAction(parseDetailKeyword(text));
+    return _ccLocalAsk(item,text);
+  }
   // 弹层关闭
   document.querySelectorAll('.cy-popover.show').forEach(p => p.classList.remove('show'));
   const jp = document.querySelector('.cy-popover.jinkou'); if (jp) jp.remove();
@@ -245,6 +254,7 @@ function parseDetailKeyword(text) {
 }
 
 async function npcRespondToPlayer(playerText, count) {
+  if (_cyUseLocal()) return _ccLocalAsk(AGENDA[state.currentIdx],playerText,true);
   const item = AGENDA[state.currentIdx];
   const intent = inferPlayerIntent(playerText);
   const mentioned = findMentionedChars(playerText);
@@ -1951,6 +1961,8 @@ async function runOpening() {
 }
 
 async function runNextItem() {
+  _ccLocalCancel();
+  state._lastNpcSpeaker = '';
   try { _cc3_renderAgendaList(); } catch(_) {}
   console.log('[cc3] runNextItem·idx=' + state.currentIdx + '·AGENDA.length=' + AGENDA.length);
   if (state.currentIdx >= AGENDA.length) {
@@ -2102,6 +2114,8 @@ function classifyForStrict(reactor) {
 
 async function runDetail() {
   const item = AGENDA[state.currentIdx];
+  const epoch = state._ccEpoch;
+  state.debateRound = 0;
   state.phase = 'detail';
   state._strictQueue = null;  // 每条议程开始重置
   const strict = isStrictCourt();
@@ -2147,8 +2161,10 @@ async function runDetail() {
       await delay(380);
       for (const r of directs) {
         // AI 流式·读其档案/记忆/派系决定立场和台词
+        if (epoch !== state._ccEpoch) return;
         await _cc3_streamReactBubble(r, item, 'self');
         await delay(280);
+        if (epoch !== state._ccEpoch) return;
         if (state.pendingPlayerInput) {
           const t = state.pendingPlayerInput; state.pendingPlayerInput = null;
           addBubble({ kind: 'player', text: t });
@@ -2167,14 +2183,18 @@ async function runDetail() {
 // 请奏队列：让 X 单独发言
 async function letStrictSpeaker(idx) {
   document.querySelectorAll('.cy-popover.show').forEach(p => p.classList.remove('show'));
+  const epoch = state._ccEpoch;
   const queue = state._strictQueue || [];
   const q = queue[idx];
   if (!q || q.used) return;
   q.used = true;
   addBubble({ kind: 'system', text: '（陛下示意 ' + q.name + ' 言之。）' });
   await delay(280);
-  addBubble({ name: q.name, stance: q.stance, text: q.line });
+  if (epoch !== state._ccEpoch) return;
+  if (_cyUseLocal()) await _ccLocalSpeak(AGENDA[state.currentIdx],q.name,'',q,'summon');
+  else addBubble({name:q.name,stance:q.stance,text:q.line});
   await delay(450);
+  if (epoch !== state._ccEpoch) return;
   // 玩家在 NPC 发言后可能即说·若已说则消化
   if (state.pendingPlayerInput) {
     const t = state.pendingPlayerInput; state.pendingPlayerInput = null;
@@ -2188,15 +2208,19 @@ async function letStrictSpeaker(idx) {
 // 请奏队列：一并准予全数
 async function letAllStrictSpeakers() {
   document.querySelectorAll('.cy-popover.show').forEach(p => p.classList.remove('show'));
+  const epoch = state._ccEpoch;
   const queue = state._strictQueue || [];
   if (queue.filter(q => !q.used).length === 0) return;
   addBubble({ kind: 'system', text: '（陛下挥袖：诸卿但言之。）' });
   await delay(320);
   for (const q of queue) {
+    if (epoch !== state._ccEpoch) return;
     if (q.used) continue;
     q.used = true;
-    addBubble({ name: q.name, stance: q.stance, text: q.line });
+    if (_cyUseLocal()) await _ccLocalSpeak(AGENDA[state.currentIdx],q.name,'',q,'summon');
+    else addBubble({name:q.name,stance:q.stance,text:q.line});
     await delay(480);
+    if (epoch !== state._ccEpoch) return;
     maybeAmbient(0.18);
   }
   showDetailActions();
@@ -2234,6 +2258,7 @@ function showDetailActions() {
     `;
   }
   setActions(`
+    ${_ccLocalButtons()}
     <button class="cy-btn primary" onclick="doAction('approve')">准 奏</button>
     <button class="cy-btn danger" onclick="doAction('reject')">驳 奏</button>
     <button class="cy-btn" onclick="doAction('hold')">留 中</button>
@@ -2259,6 +2284,7 @@ function toggleMorePopover() {
 
 async function doAction(action, extra) {
   const item = AGENDA[state.currentIdx];
+  if (!item || item._settled) return;
   // 如有议论高争议 + 玩家直接决断（非议论后），则进议论
   if ((action === 'approve' || action === 'reject') && item.controversial > 5 && state.phase !== 'debate' && item.debate && item.debate.length > 0) {
     return runDebate();
@@ -2266,8 +2292,14 @@ async function doAction(action, extra) {
   return finalizeAction(action, extra);
 }
 
-async function finalizeAction(action, extra) {
+async function finalizeAction(action, extra, resolved) {
   const item = AGENDA[state.currentIdx];
+  if (!item || item._settled) return;
+  if (action === 'probe' && _cyUseLocal()) return _ccLocalAsk(item,extra || '请详陈此事。');
+  item._settled = true;
+  _ccLocalCancel();
+  const epoch = state._ccEpoch;
+  setActions('');
   const labels = {
     approve: '准奏', reject: '驳奏', hold: '留中',
     refer: '发部议', escalate: '下廷议', modify: '改批',
@@ -2290,10 +2322,18 @@ async function finalizeAction(action, extra) {
   else if (action === 'decree') pTxt = (extra && extra.text) ? ('（当庭宣旨）' + extra.text) : '（当庭宣旨）';
   addBubble({ kind: 'player', text: pTxt });
   await delay(300);
+  if (epoch !== state._ccEpoch) return;
+
+  // Resolve objections before creating a decree, not after applying its effects.
+  if (!resolved && (action === 'approve' || action === 'reject') &&
+      item.controversial >= 7 && Math.random() < 0.45) {
+    if (await runDissentFlow(action, item) === 'wait' || epoch !== state._ccEpoch) return;
+  }
 
   // ─── NPC 连锁反应（按动作 + 立场层级触发） ───
   await runActionReactions(action, item, extra);
   await delay(400);
+  if (epoch !== state._ccEpoch) return;
 
   // ─── P0 GM 状态写入·v3 决议真持久化 ───
   _cc3_writeActionToGM(action, item, extra, label);
@@ -2305,16 +2345,11 @@ async function finalizeAction(action, extra) {
   try { _cc3_writeNextItemEmperorIntent(action, extra, item); }
   catch (intentErr) { console.warn('[cc3·tier2] emperor intent 写入失败·跳过·', intentErr && intentErr.message); }
 
-  // ─── 抗辩触发判定（高争议·准/驳 后 30%）───
-  if ((action === 'approve' || action === 'reject') && item.controversial >= 7 && Math.random() < 0.45) {
-    const handled = await runDissentFlow(action, item);
-    if (handled === 'wait') return; // 抗辩流程接管·稍后由 resolveDissent 推进
-  }
-
   state.decisions.push({ idx: state.currentIdx, action, item, label, extra });
   state.currentIdx++;
   updateProgress();
   await delay(300);
+  if (epoch !== state._ccEpoch) return;
   return runNextItem();
 }
 
@@ -2530,6 +2565,10 @@ function _cc3_writeActionToGM(action, item, extra, label) {
 // 议论阶段
 async function runDebate() {
   const item = AGENDA[state.currentIdx];
+  if (!item || item._settled) return;
+  _ccLocalCancel();
+  setActions('');
+  const epoch = state._ccEpoch;
   state.phase = 'debate';
   state.debateRound = 1;
   setPhase('【议 论】 第 1 轮', '百官辩难 · 陛下可即说');
@@ -2543,10 +2582,13 @@ async function runDebate() {
   main1.appendChild(div1);
   main1.scrollTop = main1.scrollHeight;
   await delay(400);
+    if (epoch !== state._ccEpoch) return;
   for (const npc of (item.debate || [])) {
     // AI 流式生成立场+台词·读其档案与他臣已表态
+    if (epoch !== state._ccEpoch) return;
     await _cc3_streamReactBubble(npc, item, 'debate');
     await delay(280);
+    if (epoch !== state._ccEpoch) return;
     // 玩家若已在间隙说过·让一名 NPC 立场化回应玩家（走完整 streaming 路径）
     if (state.pendingPlayerInput) {
       const t = state.pendingPlayerInput; state.pendingPlayerInput = null;
@@ -2564,6 +2606,7 @@ function showDebateActions() {
     ? '<button class="cy-btn danger" onclick="calmChaos()">🔔 鸣磬肃静</button>'
     : '';
   setActions(`
+    ${_ccLocalButtons()}
     ${calmBtn}
     <button class="cy-btn primary" onclick="doAction('approve')">准 奏</button>
     <button class="cy-btn danger" onclick="doAction('reject')">驳 奏</button>

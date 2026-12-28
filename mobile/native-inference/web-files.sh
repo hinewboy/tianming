@@ -1,5 +1,6 @@
 # Shared by the APK packager and browser overlay tests.
 web_files=(
+  tm-chaoyi-changchao.js tm-chaoyi-changchao-adapter.js tm-chaoyi-changchao-flows.js
   tm-chaoyi.js tm-chaoyi-tinyi.js tm-chaoyi-yuqian.js tm-tinyi-v3.js
   tm-network-policy.js tm-ai-infra.js tm-ai-infra-retry.js tm-border-invasion.js
   tm-capacitor-boot.js tm-changelog.js tm-char-arcs.js tm-keju-school-network.js

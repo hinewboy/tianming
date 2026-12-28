@@ -398,6 +398,9 @@
     } else if (!policy && /休沐|闲暇|平日/.test(current)) {
       style += '直接说自己的爱好。';
     }
+    if (!policy && /饭|早膳|早食|午膳|晚膳/.test(current)) style += '说一顿饭即可，时辰与餐次须一致。';
+    if (policy && !deep) style += '两句为宜，给出具体行动和依据。';
+    if (history && /风险/.test(current)) style += '指明上策的一项弊端和补救办法。';
     var answer = await complete(
       (period ? '时在' + period + '。' : '') + '你是' + identity + '，' + speaker.role + '，自称' + speaker.self + '。' + style +
       (policy && speaker.self === '臣' ? '只议本职，调动他人须请旨。' : '') +
@@ -442,7 +445,7 @@
     if (own) context += '上次你说：' + snippet(own.line, 48) + '。';
     if (prior) context += '同议者' + snippet(prior.name, 16) + '说：' + snippet(prior.line, 56) + '。';
     var task = question ? '先直接回应皇帝追问。' : prior ? '指出前议的不足或补充不同办法。' : '先说主张，再给理由。';
-    var system = (req.private ? '御前密议。' : req.kind === 'yuqian' ? '御前会议。' : '廷议。') +
+    var system = (req.private ? '御前密议。' : req.kind === 'yuqian' ? '御前会议。' : req.kind === 'changchao' ? '常朝奏对。' : '廷议。') +
       '你是' + title + snippet(person.name,16) + '，' + snippet(person.personality,16) +
       '。' + (role.angle || role.role) + '。' + task +
       '紧扣本职，限两句共六十字，不能代君下令，不编数字、军报。只输出一次编号|台词，0中立1全案支持2反对3部分同意或折中。';

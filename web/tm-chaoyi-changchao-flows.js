@@ -7,6 +7,7 @@
  * ═══════════════════════════════════════════════════════════════════════ */
 // ═══ 抗辩面板 ═══
 async function runDissentFlow(action, item) {
+  const epoch = state._ccEpoch;
   // 选定抗辩者：决断的反方
   const targetStance = (action === 'approve') ? 'oppose' : 'support';
   const candidates = collectByStance(item, targetStance, 1, item.presenter);
@@ -21,6 +22,7 @@ async function runDissentFlow(action, item) {
   main.scrollTop = main.scrollHeight;
   await delay(420);
 
+  if (epoch !== state._ccEpoch) return false;
   const argLines = action === 'approve' ? [
     '陛下！臣 ' + dissenter + ' 不敢苟同 · 此事关乎大体 · 若如此行 · 后必致祸 · 望陛下三思！',
     '陛下圣意虽明 · 然臣以为此举有未周之处 · 容臣冒死再陈！',
@@ -30,9 +32,12 @@ async function runDissentFlow(action, item) {
     '陛下！此驳臣实不敢领旨 · 容臣再陈一二！',
     '陛下！臣等所奏 · 实非妄言 · 望陛下听臣抗辩！'
   ];
-  addBubble({ name: dissenter, stance: targetStance, text: argLines[Math.floor(Math.random() * argLines.length)] });
+  if (_cyUseLocal()) {
+    addBubble({kind:'system',text:escHtml(dissenter)+' 对此裁决有异议，可听其陈述。'});
+  } else addBubble({ name: dissenter, stance: targetStance, text: argLines[Math.floor(Math.random() * argLines.length)] });
   await delay(500);
 
+  if (epoch !== state._ccEpoch) return false;
   state._dissentItem = item;
   state._dissentAction = action;
   state._dissentTarget = dissenter;
@@ -48,12 +53,19 @@ window.resolveDissent = async function(choice) {
   const dissenter = state._dissentTarget;
   const item = state._dissentItem;
   const action = state._dissentAction;
+  if (!item || item !== AGENDA[state.currentIdx] || state._resolving) return;
+  state._resolving = true;
+  setActions('');
 
   if (choice === 'listen') {
     addBubble({ kind: 'player', text: '卿但言之 · 朕听。' });
     await delay(380);
-    addBubble({ name: dissenter, stance: 'oppose', text: '臣以为：此举不合祖制 · 又伤民生。「' + (item.title) + '」一事 · 若不慎议 · 后必有祸。臣愿以言官身份冒死再请陛下察之。' });
+    if (_cyUseLocal()) {
+      await _ccLocalSpeak(item,dissenter,'朕拟'+(action==='approve'?'准奏':'驳回')+'，请具体说明你反对此裁决的理由。',null,'dissent');
+    } else addBubble({ name: dissenter, stance: 'oppose', text: '臣以为：此举不合祖制 · 又伤民生。「' + (item.title) + '」一事 · 若不慎议 · 后必有祸。臣愿以言官身份冒死再请陛下察之。' });
     await delay(600);
+    if (item !== state._dissentItem) return;
+    state._resolving = false;
     setActions(`
       <button class="cy-btn primary" onclick="resolveDissentFinal('accept')">📝 从其议</button>
       <button class="cy-btn" onclick="resolveDissentFinal('hold_orig')">🛡️ 朕意已决</button>
@@ -80,6 +92,9 @@ window.resolveDissentFinal = async function(choice) {
   const dissenter = state._dissentTarget;
   const item = state._dissentItem;
   const action = state._dissentAction;
+  if (!item || item !== AGENDA[state.currentIdx] || state._resolving) return;
+  state._resolving = true;
+  setActions('');
 
   if (choice === 'accept') {
     addBubble({ kind: 'player', text: '卿言有理 · 朕从之。' });
@@ -92,23 +107,19 @@ window.resolveDissentFinal = async function(choice) {
     addBubble({ name: dissenter, stance: 'oppose', text: '陛下······臣无言。（伏首良久 · 泪下沾襟。）' });
     addBubble({ kind: 'system', sysKind: 'warn', text: '（' + dissenter + ' 心灰意冷 · loyalty -3 · 言路阻塞 -1）' });
   }
-  await finishDissent();
+  await finishDissent(choice === 'accept');
 };
 
-async function finishDissent() {
-  // 完成抗辩·继续主流程到下一议程
-  state._dissentItem = null;
-  state._dissentTarget = null;
-  state._dissentAction = null;
-  await delay(380);
-  state.decisions.push({ idx: state.currentIdx, action: 'approve', item: AGENDA[state.currentIdx], label: '准奏（含抗辩）' });
-  state.currentIdx++;
-  updateProgress();
-  await delay(300);
-  return runNextItem();
+async function finishDissent(reverse) {
+  const item = state._dissentItem;
+  if (!item || item !== AGENDA[state.currentIdx] || !_cc3_panelAlive()) return;
+  const original = state._dissentAction;
+  state._dissentItem = state._dissentTarget = state._dissentAction = null;
+  state._resolving = false;
+  item._settled = false;
+  return finalizeAction(reverse ? (original === 'approve' ? 'reject' : 'approve') : original, null, true);
 }
 
-// ═══ 喧哗 / 鸣磬肃静 ═══
 async function maybeFireChaos(item) {
   if (state._chaosFired) return false;
   if (state.debateRound < 2) return false;
@@ -143,15 +154,18 @@ async function anotherDebateRound() {
   mainR.appendChild(divR);
   mainR.scrollTop = mainR.scrollHeight;
   const item = AGENDA[state.currentIdx];
+  const epoch = state._ccEpoch;
   // 优先用预写 debate2（真新内容）·没有就回退到原数组首尾互换
   const round = item.debate2 || (item.debate || []).slice().reverse().slice(0, 3).map(d => ({
     name: d.name, stance: d.stance,
     line: '臣之意已具于前 · 伏惟圣裁。' + (d.stance === 'oppose' ? '不可不察。' : '不必再争。')
   }));
   for (const npc of round) {
+    if (epoch !== state._ccEpoch) return;
     // AI 流式·二轮要"承上启下/折中/进展"·读他臣已有立场
     await _cc3_streamReactBubble(npc, item, 'debate2');
     await delay(280);
+    if (epoch !== state._ccEpoch) return;
     if (state.pendingPlayerInput) {
       const t = state.pendingPlayerInput; state.pendingPlayerInput = null;
       addBubble({ kind: 'player', text: t });
@@ -167,6 +181,9 @@ async function anotherDebateRound() {
 
 // 收尾
 async function runClosing() {
+  if (state.done || state.phase === 'closing') return;
+  _ccLocalCancel();
+  const epoch = state._ccEpoch;
   state.phase = 'closing';
   // 清阶段标签状态
   const tag = $('cy-phase-tag'); tag.classList.remove('strict', 'urgent');
@@ -179,6 +196,7 @@ async function runClosing() {
   await delay(700);
   // 退朝鸣鞭（视觉化）
   const main = $('cy-stage-main');
+  if (!main || epoch !== state._ccEpoch) return;
   const bell = document.createElement('div');
   bell.className = 'bell-ring';
   bell.innerHTML = '<span style="font-size:22px;">铮</span><span style="font-size:22px;">铮</span>';
@@ -187,6 +205,7 @@ async function runClosing() {
   await delay(1400);
   addBubble({ kind: 'system', sysKind: 'ceremony', text: '〔 鸣 鞭 · 卷 帘 退 朝 〕' });
   await delay(700);
+  if (epoch !== state._ccEpoch) return;
   state.done = true;
   // P0 C6·朝会决议持久化到 GM._courtRecords
   _cc3_persistCourtRecord();
@@ -202,6 +221,8 @@ async function runClosing() {
  */
 function _cc3_persistCourtRecord() {
   if (typeof GM === 'undefined') return;
+  if (state._ccRecorded) return;
+  state._ccRecorded = true;
   if (!GM._courtRecords) GM._courtRecords = [];
   const turn = GM.turn || 0;
   const isPostTurn = (typeof state !== 'undefined' && state._isPostTurn != null)
@@ -215,6 +236,7 @@ function _cc3_persistCourtRecord() {
     arr.forEach(function(r) {
       if (!r || !r.name || !r.line) return;
       // 后写覆盖前写·debate2 优先·体现立场演化最终态
+      if (_cyUseLocal() && !r._aiGen) return;
       stances[r.name] = { stance: r.stance || 'neutral', brief: String(r.line).slice(0, 80) };
     });
   };
@@ -225,7 +247,7 @@ function _cc3_persistCourtRecord() {
   });
   // 从 transcript 补足（玩家应答中 NPC 也表过态）
   (state._transcript || []).forEach(function(t) {
-    if (t.role === 'npc' && t.speaker && !stances[t.speaker]) {
+    if (t.role === 'npc' && t.speaker && (t.source === 'local-model' || !stances[t.speaker])) {
       stances[t.speaker] = { stance: t.stance || 'neutral', brief: String(t.text).slice(0, 80) };
     }
   });
@@ -253,7 +275,7 @@ function _cc3_persistCourtRecord() {
   const transcript = (state._transcript || [])
     .filter(t => t.role === 'player' || t.role === 'npc')
     .slice(-60)
-    .map(t => ({ role: t.role, speaker: t.speaker, text: t.text, stance: t.stance || '', agendaIdx: t.agendaIdx }));
+    .map(t => ({role:t.role,speaker:t.speaker,text:t.text,stance:t.stance,agendaIdx:t.agendaIdx,source:t.source,actorId:t.actorId}));
 
   const record = {
     turn: turn,
@@ -719,6 +741,14 @@ function doJinkou(kind) {
 function collectByStance(item, targetStance, maxCount, exclude) {
   const result = []; const seen = new Set();
   if (exclude) seen.add(exclude);
+  if (_cyUseLocal()) {
+    for (const reply of (item._localReplies || []).slice().reverse()) {
+      if (seen.has(reply.name)) continue;
+      seen.add(reply.name);
+      if (reply.stance === stanceLbl(targetStance) && CHARS[reply.name] && !CHARS[reply.name].absent) result.push(reply.name);
+    }
+    return result.slice(0,maxCount);
+  }
   // 优先取 debate（有显式立场）
   (item.debate || []).forEach(d => {
     if (d.stance === targetStance && !seen.has(d.name) && CHARS[d.name] && !CHARS[d.name].absent) {
@@ -1092,6 +1122,7 @@ async function runDecreeFlow(extra) {
 
 /** v3 朝议入口·暂供 console 测试·后续接 _cy_pickMode */
 async function _cc3_open(opts) {
+  if (_cc3_panelAlive()) return;
   opts = opts || {};
   var explicitPostTurn = null;
   if (Object.prototype.hasOwnProperty.call(opts, 'isPostTurn')) explicitPostTurn = !!opts.isPostTurn;
@@ -1119,6 +1150,14 @@ async function _cc3_open(opts) {
   state._openSource = opts.source || (state._isPostTurn ? 'post-turn' : 'in-turn');
   state.mode = state._isPostTurn ? 'shuochao' : 'changchao';
   console.log('[cc3] _cc3_open·进入·朔朝=' + state._isPostTurn + '·mode=' + state.mode);
+  _ccLocalCancel();
+  const epoch = state._ccEpoch;
+  state._resolving = false;
+  state._dissentItem = null;
+  state._ccRecorded = false;
+  state._transcript = [];
+  state._lastNpcSpeaker = '';
+  state._strictQueue = null;
 
   // 创建 v3 modal
   _cc3_createModal();
@@ -1132,6 +1171,7 @@ async function _cc3_open(opts) {
   try {
     console.log('[cc3] _cc3_open·开始 buildAgenda');
     const items = await _cc3_buildAgendaFromGM();
+    if (epoch !== state._ccEpoch) return;
     AGENDA.length = 0;
     items.forEach(it => AGENDA.push(it));
     console.log('[cc3] _cc3_open·议程已载入·共 ' + AGENDA.length + ' 条', AGENDA);
@@ -1324,10 +1364,12 @@ function _cc3_createModal() {
   if (exitBtn) exitBtn.onclick = _cc3_close;
   const intBtn = document.getElementById('cy-interrupt-btn');
   if (intBtn) intBtn.onclick = function() {
+    _ccLocalInterrupt();
     if (typeof addBubble === 'function') addBubble({ kind: 'system', text: '（陛下拊案 · 群臣噤声。）' });
   };
   const intInp = document.getElementById('cy-interrupt-input');
   if (intInp) intInp.onclick = function() {
+    _ccLocalInterrupt();
     if (typeof addBubble === 'function') addBubble({ kind: 'system', text: '（陛下拊案 · 群臣噤声。）' });
   };
   const jkBtn = document.getElementById('cy-jinkou-btn');
@@ -1350,6 +1392,9 @@ function _cc3_createModal() {
 
 /** 关闭 v3 modal */
 function _cc3_close() {
+  state._dissentItem = null;
+  _ccLocalCancel();
+  if (!_cc3_panelAlive()) return;
   // 退朝按钮直接关闭时·若是朔朝(post-turn)且 runClosing 未跑过钩子·此处补触发
   // 保证后续 _onPostTurnCourtEnd 能展示推演 loading / 弹史记
   var _wasPostTurn = false;

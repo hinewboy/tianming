@@ -258,6 +258,7 @@ function _cc3_getPower() {
 
 /** 异步生成议程·走 v2 _cc2_buildAgendaPrompt + v2 callAI tier */
 async function _cc3_buildAgendaFromGM() {
+  if (_cyUseLocal()) return _cc3_fallbackAgenda();
   if (typeof _cc2_buildAgendaPrompt !== "function") {
     console.warn('[cc3·agenda] _cc2_buildAgendaPrompt 未加载·走 fallback');
     return _cc3_fallbackAgenda();
@@ -429,6 +430,7 @@ function _cc3_inferTagsFromText(item) {
 /** 给 AI 生成的议程补 selfReact / debate / debate2 字段（让流程不冷场） */
 function _cc3_enhanceAgendaItem(item) {
   if (!item || typeof item !== "object") return item;
+  if (_cyUseLocal() && item.title === '日常无事' && item.presenter === '内侍') return item;
   // 默认补 detail 字段（v2 用 content·v3 期望 detail）
   if (!item.detail) item.detail = item.content || item.title || "";
   // 默认 controversial / importance
@@ -1148,6 +1150,7 @@ async function _cc3_aiGenReact(name, item, role, onChunk) {
 
 /** 流式渲染 NPC 表态气泡（先空泡·按 chunk 实时吐字·完成后修正立场徽章） */
 async function _cc3_streamReactBubble(npc, item, role) {
+  if (_cyUseLocal()) return _ccLocalSpeak(item, npc.name, '', npc, role);
   const main = $('cy-stage-main');
   // 空泡先入·初始 stance 用 mock 立场（后续 AI 返回时校正）
   const row = addBubble({ name: npc.name, stance: npc.stance || 'neutral', text: '…' });
@@ -1359,3 +1362,108 @@ function _cc3_buildDateLabel(scenario) {
 // ───────────────────────────────────────────
 
 // ═══════════════════════════════════════════════
+
+// One active speaker. Invalidate every continuation when the agenda or panel changes.
+function _ccLocalCancel() {
+  state._ccEpoch = (state._ccEpoch || 0) + 1;
+  state.pendingPlayerInput = null;
+  state._strictQueue = null;
+  const job = state._ccJob;
+  state._ccJob = null;
+  if (job) job.abort();
+}
+
+function _ccLocalInterrupt() {
+  if (!_cyUseLocal() || state.done || !['detail','debate','announce'].includes(state.phase)) return;
+  const item = AGENDA[state.currentIdx];
+  if (state._dissentItem && state._ccJob) {
+    state._ccJob.abort();
+    return;
+  }
+  if (!item || item._settled) return;
+  _ccLocalCancel();
+  if (state.phase === 'detail') showDetailActions();
+  if (state.phase === 'debate') showDebateActions();
+}
+
+function _ccLocalButtons() {
+  if (!_cyUseLocal()) return '';
+  return '<button class="cy-btn" onclick="_ccLocalPrompt(false)">点名追问</button>' +
+    '<button class="cy-btn" onclick="_ccLocalPrompt(true)">请人反驳</button>' +
+    '<button class="cy-btn" onclick="doAction(\'hold\')">结束议题·留中</button>';
+}
+
+function _ccLocalPrompt(rebut) {
+  const item = AGENDA[state.currentIdx];
+  if (!item || item._settled) return;
+  const text = prompt(rebut ? '请哪位大臣反驳前议？可输入姓名与问题。' : '输入大臣姓名和问题，省略姓名则追问上位发言者。');
+  if (text && text.trim()) return _ccLocalAsk(item,text.trim(),false,rebut);
+}
+
+async function _ccLocalAsk(item,text,shown,rebut) {
+  if (!item || item._settled || !_cc3_panelAlive() || state.done) return;
+  const named = findMentionedChars(text).sort((a,b)=>b.length-a.length)[0];
+  const last = state._lastNpcSpeaker;
+  const name = named || (rebut ? Object.keys(CHARS).find(n=>n!==last && !CHARS[n].absent && !_cyCannotAttend(findCharByName(n))) : last || item.presenter);
+  if (!name || !CHARS[name] || CHARS[name].absent || _cyCannotAttend(findCharByName(name))) {
+    addBubble({kind:'system',text:'此人不在朝中，请另行点名。'});
+    return;
+  }
+  if (state._ccJob) _ccLocalInterrupt();
+  const question = (rebut ? '请反驳前议并提出替代方案。' : '') + text;
+  if (!shown) addBubble({kind:'player',text:escHtml(question)});
+  return _ccLocalSpeak(item,name,question,null,rebut?'rebut':'ask');
+}
+
+async function _ccLocalSpeak(item,name,question,npc,role) {
+  const ai = window.TM && TM.localInference;
+  const ch = findCharByName(name);
+  const world = GM, turn = GM.turn, epoch = state._ccEpoch, panel = $('cy-stage');
+  const valid = () => panel && panel === $('cy-stage') && !state.done && state._ccEpoch === epoch &&
+    world === GM && GM.turn === turn && AGENDA[state.currentIdx] === item &&
+    CHARS[name] && !CHARS[name].absent && ch === findCharByName(name) && !_cyCannotAttend(ch);
+  if (!valid() || state._ccJob) return;
+  if (!ai || !ai.available() || (!question && ai.profile().id === 'safe')) {
+    if (question || !item._localNotice) addBubble({kind:'system',text:ai && ai.available() ?
+      '保守档仅应主动提问。' : '本地模型不可用，可直接裁决。'});
+    item._localNotice = true;
+    return;
+  }
+  const history = item._localReplies || (item._localReplies=[]);
+  const recent = history.slice().reverse();
+  const actorId = String(ch.id || ch.uid || 'npc-'+GM.chars.indexOf(ch)+'-'+name);
+  const job = state._ccJob = new AbortController();
+  const waiting = addBubble({kind:'system',text:escHtml(name)+' · 本地推理中，可打断'});
+  const preview = waiting && waiting.querySelector('.cy-bubble-text');
+  try {
+    const result = await ai.deliberate({kind:'changchao',character:ch,actorId,year:GM.year,
+      topic:[item.title,item.detail || item.content].filter(Boolean).join('，'),question,
+      round:state.debateRound || 1, own:recent.find(x=>x.actorId===actorId),
+      prior:recent.find(x=>x.actorId!==actorId),signal:job.signal,
+      onText:text=>{ if (preview && valid() && !job.signal.aborted) preview.textContent=name+' · '+text; }
+    });
+    if (!valid() || job.signal.aborted) return;
+    if (!result || result.actorId!==actorId || result.name!==name) {
+      addBubble({kind:'system',text:'本次未取得有效答复，可重新点名或直接裁决。'});
+      return;
+    }
+    const stance = ({支持:'support',反对:'oppose',中立:'neutral',折中:'mediate'})[result.stance];
+    result.role = role;
+    history.push(result);
+    if (history.length>30) history.shift();
+    if (npc) Object.assign(npc,{stance,line:result.line,_aiGen:true});
+    const row = addBubble({name,stance,text:escHtml(result.line)});
+    const meta = row && row.querySelector('.cy-bubble-meta');
+    if (meta) meta.append(' · 本地');
+    const entry = state._transcript[state._transcript.length-1];
+    Object.assign(entry,{source:result.source,actorId,text:result.line});
+    _cy_jishiAdd('changchao',item.title,name,result.line,result);
+    return result;
+  } catch (error) {
+    if (valid() && !job.signal.aborted) addBubble({kind:'system',text:'本地答复失败，可重新点名或直接裁决。'});
+    if (TM.errors && TM.errors.captureSilent) TM.errors.captureSilent(error,'changchao-local');
+  } finally {
+    if (waiting) waiting.remove();
+    if (state._ccJob===job) state._ccJob=null;
+  }
+}
