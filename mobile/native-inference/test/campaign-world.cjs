@@ -4,15 +4,20 @@ const [dir,save]=process.argv.slice(2);
 const record=JSON.parse(zlib.gunzipSync(fs.readFileSync(save)));
 const g=record.GM;
 const player=g.facs.find(f=>f.id===g.chars.find(c=>c.isPlayer).factionId)||g.facs[0];
-const env={P:record.P,GM:g,console,TM:{TaxPolicy:{player:()=>player}}};
+const env={clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),_dbg:()=>{},P:record.P,GM:g,console,TM:{TaxPolicy:{player:()=>player}}};
 env.window=env;
 vm.createContext(env);
 for(const file of ['tm-fiscal-engine','tm-campaign','tm-relief','tm-frontier','tm-court-records']){
   const name=path.join(dir,file+'.js');
   if(fs.existsSync(name))vm.runInContext(fs.readFileSync(name,'utf8'),env,{filename:name});
 }
+if(env.TM.Frontier){
+  vm.runInContext(fs.readFileSync(path.join(dir,'tm-relations.js'),'utf8'),env);
+  const src=fs.readFileSync(path.join(dir,'tm-feudal-warfare.js'),'utf8');
+  vm.runInContext(src.slice(src.indexOf('var WarWeightSystem ='),src.indexOf('var CasusBelliSystem =')),env);
+}
 const initial={};
-for(const k of ['sid','turn','running','chars','armies','guoku','adminHierarchy','activeWars','factionRelations','_warTruces','rels','campaignBook'])initial[k]=g[k];
+for(const k of ['sid','turn','running','chars','armies','guoku','adminHierarchy','activeWars','factionRelationsMap','factionRelations','_warTruces','rels','campaignBook'])initial[k]=g[k];
 initial.facs=g.facs.map(({members,...f})=>f);
 initial.mapData={regions:(g.mapData||record.P.mapData).regions.map(r=>{
   const {id,name,terrain,neighbors,adminBinding,ownerKey,currentOwnerKey,center,factionId}=r;

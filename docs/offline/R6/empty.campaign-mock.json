@@ -1,0 +1,53 @@
+{
+  "profile": "empty",
+  "online": false,
+  "external": {},
+  "model": [
+    {
+      "stage": "newGame",
+      "mode": 2,
+      "limit": 1,
+      "mock": true
+    },
+    {
+      "stage": "newGame",
+      "mode": 1,
+      "limit": 84,
+      "mock": true
+    },
+    {
+      "stage": "newGame",
+      "mode": 1,
+      "limit": 84,
+      "mock": true
+    }
+  ],
+  "errors": [],
+  "start": {
+    "turn": 1,
+    "cloudKeyConfigured": false,
+    "ms": 23460
+  },
+  "campaign": {
+    "titles": [
+      "◆ 灾赈与军饷",
+      "关宁军务",
+      "账册与纪事"
+    ],
+    "regions": 193
+  },
+  "result": {
+    "turn": 2,
+    "last": 2,
+    "events": 1,
+    "entries": 0
+  },
+  "network": {
+    "fetch": 0,
+    "xhr": 0,
+    "native": 0,
+    "blocked": 0
+  },
+  "nativeAttempts": 0,
+  "completed": true
+}

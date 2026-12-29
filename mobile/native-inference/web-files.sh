@@ -1,5 +1,6 @@
 # Shared by the APK packager and browser overlay tests.
 web_files=(
+  tm-frontier.js
   tm-relief.js
   tm-campaign.js
   tm-local-offices.js tm-office-system.js tm-office-runtime-summary-appoint.js phase8-formal-map.js phase8-formal-map-dossier.js
