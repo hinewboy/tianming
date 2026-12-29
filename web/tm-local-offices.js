@@ -204,7 +204,7 @@
     }};
   }
 
-  function open(regionId,office){
+  function open(regionId,office,nominee){
     const g=root.GM;
     const map=root.TMPhase8FormalBridge.map;
     const region=office && office.regionId
@@ -265,6 +265,7 @@
         }
       }
     };
+    if(nominee && Array.from(candidate.options).some(o=>o.value===nominee))candidate.value=nominee;
     candidate.onchange();
     const [cancel,submit]=dialog.querySelectorAll('button');
     let pending;
