@@ -729,10 +729,10 @@ function renderMemorials(force){
       + '<div><span class="lbl">\u9A7F \u7AD9 \u6765 \u62A5 \uFF1A</span>\u5C1A\u6709 <strong style="color:var(--amber-400);">' + _transitMems.length + '</strong> \u4EFD\u594F\u758F\u5728\u9014\u3002</div></div>';
   }
 
-  var executions=(GM._eventExecutions || []).slice(-10).reverse();
+  var executions=(GM._eventExecutions || []).slice().reverse();
   if (executions.length) {
     _transitHtml += '<details class="mem-body"><summary>交办执行记录</summary><ul>' + executions.map(function(r) {
-      return '<li>'+escHtml(r.title+' · '+r.actionTitle+' · '+r.responsible+' · 支出 '+r.cost+' 两 · 限第 '+r.dueTurn+' 回合复命')+'</li>';
+      return '<li>'+escHtml(TM.ImperialOrders.eventSummary(r))+'</li>';
     }).join('')+'</ul></details>';
   }
 

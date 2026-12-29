@@ -98,7 +98,14 @@ const server = http.createServer((req, res) => {
     const page=await context.newPage();
     page.on('pageerror',e=>report.errors.push(e.name));
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => typeof document.getElementById('btn-new-game').onclick === 'function');
+    async function waitForGame(predicate) {
+      const deadline=Date.now()+60000;
+      while (!await page.evaluate(predicate)) {
+        if (Date.now()>deadline) throw Error('Game initialization timed out');
+        await page.waitForTimeout(200);
+      }
+    }
+    await waitForGame(() => typeof document.getElementById('btn-new-game')?.onclick === 'function');
     assert.equal(await page.locator('meta[name="tm-version"]').getAttribute('content'), '1.3.5.3');
     assert.equal(await page.evaluate(() => TM.platform.kind), 'capacitor');
     await page.evaluate(()=>{
@@ -176,7 +183,7 @@ const server = http.createServer((req, res) => {
     stage='newGame';
     await page.evaluate(() => { startGame('sc-tianqi7-1627'); });
     await page.locator('#tm-op-enter').click({timeout: 60000}).catch(()=>{});
-    await page.waitForFunction(() => GM.running && GM.sid === 'sc-tianqi7-1627', {timeout: 60000});
+    await waitForGame(() => GM.running && GM.sid === 'sc-tianqi7-1627');
     await page.locator('#tm-firstturn-guide button').filter({hasText:'开始临朝'}).click({timeout:2000}).catch(()=>{});
     const start = await page.evaluate(() => ({ turn: GM.turn, cloudKeyConfigured: !!P.ai?.key }));
     report.start={...start,ms:Date.now()-started};
@@ -200,9 +207,12 @@ const server = http.createServer((req, res) => {
       });
       async function sample(choice) {
         stage='w08-choice-'+choice;
-        return page.evaluate(async()=>{
-          await fullLoadGame({gameState:structuredClone(window.w08Base)},{source:'w08-reload'});
+        return page.evaluate(async longRun=>{
+          const initial=structuredClone(window.w08Base);
+          if(longRun) initial.GM.turn=10;
+          await fullLoadGame({gameState:initial},{source:'w08-reload'});
           const api=TM.eventMemorials;
+
           GM.battleHistory=[];
           GM.activeDisasters=[{id:'w08-funds',type:'水灾',region:'开封',startedTurn:GM.turn,
             reason:'转运所需饷银已查明，急缺调拨',severity:'urgent'}];
@@ -218,7 +228,7 @@ const server = http.createServer((req, res) => {
           renderMemorials(true);
           return {original:baseline.action.id,action:preview.action.id,
             cost:preview.action.cost,actor:preview.responsible,choice:m.adviceChoice ?? null,source:m.adviceSource || 'original'};
-        });
+        },process.env.W09==='1');
       }
       report.choices=[await sample(0),await sample(2)];
       if (mock) {
@@ -265,9 +275,32 @@ const server = http.createServer((req, res) => {
             x.c.deadline===2).length===1 && record.eventKey===m.eventKey && m.status==='approved' && m.reply==='核实后具奏';
           const saved=JSON.parse(JSON.stringify(_buildSaveState({detach:true})));
           await fullLoadGame({gameState:saved},{source:'w08-success-reload'});
+          const loadedBalance=GM.guoku.money;
           const restored=GM.memorials.find(x=>x.id===m.id)||m;
-          checks.reload=api.execute(GM,restored,preview,'').duplicate && GM.guoku.money===money-1000 &&
+          checks.reload=api.execute(GM,restored,preview,'').duplicate && GM.guoku.money===loadedBalance && loadedBalance===money-1000 &&
             GM._eventExecutions.length===1 && TM.ImperialOrders.all(GM).some(x=>x.c.id===record.taskId);
+          if(record.turn===10){
+            const orders=TM.ImperialOrders;
+            const actor=()=>GM.chars.find(c=>c.id===record.actorId);
+            for(let turn=11;turn<=30;turn++){
+              GM.turn=turn;
+              orders.tick(GM);
+              orders.tick(GM);
+            }
+            checks.noSecondDebit=GM.guoku.money===money-1000;
+            const later=JSON.parse(JSON.stringify(_buildSaveState({detach:true})));
+            await fullLoadGame({gameState:later},{source:'w09-reload'});
+            const question='第十回合交办的筹饷进展如何？';
+            const answer=await TM.localInference.reply({character:actor(),message:question});
+            checks.recall=answer.source==='local-record' && /第10回合/.test(answer.reply) &&
+              /1000两/.test(answer.reply) && /第12回合/.test(answer.reply) && /逾期|尚无办结凭据/.test(answer.reply);
+            checks.oneDueReport=GM._imperialReports.filter(r=>r.taskId===record.taskId && r.reason==='overdue').length===1;
+            const afterLoad=GM.guoku.money;
+            checks.retryAt30=api.execute(GM,m,preview,'').duplicate && GM.guoku.money===afterLoad;
+            checks.singleTask=orders.all(GM).filter(x=>x.c.sourceId===record.key).length===1;
+            renderMemorials(true);
+            checks.archive=document.getElementById('zouyi-list').textContent.includes('第10回合交办');
+          }
           await fullLoadGame({gameState:structuredClone(window.w08Base)},{source:'w08-independent-slot'});
           checks.isolated=!GM._eventExecutions?.length && !TM.ImperialOrders.all(GM).some(x=>x.c.id===record.taskId) &&
             !api.execute(old,m,preview,'').ok;

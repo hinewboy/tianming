@@ -203,7 +203,7 @@
     if (!result.ok) return failure(result.reason || '交办失败，请重批');
     const record={key:current.key,eventKey:m.eventKey,sourceTurn:m.sourceTurn,memorialId:m.id,
       title:current.title,action:action.id,actionTitle:action.title,taskId:result.task.id,
-      actorId:current.actorId,responsible:current.responsible,office:current.office,
+      actorId:current.actorId,factionId:current.factionId,responsible:current.responsible,office:current.office,
       cost:action.cost,turn:g.turn,dueTurn:current.dueTurn,status:'assigned'};
     if (action.cost) g.guoku=staged.guoku;
     root._stageMemorialDecision(m,'approved',reply);

@@ -1,0 +1,87 @@
+{
+  "package": "tianming-1.3.5.3-r3-w09-arm64.apk",
+  "bytes": 4180284456,
+  "sha256": "d8b66be80dbe6a4ecb5986a14fd460f645330b519c38a214fed64b970500f01b",
+  "modelOffset": 1589498880,
+  "baselinePaths": 1462,
+  "overlays": 36,
+  "certificateMatchesR2": true,
+  "hostSimulatedBridge": {
+    "profile": "empty",
+    "online": false,
+    "external": {},
+    "model": [
+      {
+        "stage": "newGame",
+        "mode": 2,
+        "limit": 1,
+        "mock": true
+      },
+      {
+        "stage": "newGame",
+        "mode": 1,
+        "limit": 84,
+        "mock": true
+      },
+      {
+        "stage": "w08-choice-0",
+        "mode": 2,
+        "limit": 1,
+        "mock": true
+      },
+      {
+        "stage": "w08-choice-2",
+        "mode": 2,
+        "limit": 1,
+        "mock": true
+      }
+    ],
+    "errors": [],
+    "start": {
+      "turn": 1,
+      "cloudKeyConfigured": false,
+      "ms": 15967
+    },
+    "choices": [
+      {
+        "original": "verify",
+        "action": "verify",
+        "cost": 0,
+        "actor": "胡廷宴",
+        "choice": 0,
+        "source": "local-model"
+      },
+      {
+        "original": "verify",
+        "action": "fundraising",
+        "cost": 1000,
+        "actor": "郭允厚",
+        "choice": 2,
+        "source": "local-model"
+      }
+    ],
+    "execution": {
+      "cancelled": true,
+      "insufficient": true,
+      "permission": true,
+      "doubleClick": true,
+      "linked": true,
+      "reload": true,
+      "noSecondDebit": true,
+      "recall": true,
+      "oneDueReport": true,
+      "retryAt30": true,
+      "singleTask": true,
+      "archive": true,
+      "isolated": true
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  }
+}

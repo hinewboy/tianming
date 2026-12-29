@@ -50,6 +50,13 @@ function label(c){return c.status==='cancelled'?'原命已撤回':c.verification
 function memorialRecord(r){return {id:r.id,from:r.from,title:'交办复命：'+r.content.split('\n')[0].slice(0,35),subject:'交办复命',summary:r.content,content:r.content,type:'report',category:'政务',turn:r.turn,status:'pending',read:false,_taskId:r.taskId,_taskReportId:r.id,_taskLedgerGenerated:true};}
 function deliver(g,r){
  if(['read','intercepted','dismissed'].includes(r.state))return;
+ const order=arr(g._eventExecutions).find(row=>row.taskId===r.taskId);
+ if(order && !eventOfficer(g,order)){
+  r.state='dismissed';
+  g._pendingNpcLetters=arr(g._pendingNpcLetters).filter(q=>q.taskReportId!==r.id);
+  g._pendingAudiences=arr(g._pendingAudiences).filter(q=>q.taskReportId!==r.id);
+  return;
+ }
  if(r.channel==='letter'){
   if(arr(g.letters).some(l=>l._taskReportId===r.id)||arr(g._pendingNpcLetters).some(q=>q.taskReportId===r.id))return;
   if(!Array.isArray(g._pendingNpcLetters))g._pendingNpcLetters=[];
@@ -80,13 +87,19 @@ function report(g,name,c,reason){
  (c.verificationStatus==='verified'?'已核对执行凭据：'+arr(c.evidenceRefs).map(r=>r.id).join('、')+'。':'尚未取得可验证的完成凭据，不据此认定实际功成。')+
  (c.feedback?'\n承办反馈（自述）：'+c.feedback:'\n截至本次核验，没有新的承办反馈。')+
  (!live?'\n原承办人已故、失联或不在名册，须另行指定责任人。':'');
+ var event=arr(g._eventExecutions).find(r=>r.taskId===c.id && r.key===c.sourceId);
+ if(event)text+='\n交办账：第'+event.turn+'回合办理费已支'+event.cost+'两，限第'+event.dueTurn+'回合复命。';
  var channel=live&&(/传书|鸿雁|来函/.test(c.task)||(ch.location&&ch.location!==(g._capital||'京城')))?'letter':/面奏|请见|问对/.test(c.task)&&live?'audience':'memorial';
  var rec={id:id,taskId:c.id,actorId:c.actorId,from:from,reason:reason,signature:signature,turn:Number(g.turn)||0,channel:channel,state:'queued',content:text};
  g._imperialReports.push(rec);deliver(g,rec);c.reportState=rec.state;c.lastReportId=id;
  if(root.addEB)root.addEB('交办复命',from+'：'+label(c)+'（'+(channel==='letter'?'已交驿递':channel==='audience'?'已请见':'已呈奏疏')+'）');
 }
 function update(g,name,c,u){
- if(!c||!u||c.status==='cancelled'||c._terminalSettled&&c.verificationStatus==='verified')return;
+ if(!c||!u||c.status==='cancelled'||c.sourceType==='event-memorial'&&c._terminalSettled||c._terminalSettled&&c.verificationStatus==='verified')return;
+ if(c.sourceType==='event-memorial'){
+  const record=arr(g._eventExecutions).find(r=>r.taskId===c.id && r.key===c.sourceId);
+  if(!record || !eventOfficer(g,record))return;
+ }
  var ch=actor(g,c,name);if(!alive(ch)){c.executionBlock='原承办人不可继续执行';report(g,name,c,'actor-unavailable');return;}
  if(c.actorId&&u.npcName&&u.npcName!==ch.name)return;
  var fingerprint=JSON.stringify(u),turn=Number(g.turn)||0;
@@ -154,7 +167,92 @@ function refreshReports(g){
   var x=all(g).find(x=>x.c.id===r.taskId);if(x&&x.c.lastReportId===r.id)x.c.reportState=r.state;
  });
 }
+// W08 records are receipts for assignment and expenditure only.
+function eventOfficer(g,record){
+ const ch=arr(g.chars).find(person=>person && person.id===record.actorId);
+ if(!alive(ch)||ch._imprisoned||ch._exiled||ch.retired||ch._retired||ch.isPlayer||
+    ch.officialTitle!==record.office)return null;
+ const faction=TM.TaxPolicy.player(g);
+ if(!faction.id || (record.factionId && record.factionId!==faction.id))return null;
+ const affiliation=ch.factionId||ch.faction;
+ return affiliation && (affiliation===faction.id || affiliation===faction.name ||
+   String(affiliation).startsWith(faction.name+'·')) ? ch : null;
+}
+
+function eventSummary(record){
+ const fact=record.turn+'回合交办「'+record.title+'」，'+record.responsible+'承办'+record.actionTitle+
+   '，办理费已支'+record.cost+'两，限第'+record.dueTurn+'回合复命。';
+ return '第'+fact+(record.outcome || '待复命。')+
+   (record.claim?' 承办自述（未独立核实）：'+record.claim:'');
+}
+
+function recallEvent(g,ch,question){
+ if(!g || !ch || !/复命|交办|筹饷|办得如何|办得怎样|办妥|办完|进展/.test(question))return '';
+ const turn=question.match(/第\s*([零〇一二两三四五六七八九十百\d]+)\s*回合/);
+ const target=turn && TM.TaxPolicy.number(turn[1]);
+ const records=arr(g._eventExecutions).filter(r=>r && r.actorId===ch.id && eventOfficer(g,r) &&
+   (!turn || r.turn===target || r.dueTurn===target) &&
+   (!question.includes('筹饷') || r.action==='fundraising'));
+ records.sort((a,b)=>Number(question.includes(b.title))-Number(question.includes(a.title)) ||
+   Number(b.status==='assigned')-Number(a.status==='assigned') || b.turn-a.turn);
+ if(records.length)return eventSummary(records[0]);
+ return /复命|交办|筹饷.*(?:怎样|如何|进展|办妥)/.test(question)?'臣名下未查到相符的交办记录。':'';
+}
+
+function reviewEvents(g){
+ const tasks=new Map(all(g).map(x=>[x.c.id,x]));
+ for(const record of arr(g._eventExecutions)){
+  if(!record)continue;
+  if(record.status!=='assigned'){
+   if(record.closedTurn && g.turn-record.closedTurn>=10){
+    const finished=tasks.get(record.taskId)?.c;
+    if(finished && finished.sourceId===record.key && finished._terminalSettled){
+     if(finished.sourceText===finished.task)delete finished.sourceText;
+     delete finished._updateKeys;
+     delete finished._updateTurn;
+    }
+   }
+   continue;
+  }
+  const entry=tasks.get(record.taskId);
+  if(!entry || entry.c.sourceId!==record.key || entry.c.actorId!==record.actorId){
+   record.status='unlinked';
+   record.outcome='交办凭据缺失，待查。';
+   continue;
+  }
+  const c=entry.c;
+  if(c.feedback)record.claim=String(c.feedback).slice(0,160);
+  if(c.status==='completed' && c.verificationStatus==='verified'){
+   record.status='verified';
+   record.outcome='已核验完成。';
+  }else if(c.status==='cancelled' || c.status==='failed'){
+   record.status=c.status;
+   record.outcome=label(c)+'。';
+  }else if(!eventOfficer(g,record)){
+   c.status='cancelled';
+   c._terminalSettled=true;
+   c.verificationStatus='cancelled';
+   record.status='interrupted';
+   record.outcome='原承办人已无法履职，须另行交办。';
+  }else if(g.turn>=record.dueTurn){
+   record.outcome='期限已至，尚无办结凭据。';
+   if(!record.reviewTurn){
+    record.reviewTurn=g.turn;
+    c.overdue=true;
+    c.status='delayed';
+    report(g,entry.name,c,'overdue');
+   }
+  }
+  // Keep the open task intact. Compact only the closed order's retry data.
+  if(record.status!=='assigned'){
+   record.closedTurn=g.turn;
+   c._terminalSettled=true;
+  }
+ }
+}
+
 function tick(g){
+ reviewEvents(g);
  ingestEdicts(g);var today=day(g);all(g).forEach(x=>{
   var source=String(x.c.sourceId||'');
   var edict=source.startsWith('edict:')?arr(g._edictTracker).find(e=>e.id===source.slice(6)):null;
@@ -174,16 +272,17 @@ function tick(g){
   if(proof.ok){
    update(g,x.name,c,{status:'completed',feedback:c.feedback||'已查见与本项命令绑定的执行凭据'});return;
   }
-  if(today>=c.dueDay){
+  const event=c.sourceType==='event-memorial' && arr(g._eventExecutions).find(r=>r.taskId===c.id);
+  if(event ? g.turn>=event.dueTurn : today>=c.dueDay){
    c.overdue=true;c.status='delayed';
    var last=Number.isFinite(c.lastUpdateTurn)?Math.max(0,c.lastUpdateTurn-1)*days(g):c.assignedDay||0;
-   if(today>c.dueDay+2*days(g)&&today-last>2*days(g)){
+   if((event ? g.turn>event.dueTurn+2 : today>c.dueDay+2*days(g)) && today-last>2*days(g)){
     c.status='failed';c._terminalSettled=true;c._failReason='逾期未提交可核验的结果';
     c.verificationStatus='unverified_lapsed';
    }
-   report(g,x.name,c,c.status==='failed'?'lapsed':'overdue');
+   if(!event || c.status==='failed')report(g,x.name,c,c.status==='failed'?'lapsed':'overdue');
   }
- });refreshReports(g);
+ });reviewEvents(g);refreshReports(g);
 }
 function context(g,name){
  return all(g).filter(x=>x.actor?x.actor.name===name:x.name===name)
@@ -207,11 +306,16 @@ function acceptByPlayer(g,id){
  var found=all(g).filter(x=>x.c.id===id);
  if(found.length!==1||!alive(found[0].actor))return false;
  var c=found[0].c;if(c.status==='cancelled')return false;
+ if(c.sourceType==='event-memorial'){
+  const record=arr(g._eventExecutions).find(r=>r.taskId===id && r.key===c.sourceId);
+  if(c._terminalSettled || !record || !eventOfficer(g,record))return false;
+ }
  c.playerAcceptance={id:'player-acceptance:'+id,taskId:id,type:'player_review',turn:Number(g.turn)||0};
  update(g,found[0].name,c,{status:'completed',feedback:c.feedback||'御前验收通过'});
+ if(c.sourceType==='event-memorial')reviewEvents(g);
  return c.verificationStatus==='verified';
 }
-TM.ImperialOrders={create:create,all:all,update:update,updates:updates,fromDialogue:fromDialogue,
+TM.ImperialOrders={eventSummary,recallEvent,create:create,all:all,update:update,updates:updates,fromDialogue:fromDialogue,
  tick:tick,ingestEdicts:ingestEdicts,verified:verified,context:context,label:label,guardEdict:guardEdict,
  mergeMemorials:mergeMemorials,acceptByPlayer:acceptByPlayer,refreshReports:refreshReports};
 root.tmAcceptImperialTask=function(id){

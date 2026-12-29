@@ -411,6 +411,8 @@
     var current = reset ? reset[1] : original;
     var title = snippet(person.officialTitle || person.title, 32);
     var location = snippet(person.location, 28);
+    var report = TM.ImperialOrders?.recallEvent?.(root.GM,person,current);
+    if (report) return {source:'local-record',reply:report,loyaltyDelta:0,stressDelta:0};
     var record = recordReply(request, title, location);
     if (record) return record;
     var speaker = persona(person, request.consort);
