@@ -1155,11 +1155,11 @@ async function _endTurnCore(options){
 // ============================================================
 
 // 钩子 1: 官制消耗（原 _origEndTurn）
-EndTurnHooks.register('before', function() {
+function _settleOfficePayroll() {
   if(P.officeConfig&&P.officeConfig.costVariables&&P.officeConfig.costVariables.length>0&&GM.officeTree){
-    var td=0,to=0;
-    function countOff(tree){tree.forEach(function(d){td++;to+=(d.positions||[]).filter(function(p){return p.holder;}).length;if(d.subs)countOff(d.subs);});}
-    countOff(GM.officeTree);
+    // Use the roster's staffed seats, including anonymous occupants.
+    var payroll=_offTreeStats(GM.officeTree);
+    var td=payroll.depts,to=payroll.actualCount;
     var shortfall=[];
     P.officeConfig.costVariables.forEach(function(cv){
       var cost=(cv.perDept||0)*td+(cv.perOfficial||0)*to;
@@ -1170,7 +1170,8 @@ EndTurnHooks.register('before', function() {
     });
     if(shortfall.length>0)addEB("官制危机",shortfall.join(",")+"不足");
   }
-}, '官制消耗');
+}
+EndTurnHooks.register('before', _settleOfficePayroll, '官制消耗');
 
 // 钩子 2: 奏议批复（原 _origEndTurn2）
 EndTurnHooks.register('before', function() {

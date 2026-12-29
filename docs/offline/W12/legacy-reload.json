@@ -1,0 +1,22 @@
+{
+  "profile": "empty",
+  "online": false,
+  "external": {},
+  "model": [],
+  "errors": [],
+  "restore": {
+    "turn": 2,
+    "sid": "sc-tianqi7-1627",
+    "history": 1,
+    "actors": 217,
+    "dialogue": true
+  },
+  "network": {
+    "fetch": 0,
+    "xhr": 0,
+    "native": 0,
+    "blocked": 0
+  },
+  "nativeAttempts": 0,
+  "completed": true
+}

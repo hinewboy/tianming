@@ -1,6 +1,6 @@
 # Shared by the APK packager and browser overlay tests.
 web_files=(
-  tm-local-offices.js tm-office-system.js tm-office-runtime-summary-appoint.js phase8-formal-map-dossier.js
+  tm-local-offices.js tm-office-system.js tm-office-runtime-summary-appoint.js phase8-formal-map.js phase8-formal-map-dossier.js
   tm-player-core.js tm-event-memorials.js tm-imperial-orders.js
   tm-chaoyi-changchao.js tm-chaoyi-changchao-adapter.js tm-chaoyi-changchao-flows.js
   tm-chaoyi.js tm-chaoyi-tinyi.js tm-chaoyi-yuqian.js tm-tinyi-v3.js

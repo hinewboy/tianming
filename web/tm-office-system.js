@@ -276,6 +276,7 @@ function _offAllHolders(pos) {
 }
 
 function _offPositionStats(pos) {
+  if (pos && pos.localStaffing) TM.LocalOffices.reconcile(GM,pos);
   _offMigratePosition(pos);
   var established = Number(pos && pos.establishedCount);
   if (!Number.isFinite(established) || established < 0) established = Number(pos && pos.headCount);
@@ -1959,6 +1960,7 @@ function _offSyncHoldersFromChars(opts) {
     }
     dynByGroup[gkey].positions.push({
       name: _offNormalizeTitleName(cl.title) || cl.title, rank: cl.ch.rank || '', holder: cl.name,
+      id: cl.characterId ? 'dynamic:' + cl.characterId : undefined,
       holderId: cl.characterId,
       desc: '', headCount: 1, actualCount: 1, additionalHolders: [], additionalHolderIds: [],
       establishedCount: 1, vacancyCount: 0,

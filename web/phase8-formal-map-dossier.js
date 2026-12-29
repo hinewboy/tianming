@@ -288,6 +288,14 @@
       (function find(nodes){(nodes||[]).forEach(function(d){(d.positions||[]).forEach(function(p){if(p.name===_officePos&&(p.regionId===(liveDivision&&liveDivision.id)||!p.regionId))declaredOffice=p;});find(d.subs||d.children);});})(window.GM.officeTree);
       if (declaredOffice && declaredOffice.occupancyStatus==='unrecorded') {data.governorVacant=false;data.governor='任官未详';data.official='任官未详';}
     }
+    var local = liveDivision && liveDivision.localStaffLabel && window.TM?.LocalOffices?.current(GM,liveDivision.id);
+    if (local) {
+      data.governor = data.official = local.label;
+      data.governorChar = local.position.holder;
+      data.officialPosition = local.position.name;
+      data.governorVacant = !local.position.actualCount;
+      data.governorUnrecorded = false;
+    }
     var pop = assignKnown({},
       plainObject(base.populationDetail),
       plainObject(liveDivision && liveDivision.populationDetail),
@@ -1432,7 +1440,7 @@
     }).join('') : '';
     // 改隶（S6）：本方州县在地方账本旁给「改隶」，点开候选省道
     var reassignBtn = regionActs && reassignApi() ? '<button type="button" class="bk-act" data-bk-reassign-open="region">改 隶</button>' : '';
-    var staffing = window.TM && TM.LocalOffices ? '<button type="button" class="bk-act" data-local-office>任免编制</button>' : '';
+    var staffing = regionActs && window.TM && TM.LocalOffices ? '<button type="button" class="bk-act" data-local-office>任免编制</button>' : '';
     var moreBtns = staffing + ledgerBtn + reassignBtn;
     var foot = (regionActs || moreBtns) ? '<div class="bk-foot' + (regionActs ? ' bk-foot-region' : '') + '">' +
       (regionActs ? '<div class="bk-foot-acts">' + regionActs + '</div>' : '') +

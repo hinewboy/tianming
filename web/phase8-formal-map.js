@@ -621,7 +621,8 @@
     var seq = 0;
     function reg(key, kind, node, objectKey){
       if (!key) return;
-      if (!map.has(key)) map.set(key, { kind: kind, node: node, objectKey: objectKey, seq: seq++ });
+      // A faction dictionary key can be identical to its child division ID.
+      if (!map.has(key) || (kind === 'id' && map.get(key).kind !== 'id')) map.set(key, { kind: kind, node: node, objectKey: objectKey, seq: seq++ });
       else seq++;
     }
     function walk(node, objectKey){
@@ -644,6 +645,16 @@
         walk(child, k);
       });
     }
+    // Prefer actual administrative nodes over accounting snapshots with the same ID.
+    function indexDivisions(nodes){
+      if (!Array.isArray(nodes)) return;
+      nodes.forEach(function(d){
+        if (!d) return;
+        if (d.id) reg(regionKeyNorm(d.id), 'id', d, '');
+        indexDivisions(d.children);
+      });
+    }
+    Object.values(gmRoot || {}).forEach(function(tree){ indexDivisions(tree && tree.divisions); });
     if (gmRoot) walk(gmRoot, '');
     if (pRoot) walk(pRoot, '');
     return map;
@@ -1175,7 +1186,7 @@
     // 省道级的省名与势力名一样作按钮（通志一期 S3）：可点、可 Tab 聚焦、回车开通志
     var circuitLabel = !meta.factionKey && meta.tier === 'region', button = ' role="button" tabindex="' + (hidden ? '-1' : '0') + '"';
     var extra = meta.factionKey ? button + ' data-faction-key="' + attr(meta.factionKey) + '"' : (circuitLabel ? button : '') + ' data-region-id="' + attr(meta.regionId) + '" data-region-index="' + attr(meta.regionIndex) + '" data-label-group="' + attr(meta.group) + '"';
-    return '<g class="tmf-territory-fit ' + (meta.factionKey ? 'tmf-faction-label tmf-realm-fit' : 'tmf-region-label ming-label' + (circuitLabel ? ' tmf-circuit-fit' : '')) + (hidden ? ' tmf-collide-hidden' : '') + '"' + extra + ' aria-hidden="' + hidden + '" aria-label="' + attr(name) + '" data-label-tier="' + attr(meta.tier) + '" data-full-name="' + attr(name) + '" data-fs="' + attr(fs) + '" data-lw="' + attr(fit.lw) + '" data-lh="' + attr(fit.lh) + '" data-obb="' + attr([fit.width, fit.height, angle].join(',')) + '" data-ink-width="' + attr(fit.width - fs * .2) + '" data-ink-height="' + attr(fit.height - fs * .2) + '" data-ax="' + attr(fit.x) + '" data-ay="' + attr(fit.y) + '" data-pr="' + attr(meta.priority || fs) + '" style="--realm-label-size:' + attr(fs) + 'px" transform="translate(' + attr(fit.x) + ' ' + attr(fit.y) + ') rotate(' + attr(angle) + ')"><title>' + esc(name) + '</title><g class="tmf-realm-ink">' + glyphs + '</g></g>';
+    return '<g class="tmf-territory-fit ' + (meta.factionKey ? 'tmf-faction-label tmf-realm-fit' : 'tmf-region-label ming-label' + (circuitLabel ? ' tmf-circuit-fit' : '')) + (hidden ? ' tmf-collide-hidden' : '') + '"' + extra + ' aria-hidden="' + hidden + '" aria-label="' + attr(name) + '" data-label-tier="' + attr(meta.tier) + '" data-full-name="' + attr(name) + '" data-fs="' + attr(fs) + '" data-lw="' + attr(fit.lw) + '" data-lh="' + attr(fit.lh) + '" data-obb="' + attr([fit.width, fit.height, angle].join(',')) + '" data-ink-width="' + attr(fit.width - fs * .2) + '" data-ink-height="' + attr(fit.height - fs * .2) + '" data-ax="' + attr(fit.x) + '" data-ay="' + attr(fit.y) + '" data-pr="' + attr(meta.priority || fs) + '" style="--realm-label-size:' + attr(fs) + 'px" transform="translate(' + attr(fit.x) + ' ' + attr(fit.y) + ') rotate(' + attr(angle) + ')"><title>' + esc([name,meta.staff].filter(Boolean).join(' · ')) + '</title><g class="tmf-realm-ink">' + glyphs + '</g></g>';
   }
 
   function administrativeLabelGroups(map, adminGroups, tier){
@@ -1193,7 +1204,7 @@
     var ratio = mapViewportMetrics(mapStage(), map).ratio * ((state.mapView && state.mapView.scale) || 1), maxFont = Math.min(Number(map.width) || 1200, Number(map.height) || 720) * (tier === 'region' ? .06 : .035);
     return administrativeLabelGroups(map, adminGroups, tier).map(function(g){
       var fit = G.fit(g.regions, g.name, { maxFont: maxFont, resolution: tier === 'region' ? 72 : 56 });
-      return fittedMapLabel(fit, g.name, { regionId: g.representative.id || g.representative.name, regionIndex: g.index, group: g.key, tier: tier, priority: Math.sqrt(g.area) }, ratio);
+      return fittedMapLabel(fit, g.name, { regionId: g.representative.id || g.representative.name, staff: tier === 'prefecture' && staffingLabel(g.representative), regionIndex: g.index, group: g.key, tier: tier, priority: Math.sqrt(g.area) }, ratio);
     }).join('');
   }
 
@@ -1624,7 +1635,8 @@
       var d = renderedPath(r);
       if (!d) return '';
       var labelText = String(r.title || r.name || r.officialName || '');
-      var facePath = '<path class="tmf-region ming-region" data-id="' + attr(r.id || r.name || '') + '" data-region-id="' + attr(r.id || r.name || '') + '" d="' + attr(d) + '" fill="' + attr(regionColor(r)) + '" fill-rule="evenodd"></path>';
+      var staff = staffingLabel(r);
+      var facePath = '<path aria-label="' + attr([r.name || r.title, staff].filter(Boolean).join(' · ')) + '" class="tmf-region ming-region" data-id="' + attr(r.id || r.name || '') + '" data-region-id="' + attr(r.id || r.name || '') + '" d="' + attr(d) + '" fill="' + attr(regionColor(r)) + '" fill-rule="evenodd"></path>';
       if (_labelLegacy) {
         var c0 = actualCenter(r);
         var lw0 = Math.max(34, Math.min(96, labelText.length * 13 + 18));
@@ -1726,8 +1738,12 @@
     mapHTML(host, ownerLegend);
   }
 
+  function staffingLabel(r){
+    var division = r && r.adminBinding && findLiveAdminDivision(r);
+    return division && division.localStaffLabel || '';
+  }
   function regionSearchText(r){
-    return [r && (r.title || r.name || r.officialName), r && ownerName(r), r && (r.governor || r.official || r.office || r.capital || r.note)].filter(Boolean).join(' ');
+    return [r && (r.title || r.name || r.officialName), r && ownerName(r), staffingLabel(r) || r && (r.governor || r.official || r.office || r.capital || r.note)].filter(Boolean).join(' ');
   }
 
   function syncMapSearch(map){
@@ -1751,7 +1767,7 @@
       return regionSearchText(r).toLowerCase().indexOf(query) >= 0;
     }).slice(0, 6);
     var resultsHtml = rows.length ? rows.map(function(r){
-      return '<button type="button" data-region-id="' + attr(r.id || r.name || r.title || '') + '" onclick="TMPhase8FormalBridge.focusRegion(\'' + attr(r.id || r.name || r.title || '') + '\')"><b>' + esc(r.title || r.name || r.officialName || '未名地块') + '</b><span>' + esc(ownerName(r)) + '</span></button>';
+      return '<button type="button" data-region-id="' + attr(r.id || r.name || r.title || '') + '" onclick="TMPhase8FormalBridge.focusRegion(\'' + attr(r.id || r.name || r.title || '') + '\')"><b>' + esc(r.title || r.name || r.officialName || '未名地块') + '</b><span>' + esc([ownerName(r), staffingLabel(r)].filter(Boolean).join(' · ')) + '</span></button>';
     }).join('') : '<div class="tmf-map-search-empty" style="padding:8px 10px;color:#9c8b6b;font-size:12.5px">' + (query ? '无匹配地块' : '输入地名以检索') + '</div>';
     mapHTML(host, resultsHtml);
   }

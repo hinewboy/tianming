@@ -1,4 +1,4 @@
-module.exports=async function staffing(){
+module.exports=async function staffing(extended){
   const api=TM.LocalOffices;
   const map=TMPhase8FormalBridge.map;
   const checks={};
@@ -64,13 +64,44 @@ module.exports=async function staffing(){
   const roster=document.querySelector('dialog#local-staffing[open]');
   checks.roster=!!roster && roster.querySelector('input[type=number]').valueAsNumber===limit;
   roster.close();
+  if(extended){
+    apply(b,limit+2,one);
+    const position=read(b).position;
+    position.unrecordedCount=read(b).anonymous+1;
+    position.actualCount++;
+    position.vacancyCount--;
+    const occupied=position.actualCount;
+    checks.anonymous=rejected(()=>apply(b,occupied-1));
+    const stats=_offTreeStats(GM.officeTree);
+    const old=P.officeConfig;
+    try{
+      P.officeConfig={costVariables:[{variable:'testPayroll',perDept:2,perOfficial:3}]};
+      GM.vars.testPayroll={value:1e7,min:0,max:1e7};
+      _settleOfficePayroll();
+      checks.payroll=GM.vars.testPayroll.value===1e7-stats.depts*2-stats.actualCount*3 &&
+        _offPositionStats(position).actualCount===occupied;
+    }finally{
+      delete GM.vars.testPayroll;
+      P.officeConfig=old;
+    }
+    checks.memory=GM.chars.find(ch=>ch.id===two)._memory?.some(m=>m.sourceRefs?.includes(b)&&m.event.includes('就任'));
+  }
   const stale=api.preview(GM,{id:a,quota:filled});
   const saved=JSON.parse(JSON.stringify(_buildSaveState({detach:true})));
   await fullLoadGame({gameState:saved},{source:'w11-reload'});
   checks.reload=holds(b,two)&&!holds(a,two)&&read(a).quota===filled-1;
   checks.stale=rejected(()=>stale.confirm());
   const serving=GM.chars.find(ch=>ch.id===two);
+  const prior=read(b);
+  const vacancies=prior.position.vacancyCount;
+  const actual=prior.position.actualCount;
   serving.alive=false;
   checks.deceasedVacancy=!holds(b,two) && rejected(()=>apply(a,filled,two));
+  if(extended){
+    const remaining=read(b);
+    checks.multiReload=holds(b,one)&&remaining.anonymous>=1 && remaining.quota===limit+2;
+    checks.deathLedger=remaining.position.vacancyCount===vacancies+1 && remaining.position.actualCount===actual-1 && !remaining.position.actualHolders.some(h=>h.characterId===two);
+    checks.memoryReload=serving._memory?.some(m=>m.sourceRefs?.includes(a)&&m.event.includes('卸任'));
+  }
   return {sid:GM.sid,regions:regions.length,checks};
 };

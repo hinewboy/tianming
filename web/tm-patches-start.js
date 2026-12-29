@@ -2190,6 +2190,7 @@ function doActualStart(sid, requestToken){
     if (typeof renderMemorials === 'function') renderMemorials();
   }
   hideLoading();
+  window.TM?.LocalOffices?.normalize(GM);
   enterGame();
   // Opt-in authored decisions have one event queue, including their first-turn presentation.
   if (_caps && _caps.scenarioActions && typeof checkHistoryEvents === "function") checkHistoryEvents();

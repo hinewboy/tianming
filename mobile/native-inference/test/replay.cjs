@@ -7,7 +7,7 @@ const { chromium, devices } = require('playwright');
 const [web,apk,offset,cp,lib,out,profile] = process.argv.slice(2);
 assert.ok(['empty','saved'].includes(profile));
 const variant=process.argv[9]||'normal';
-assert.ok(['reload','normal','fault','dialogue','court','court-mock','r2','r2-mock','w07','w07-mock','w08','w08-mock','w10-mock','w11-mock'].includes(variant));
+assert.ok(['reload','normal','fault','dialogue','court','court-mock','r2','r2-mock','w07','w07-mock','w08','w08-mock','w10-mock','w11-mock','w12-mock'].includes(variant));
 const reload=variant==='reload';
 function checkEgress(){
   if(process.env.REQUIRE_ZERO_EGRESS!=='1') return;
@@ -173,7 +173,7 @@ const server = http.createServer((req, res) => {
       checkEgress();
       return;
     }
-    if (variant.startsWith('w08') || ['w10-mock','w11-mock'].includes(variant)) await page.evaluate(()=>window.TM_Changelog?.markRead());
+    if (variant.startsWith('w08') || ['w10-mock','w11-mock','w12-mock'].includes(variant)) await page.evaluate(()=>window.TM_Changelog?.markRead());
     await page.locator('#btn-new-game').click();
     await page.locator('.scn-page-title', { hasText: '选 择 剧 本' }).first().waitFor();
     await page.getByText(/天启七年/).first().waitFor();
@@ -181,7 +181,7 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => { if (window.TM_Changelog) TM_Changelog.markRead(); });
     page.on('dialog', dialog => dialog.accept());
     stage='newGame';
-    const sid=['w10-mock','w11-mock'].includes(variant)?process.argv[10]:'sc-tianqi7-1627';
+    const sid=['w10-mock','w11-mock','w12-mock'].includes(variant)?process.argv[10]:'sc-tianqi7-1627';
     await page.evaluate(id=>startGame(id),sid);
     await page.locator('#tm-op-enter').click({timeout: 60000}).catch(()=>{});
     await waitForGame(() => GM.running && GM.sid);
@@ -191,10 +191,40 @@ const server = http.createServer((req, res) => {
     report.start={...start,ms:Date.now()-started};
     assert.equal(start.cloudKeyConfigured,profile==='saved');
     write();
-    if (variant==='w11-mock') {
-      report.staffing=await page.evaluate(require('./staffing.cjs'));
+    if (variant==='w12-mock' || variant==='w11-mock') {
+      const split=variant==='w12-mock' && process.env.W12_SPLIT;
+      if(variant==='w12-mock' && split!=='staffing'){
+        report.touch=await page.evaluate(()=>{
+          const target=document.querySelector('#ming-map-layer,.tmf-map-stage');
+          const box=target.getBoundingClientRect();
+          const scale=()=>TMPhase8FormalBridge._state.mapView?.scale || 1;
+          function pinch(type,radius){
+            const touches=radius?[-1,1].map((sign,identifier)=>new Touch({identifier,target,
+              clientX:box.x+box.width/2+sign*radius,clientY:box.y+box.height/2})):[];
+            target.dispatchEvent(new TouchEvent(type,{touches,bubbles:true,cancelable:true}));
+          }
+          const before=scale();
+          pinch('touchstart',30);
+          pinch('touchmove',48);
+          const peak=scale();
+          pinch('touchmove',30);
+          pinch('touchend',0);
+          return {before,peak,after:scale(),width:box.width,height:box.height};
+        });
+        await page.waitForTimeout(200);
+        await page.locator('button.map-scale[data-map-scale="prefecture"]').first().dispatchEvent('click');
+        await page.waitForSelector('.tmf-region[data-region-id]',{state:'attached',timeout:120000});
+        write();
+        report.coverage=await page.evaluate(require('./coverage.cjs'),split==='coverage');
+        write();
+      }
+      if(split!=='coverage')report.staffing=await page.evaluate(require('./staffing.cjs'),variant==='w12-mock');
       write();
-      for(const [key,value] of Object.entries(report.staffing.checks))assert.ok(value,key);
+      if(variant==='w12-mock' && split!=='staffing'){
+        assert.ok(report.touch.peak>report.touch.before && report.touch.after<report.touch.peak,'pinch');
+        assert.ok(report.coverage.every(r=>['通过','外辖'].includes(r.status)),'coverage');
+      }
+      if(split!=='coverage')for(const [key,value] of Object.entries(report.staffing.checks))assert.ok(value,key);
       report.network=await page.evaluate(()=>TMNetwork.counts());
       report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
       checkEgress();

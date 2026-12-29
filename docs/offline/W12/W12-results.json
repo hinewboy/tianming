@@ -1,0 +1,131 @@
+{
+  "sc-tianqi7-1627": {
+    "isolated": false,
+    "visible": 307,
+    "managed": 195,
+    "foreign": 112,
+    "checks": {
+      "preview": true,
+      "appoint": true,
+      "full": true,
+      "shrinkBlocked": true,
+      "replace": true,
+      "concurrent": true,
+      "transfer": true,
+      "dead": true,
+      "plan": true,
+      "shrink": true,
+      "repeat": true,
+      "roster": true,
+      "anonymous": true,
+      "payroll": true,
+      "memory": true,
+      "reload": true,
+      "stale": true,
+      "deceasedVacancy": true,
+      "multiReload": true,
+      "deathLedger": true,
+      "memoryReload": true
+    },
+    "touch": {
+      "before": 1,
+      "peak": 1.6,
+      "after": 1,
+      "width": 355.9671630859375,
+      "height": 177.78744506835938
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0
+  },
+  "sc-tang840-840": {
+    "isolated": false,
+    "visible": 575,
+    "managed": 249,
+    "foreign": 326,
+    "checks": {
+      "preview": true,
+      "appoint": true,
+      "full": true,
+      "shrinkBlocked": true,
+      "replace": true,
+      "concurrent": true,
+      "transfer": true,
+      "dead": true,
+      "plan": true,
+      "shrink": true,
+      "repeat": true,
+      "roster": true,
+      "anonymous": true,
+      "payroll": true,
+      "memory": true,
+      "reload": true,
+      "stale": true,
+      "deceasedVacancy": true,
+      "multiReload": true,
+      "deathLedger": true,
+      "memoryReload": true
+    },
+    "touch": {
+      "before": 1,
+      "peak": 1.6,
+      "after": 1,
+      "width": 355.9671630859375,
+      "height": 177.78744506835938
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0
+  },
+  "sc-jianyan1-1127-shaosong": {
+    "isolated": true,
+    "visible": 566,
+    "managed": 277,
+    "foreign": 289,
+    "checks": {
+      "preview": true,
+      "appoint": true,
+      "full": true,
+      "shrinkBlocked": true,
+      "replace": true,
+      "concurrent": true,
+      "transfer": true,
+      "dead": true,
+      "plan": true,
+      "shrink": true,
+      "repeat": true,
+      "roster": true,
+      "anonymous": true,
+      "payroll": true,
+      "memory": true,
+      "reload": true,
+      "stale": true,
+      "deceasedVacancy": true,
+      "multiReload": true,
+      "deathLedger": true,
+      "memoryReload": true
+    },
+    "touch": {
+      "before": 1,
+      "peak": 1.6,
+      "after": 1,
+      "width": 355.9671630859375,
+      "height": 177.78744506835938
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0
+  }
+}

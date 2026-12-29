@@ -23,6 +23,65 @@
       !ch.isPlayer && ch.alive!==false && !ch.dead && !ch.retired && !ch._retired &&
       !ch._imprisoned && !ch.imprisoned && !ch._missing && !ch._exiled;
   }
+  function normalize(g){
+    // Preserve the old accounting references separately from map geometry.
+    if(g.sid==='sc-tianqi7-1627'){
+      function walk(nodes,parent){
+        for(const d of nodes || []){
+          if(parent && parent.id?.startsWith('map-group-ming-') && d.parentDivisionId!==parent.id){
+            d.accountingParentId=d.parentDivisionId;
+            d.parentDivisionId=parent.id;
+          }
+          if(parent && d.mapRegionId===parent.id &&
+              ['div_mp3yvbbucgxfr','div_mp3yvbbuomlca','div_mp3yvbbu0vhct','div_mp3yvbbusohkn'].includes(parent.id)){
+            d.accountingRegionId=d.mapRegionId;
+            delete d.mapRegionId;
+          }
+          walk(d.children,d);
+        }
+      }
+      for(const tree of Object.values(g.adminHierarchy || {}))walk(tree.divisions);
+    }
+    TM.OfficeHolderState.walk(g.officeTree,p=>{if(p.localStaffing)reconcile(g,p);});
+  }
+  function reconcile(g,p){
+    const state=TM.OfficeHolderState.read(g,p);
+    const active=state.holders.filter(h=>!h.char || h.char.alive!==false && !h.char.dead);
+    const d=divisions(g).find(node=>node.id===p.regionId);
+    if(active.length!==state.holders.length){
+      p.actualHolders=active.map(h=>h.row);
+      p.unrecordedCount=state.actualCount-state.holders.length;
+      root._offSyncLegacyHolderFields(p,g);
+      p.vacancyCount=Math.max(0,state.establishedCount-p.actualCount);
+      p.occupancyStatus=p.actualCount?'occupied':'vacant';
+    }
+    const names=active.map(h=>h.name).filter(Boolean);
+    const unknown=state.actualCount-state.holders.length+active.length-names.length;
+    if(unknown)names.push('未具名×'+unknown);
+    const label=names.join('、') || '空缺·待补';
+    if(d){
+      const changed=d.localStaffLabel!==label;
+      d.governor=p.holder;
+      d.governorId=p.holderId;
+      d.localStaffLabel=label;
+      if(changed && p.mapRegionId){
+        const path=document.querySelector('.tmf-region[data-region-id="'+CSS.escape(p.mapRegionId)+'"]');
+        const title=document.querySelector('.tmf-region-label[data-label-tier="prefecture"][data-region-id="'+CSS.escape(p.mapRegionId)+'"] title');
+        if(path)path.setAttribute('aria-label',d.name+' · '+label);
+        if(title)title.textContent=(title.parentNode.dataset.fullName || d.name)+' · '+label;
+      }
+    }
+    return label;
+  }
+  // A dossier remains readable if the territory changes hands or its office is ambiguous.
+  function current(g,id){
+    let office;
+    TM.OfficeHolderState.walk(g.officeTree,p=>{
+      if(p.localStaffing && p.regionId===id)office=office===undefined?p:null;
+    });
+    if(!office)return null;
+    return {label:reconcile(g,office),position:office};
+  }
   function inspect(g,id){
     const found=divisions(g).filter(d=>d.id===id);
     requireState(found.length===1,'本朝辖区编号缺失或存在歧义');
@@ -44,6 +103,7 @@
     };
     requireState(!position.regionId || position.regionId===id,'职位属于另一辖区');
     requireState(!TM.NativeWorld || TM.NativeWorld.officePermission(g,position),'无该职位任免权');
+    if(position.localStaffing)reconcile(g,position);
     const state=TM.OfficeHolderState.read(g,position);
     requireState(!existing || !division.governorId || state.holders.some(h=>h.characterId===division.governorId),
       '辖区与官册主官不一致，请先核实');
@@ -102,7 +162,9 @@
         const {division,position,next,limit,anonymous}=change;
         const rows=next.map(h=>({...h.row,name:h.name,characterId:h.characterId || undefined}));
         const count=rows.length+anonymous;
-        const updated={...position,regionId:division.id,localStaffing:true,actualHolders:rows,establishedCount:limit,headCount:limit,
+        const mapRegionId=division.mapRegionId || position.mapRegionId ||
+          root.TMPhase8FormalBridge.map.getMapData().regions.find(r=>r.adminBinding===division.id)?.id;
+        const updated={...position,mapRegionId,regionId:division.id,localStaffing:true,actualHolders:rows,establishedCount:limit,headCount:limit,
           unrecordedCount:anonymous,vacancyCount:Math.max(0,limit-count),
           occupancyStatus:count?'occupied':'vacant'};
         root._offSyncLegacyHolderFields(updated,g);
@@ -127,6 +189,17 @@
           if(holder.char && !holder.char.officialTitle)holder.char.officialTitle=updated.name;
         }
       }
+      for(const {change,updated,division} of prepared){
+        reconcile(g,updated);
+        for(const h of [...change.holders,...change.next]){
+          if(!h.char || change.holders.includes(h)===change.next.includes(h))continue;
+          const event='第'+g.turn+'回合'+(change.next.includes(h)?'就任':'卸任')+division.name+'·'+updated.name;
+          if(g.chars.filter(c=>c.name===h.name).length===1)
+            root.NpcMemorySystem?.remember(h.name,event,'平',6,'天子',
+              {type:'fact',source:'witnessed',sourceRefs:[division.id]});
+        }
+      }
+      if(document.getElementById('office-summary')?.offsetParent)root.renderOfficeTree?.(true);
       if(root.addEB)root.addEB('任免',current.lines.join('。'));
     }};
   }
@@ -155,6 +228,7 @@
       <label>任职方式<select style="display:block;width:100%;margin:.5em 0"></select></label>
       </section><p style="white-space:pre-line" role="status"></p>
       <div class="mem-actions"><button class="mem-btn">取消</button><button class="mem-btn approve">预览安置方案</button></div>`;
+    for(const control of dialog.querySelectorAll('button,select,input'))control.style.minHeight='44px';
     const find=selector=>dialog.querySelector(selector);
     find('h3').textContent=current.division.name+' · '+current.position.name;
     const field=find('fieldset');
@@ -162,7 +236,7 @@
     if(current.anonymous)field.append('未具名占员 '+current.anonymous+' 人');
     for(const h of current.holders){
       const label=document.createElement('label');
-      label.style.display='block';
+      label.style.cssText='display:flex;align-items:center;min-height:44px';
       const check=document.createElement('input');
       check.type='checkbox';
       check.value=h.characterId;
@@ -223,5 +297,5 @@
     document.body.append(dialog);
     dialog.showModal();
   }
-  TM.LocalOffices={inspect,preview,open};
+  TM.LocalOffices={inspect,preview,open,reconcile,normalize,current};
 })(window);

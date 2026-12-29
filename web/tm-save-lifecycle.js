@@ -2062,6 +2062,7 @@ async function _fullLoadGameApplyImpl(data, loadOptions, _loadTxn){
     _$("shiji-btn").classList.add("show");
     _$("save-btn").classList.add("show");
 
+    window.TM?.LocalOffices?.normalize(GM);
     enterGame();
     renderGameState();
     renderOfficeTree();
