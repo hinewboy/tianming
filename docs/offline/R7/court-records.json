@@ -1,0 +1,12 @@
+{
+  "turns": 30,
+  "cases": 6,
+  "review": "已核履历",
+  "charge": "证据不足，存查",
+  "historicalEvidence": true,
+  "scoresUnchanged": true,
+  "rumourExpired": true,
+  "privateAfterReload": true,
+  "noPublicLeak": true,
+  "deadSpeakerBlocked": true
+}

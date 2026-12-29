@@ -202,8 +202,28 @@ const server = http.createServer((req, res) => {
           Array.from(book.querySelectorAll('nav button')).find(x=>x.textContent.replace('◆ ','')===b.replace('◆ ','')).click();
           await Promise.resolve();
         }
+        let privacy;
+        if(TM.CourtRecords){
+          Array.from(book.querySelectorAll('nav button')).find(b=>b.textContent.includes('人事与内廷')).click();
+          await Promise.resolve();
+          const click=async label=>{
+            Array.from(book.querySelectorAll('button')).find(b=>b.textContent===label).click();
+            await Promise.resolve();
+          };
+          await click('请考官评卷');
+          await click('确认执行');
+          await click('家学');
+          const c=GM.campaignBook.court;
+          const note=c.notes.find(n=>n.type==='内廷密谈');
+          if(!note||!c.exams.length)throw Error('missing confidential records');
+          const publicText=JSON.stringify([GM.evtLog,GM.shijiHistory,GM.qijuHistory,GM.jishiRecords,GM.campaignBook.history]);
+          const saved=_buildSaveState({detach:true});
+          privacy={exam:c.exams.length,privateSaved:saved.GM.campaignBook.court.notes.some(n=>n.id===note.id),
+            publicLeak:publicText.includes(note.body),outsider:GM.chars.some(ch=>!note.participants.includes(ch.id)&&TM.CourtRecords.read(GM,ch.id).some(n=>n.id===note.id))};
+          if(privacy.publicLeak||privacy.outsider||!privacy.privateSaved)throw Error('private note scope');
+        }
         book.close();
-        return {titles,regions:TM.Campaign.places(GM).length};
+        return {titles,regions:TM.Campaign.places(GM).length,privacy};
       });
       write();
       const steps=Number(process.env.CAMPAIGN_TURNS||1);
