@@ -179,12 +179,82 @@
       "events": 5,
       "entries": 0,
       "ms": 142796
+    },
+    {
+      "turn": 22,
+      "last": 22,
+      "events": 5,
+      "entries": 0,
+      "ms": 177544
+    },
+    {
+      "turn": 23,
+      "last": 23,
+      "events": 6,
+      "entries": 0,
+      "ms": 167357
+    },
+    {
+      "turn": 24,
+      "last": 24,
+      "events": 6,
+      "entries": 0,
+      "ms": 149334
+    },
+    {
+      "turn": 25,
+      "last": 25,
+      "events": 6,
+      "entries": 0,
+      "ms": 155288
+    },
+    {
+      "turn": 26,
+      "last": 26,
+      "events": 6,
+      "entries": 0,
+      "ms": 172696
+    },
+    {
+      "turn": 27,
+      "last": 27,
+      "events": 6,
+      "entries": 0,
+      "ms": 157719
+    },
+    {
+      "turn": 28,
+      "last": 28,
+      "events": 6,
+      "entries": 0,
+      "ms": 165481
+    },
+    {
+      "turn": 29,
+      "last": 29,
+      "events": 7,
+      "entries": 0,
+      "ms": 167190
+    },
+    {
+      "turn": 30,
+      "last": 30,
+      "events": 7,
+      "entries": 0,
+      "ms": 174732
+    },
+    {
+      "turn": 31,
+      "last": 31,
+      "events": 7,
+      "entries": 0,
+      "ms": 170220
     }
   ],
   "result": {
-    "turn": 21,
-    "last": 21,
-    "events": 5,
+    "turn": 31,
+    "last": 31,
+    "events": 7,
     "entries": 0
   },
   "network": {

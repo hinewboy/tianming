@@ -126,6 +126,8 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('.home-tools > button').count(),5);
     }
     async function playTurns(steps){
+      const checkpoint=process.env.CAMPAIGN_CHECKPOINT==='1';
+      if(checkpoint)assert.equal(profile,'empty');
       if(process.env.INTERRUPT_OFFLINE){
         await page.evaluate(()=>{
           Object.defineProperty(navigator,'onLine',{value:false});
@@ -165,6 +167,26 @@ const server = http.createServer((req, res) => {
           assert.deepEqual(report.errors,[]);
           assert.equal(report.result.turn,before+1);
           assert.equal(report.result.last,before+1);
+          if(checkpoint && i===steps-1){
+            const target=path.join(out,'checkpoint.gz');
+            fs.writeFileSync(target+'.part','',{mode:0o600});
+            await page.exposeFunction('saveTestChunk',chunk=>{
+              fs.appendFileSync(target+'.part',Buffer.from(chunk,'base64'));
+            });
+            report.checkpoint=await page.evaluate(async()=>{
+              const save=_buildSaveState({detach:true});
+              if(save.P.ai?.key || !save.GM.campaignBook)throw Error('unexpected snapshot');
+              const stream=new Blob([JSON.stringify(save)]).stream().pipeThrough(new CompressionStream('gzip'));
+              for await(const block of stream){
+                for(let k=0;k<block.length;k+=24576){
+                  await window.saveTestChunk(btoa(String.fromCharCode(...block.subarray(k,k+24576))));
+                }
+              }
+              return {turn:save.GM.turn,entries:save.GM.campaignBook.ledger.length,balance:save.GM.guoku.balance,grain:save.GM.guoku.grain};
+            });
+            assert.equal(report.checkpoint.turn,before+1);
+            fs.renameSync(target+'.part',target);
+          }
         } finally {clearTimeout(watchdog);}
       }
     }
@@ -195,9 +217,14 @@ const server = http.createServer((req, res) => {
         return {turn:GM.turn,sid:GM.sid,history:GM.shijiHistory.length,actors:GM.chars.length,
           dialogue:Object.values(GM.wenduiHistory).flat().some(x=>x.source==='local-model')};
       },switching);
-      assert.equal(report.restore.turn,2);
+      const resume=process.env.CAMPAIGN_RESUME;
+      if(resume){
+        const expected=JSON.parse(resume);
+        assert.deepEqual(await page.evaluate(()=>({turn:GM.turn,entries:GM.campaignBook.ledger.length,
+          balance:GM.guoku.balance,grain:GM.guoku.grain})),expected);
+      } else assert.equal(report.restore.turn,2);
       assert.equal(report.restore.sid,'sc-tianqi7-1627');
-      assert.ok(report.restore.dialogue && report.restore.history>0 && report.restore.actors>0);
+      assert.ok((resume||report.restore.dialogue) && report.restore.history>0 && report.restore.actors>0);
       if(process.env.CAMPAIGN_TURNS)await playTurns(Number(process.env.CAMPAIGN_TURNS));
       else if (switching && profile==='saved') {
         await page.evaluate(()=>{window.endTurn();});
