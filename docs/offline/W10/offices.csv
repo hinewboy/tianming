@@ -1,0 +1,916 @@
+﻿剧本,势力,官署ID,官署,上级,官职ID,官职,查找键,类型
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14j,政事堂 (中书门下·都堂),,,,off_ssmqq1w3s14j,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14j,政事堂 (中书门下·都堂),,,尚书左仆射兼门下侍郎,off_ssmqq1w3s14j/尚书左仆射兼门下侍郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14j,政事堂 (中书门下·都堂),,,尚书右仆射兼中书侍郎,off_ssmqq1w3s14j/尚书右仆射兼中书侍郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14j,政事堂 (中书门下·都堂),,,参知政事 (执政),off_ssmqq1w3s14j/参知政事 (执政),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14j,政事堂 (中书门下·都堂),,,中书舍人 (掌外制),off_ssmqq1w3s14j/中书舍人 (掌外制),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14j,政事堂 (中书门下·都堂),,,都堂检正诸房公事·堂后官,off_ssmqq1w3s14j/都堂检正诸房公事·堂后官,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14j,政事堂 (中书门下·都堂),,,中书门下检正诸房公事 (检正官),off_ssmqq1w3s14j/中书门下检正诸房公事 (检正官),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14j,政事堂 (中书门下·都堂),,,起居郎·起居舍人 (记注),off_ssmqq1w3s14j/起居郎·起居舍人 (记注),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14k,尚书省 (左右司·都省),,,,off_ssmqq1w3s14k,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14k,尚书省 (左右司·都省),,,尚书左丞,off_ssmqq1w3s14k/尚书左丞,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14k,尚书省 (左右司·都省),,,尚书右丞,off_ssmqq1w3s14k/尚书右丞,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14k,尚书省 (左右司·都省),,,尚书左司郎中·员外郎,off_ssmqq1w3s14k/尚书左司郎中·员外郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14k,尚书省 (左右司·都省),,,尚书右司郎中·员外郎,off_ssmqq1w3s14k/尚书右司郎中·员外郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14l,门下省 (封驳·审读),,,,off_ssmqq1w3s14l,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14l,门下省 (封驳·审读),,,给事中 (掌封驳),off_ssmqq1w3s14l/给事中 (掌封驳),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14l,门下省 (封驳·审读),,,起居郎,off_ssmqq1w3s14l/起居郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14l,门下省 (封驳·审读),,,门下省录事·主事,off_ssmqq1w3s14l/门下省录事·主事,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14m,枢密院,,,,off_ssmqq1w3s14m,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14m,枢密院,,,知枢密院事,off_ssmqq1w3s14m/知枢密院事,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14m,枢密院,,,同知枢密院事,off_ssmqq1w3s14m/同知枢密院事,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14m,枢密院,,,签书枢密院事,off_ssmqq1w3s14m/签书枢密院事,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14m,枢密院,,,枢密院都承旨·副都承旨,off_ssmqq1w3s14m/枢密院都承旨·副都承旨,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14m,枢密院,,,枢密院检详诸房文字,off_ssmqq1w3s14m/枢密院检详诸房文字,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14m,枢密院,,,枢密直学士,off_ssmqq1w3s14m/枢密直学士,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14m,枢密院,,,编修官·计议官,off_ssmqq1w3s14m/编修官·计议官,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14n,户部 (建炎领三司财计),,,,off_ssmqq1w3s14n,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14n,户部 (建炎领三司财计),,,户部尚书,off_ssmqq1w3s14n/户部尚书,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14n,户部 (建炎领三司财计),,,户部侍郎,off_ssmqq1w3s14n/户部侍郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14n,户部 (建炎领三司财计),,,度支郎中,off_ssmqq1w3s14n/度支郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14n,户部 (建炎领三司财计),,,金部郎中,off_ssmqq1w3s14n/金部郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14n,户部 (建炎领三司财计),,,仓部郎中,off_ssmqq1w3s14n/仓部郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14n,户部 (建炎领三司财计),,,户部员外郎,off_ssmqq1w3s14n/户部员外郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14o,吏部 (文武铨选),,,,off_ssmqq1w3s14o,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14o,吏部 (文武铨选),,,吏部尚书,off_ssmqq1w3s14o/吏部尚书,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14o,吏部 (文武铨选),,,吏部侍郎,off_ssmqq1w3s14o/吏部侍郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14o,吏部 (文武铨选),,,尚书左选郎中,off_ssmqq1w3s14o/尚书左选郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14o,吏部 (文武铨选),,,尚书右选郎中,off_ssmqq1w3s14o/尚书右选郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14o,吏部 (文武铨选),,,司封司勋考功郎中,off_ssmqq1w3s14o/司封司勋考功郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14o,吏部 (文武铨选),,,吏部员外郎,off_ssmqq1w3s14o/吏部员外郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14p,礼部 (礼乐·贡举·外交),,,,off_ssmqq1w3s14p,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14p,礼部 (礼乐·贡举·外交),,,礼部尚书,off_ssmqq1w3s14p/礼部尚书,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14p,礼部 (礼乐·贡举·外交),,,礼部侍郎,off_ssmqq1w3s14p/礼部侍郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14p,礼部 (礼乐·贡举·外交),,,祠部郎中,off_ssmqq1w3s14p/祠部郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14p,礼部 (礼乐·贡举·外交),,,主客郎中,off_ssmqq1w3s14p/主客郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14p,礼部 (礼乐·贡举·外交),,,膳部郎中,off_ssmqq1w3s14p/膳部郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14p,礼部 (礼乐·贡举·外交),,,礼部员外郎,off_ssmqq1w3s14p/礼部员外郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14q,兵部 (武选簿籍·虚柄),,,,off_ssmqq1w3s14q,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14q,兵部 (武选簿籍·虚柄),,,兵部尚书,off_ssmqq1w3s14q/兵部尚书,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14q,兵部 (武选簿籍·虚柄),,,兵部侍郎,off_ssmqq1w3s14q/兵部侍郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14q,兵部 (武选簿籍·虚柄),,,职方郎中,off_ssmqq1w3s14q/职方郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14q,兵部 (武选簿籍·虚柄),,,驾部郎中,off_ssmqq1w3s14q/驾部郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14q,兵部 (武选簿籍·虚柄),,,库部郎中,off_ssmqq1w3s14q/库部郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14q,兵部 (武选簿籍·虚柄),,,兵部员外郎,off_ssmqq1w3s14q/兵部员外郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14r,刑部 (刑法奏谳),,,,off_ssmqq1w3s14r,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14r,刑部 (刑法奏谳),,,刑部尚书,off_ssmqq1w3s14r/刑部尚书,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14r,刑部 (刑法奏谳),,,刑部侍郎,off_ssmqq1w3s14r/刑部侍郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14r,刑部 (刑法奏谳),,,都官郎中,off_ssmqq1w3s14r/都官郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14r,刑部 (刑法奏谳),,,比部郎中,off_ssmqq1w3s14r/比部郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14r,刑部 (刑法奏谳),,,司门郎中,off_ssmqq1w3s14r/司门郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14r,刑部 (刑法奏谳),,,刑部员外郎,off_ssmqq1w3s14r/刑部员外郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14s,工部 (营缮屯田水利),,,,off_ssmqq1w3s14s,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14s,工部 (营缮屯田水利),,,工部尚书,off_ssmqq1w3s14s/工部尚书,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14s,工部 (营缮屯田水利),,,工部侍郎,off_ssmqq1w3s14s/工部侍郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14s,工部 (营缮屯田水利),,,屯田郎中,off_ssmqq1w3s14s/屯田郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14s,工部 (营缮屯田水利),,,虞部郎中,off_ssmqq1w3s14s/虞部郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14s,工部 (营缮屯田水利),,,水部郎中,off_ssmqq1w3s14s/水部郎中,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14s,工部 (营缮屯田水利),,,工部员外郎,off_ssmqq1w3s14s/工部员外郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14t,御史台,,,,off_ssmqq1w3s14t,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14t,御史台,,,御史中丞,off_ssmqq1w3s14t/御史中丞,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14t,御史台,,,侍御史,off_ssmqq1w3s14t/侍御史,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14t,御史台,,,殿中侍御史,off_ssmqq1w3s14t/殿中侍御史,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14t,御史台,,,监察御史,off_ssmqq1w3s14t/监察御史,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14t,御史台,,,台院·检法·主簿吏属,off_ssmqq1w3s14t/台院·检法·主簿吏属,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14u,谏院,,,,off_ssmqq1w3s14u,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14u,谏院,,,左谏议大夫,off_ssmqq1w3s14u/左谏议大夫,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14u,谏院,,,右谏议大夫,off_ssmqq1w3s14u/右谏议大夫,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14u,谏院,,,左右司谏,off_ssmqq1w3s14u/左右司谏,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14u,谏院,,,左右正言,off_ssmqq1w3s14u/左右正言,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14v,通进银台司·登闻检院鼓院 (章奏·诉冤),,,,off_ssmqq1w3s14v,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14v,通进银台司·登闻检院鼓院 (章奏·诉冤),,,知通进银台司,off_ssmqq1w3s14v/知通进银台司,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14v,通进银台司·登闻检院鼓院 (章奏·诉冤),,,知登闻检院,off_ssmqq1w3s14v/知登闻检院,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14v,通进银台司·登闻检院鼓院 (章奏·诉冤),,,知登闻鼓院,off_ssmqq1w3s14v/知登闻鼓院,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14w,翰林学士院 (内制),,,,off_ssmqq1w3s14w,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14w,翰林学士院 (内制),,,翰林学士承旨,off_ssmqq1w3s14w/翰林学士承旨,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14w,翰林学士院 (内制),,,翰林学士·知制诰,off_ssmqq1w3s14w/翰林学士·知制诰,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14w,翰林学士院 (内制),,,翰林侍读·侍讲学士,off_ssmqq1w3s14w/翰林侍读·侍讲学士,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14w,翰林学士院 (内制),,,翰林直学士·直院·权直 (内制),off_ssmqq1w3s14w/翰林直学士·直院·权直 (内制),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14x,秘书省 (典籍·国史),,,,off_ssmqq1w3s14x,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14x,秘书省 (典籍·国史),,,秘书监·少监,off_ssmqq1w3s14x/秘书监·少监,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14x,秘书省 (典籍·国史),,,秘书丞·秘书郎·校书郎·正字,off_ssmqq1w3s14x/秘书丞·秘书郎·校书郎·正字,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14x,秘书省 (典籍·国史),,,著作郎·著作佐郎 (国史院),off_ssmqq1w3s14x/著作郎·著作佐郎 (国史院),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14x,秘书省 (典籍·国史),,,秘书丞·秘阁校理·检讨,off_ssmqq1w3s14x/秘书丞·秘阁校理·检讨,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14y,殿阁学士 (龙图·天章·宝文诸阁·贴职),,,,off_ssmqq1w3s14y,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14y,殿阁学士 (龙图·天章·宝文诸阁·贴职),,,诸殿学士 (观文·资政·端明),off_ssmqq1w3s14y/诸殿学士 (观文·资政·端明),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14y,殿阁学士 (龙图·天章·宝文诸阁·贴职),,,诸阁学士·直学士 (龙图·天章·宝文·显谟·徽猷),off_ssmqq1w3s14y/诸阁学士·直学士 (龙图·天章·宝文·显谟·徽猷),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14y,殿阁学士 (龙图·天章·宝文诸阁·贴职),,,诸阁待制,off_ssmqq1w3s14y/诸阁待制,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14y,殿阁学士 (龙图·天章·宝文诸阁·贴职),,,诸阁直阁·诸阁修撰 (贴职),off_ssmqq1w3s14y/诸阁直阁·诸阁修撰 (贴职),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14z,九寺 (太常·光禄·卫尉·太仆·大理·鸿胪·司农·太府·宗正),,,,off_ssmqq1w3s14z,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14z,九寺 (太常·光禄·卫尉·太仆·大理·鸿胪·司农·太府·宗正),,,太常寺卿·少卿·丞,off_ssmqq1w3s14z/太常寺卿·少卿·丞,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14z,九寺 (太常·光禄·卫尉·太仆·大理·鸿胪·司农·太府·宗正),,,大理寺卿·少卿·丞·评事,off_ssmqq1w3s14z/大理寺卿·少卿·丞·评事,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14z,九寺 (太常·光禄·卫尉·太仆·大理·鸿胪·司农·太府·宗正),,,太府寺卿·少卿·丞,off_ssmqq1w3s14z/太府寺卿·少卿·丞,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14z,九寺 (太常·光禄·卫尉·太仆·大理·鸿胪·司农·太府·宗正),,,司农寺卿·少卿·丞,off_ssmqq1w3s14z/司农寺卿·少卿·丞,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14z,九寺 (太常·光禄·卫尉·太仆·大理·鸿胪·司农·太府·宗正),,,光禄·卫尉·太仆·鸿胪·宗正寺卿·少卿·丞,off_ssmqq1w3s14z/光禄·卫尉·太仆·鸿胪·宗正寺卿·少卿·丞,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14z,九寺 (太常·光禄·卫尉·太仆·大理·鸿胪·司农·太府·宗正),,,太常少卿·太常丞·博士·太祝·奉礼郎,off_ssmqq1w3s14z/太常少卿·太常丞·博士·太祝·奉礼郎,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14z,九寺 (太常·光禄·卫尉·太仆·大理·鸿胪·司农·太府·宗正),,,大理少卿·大理正·司直·评事,off_ssmqq1w3s14z/大理少卿·大理正·司直·评事,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14z,九寺 (太常·光禄·卫尉·太仆·大理·鸿胪·司农·太府·宗正),,,太府少卿·太府丞·主簿,off_ssmqq1w3s14z/太府少卿·太府丞·主簿,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14z,九寺 (太常·光禄·卫尉·太仆·大理·鸿胪·司农·太府·宗正),,,司农少卿·司农丞·主簿,off_ssmqq1w3s14z/司农少卿·司农丞·主簿,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s14z,九寺 (太常·光禄·卫尉·太仆·大理·鸿胪·司农·太府·宗正),,,宗正少卿·宗正丞·主簿 (大宗正司),off_ssmqq1w3s14z/宗正少卿·宗正丞·主簿 (大宗正司),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s150,五监 (国子·少府·将作·军器·都水),,,,off_ssmqq1w3s150,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s150,五监 (国子·少府·将作·军器·都水),,,国子监祭酒·司业·丞·博士,off_ssmqq1w3s150/国子监祭酒·司业·丞·博士,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s150,五监 (国子·少府·将作·军器·都水),,,军器监·少监·丞,off_ssmqq1w3s150/军器监·少监·丞,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s150,五监 (国子·少府·将作·军器·都水),,,将作监·少监·丞,off_ssmqq1w3s150/将作监·少监·丞,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s150,五监 (国子·少府·将作·军器·都水),,,少府监·都水监·少监·丞,off_ssmqq1w3s150/少府监·都水监·少监·丞,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s150,五监 (国子·少府·将作·军器·都水),,,国子司业·国子丞·主簿·学正学录,off_ssmqq1w3s150/国子司业·国子丞·主簿·学正学录,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s150,五监 (国子·少府·将作·军器·都水),,,军器丞·主簿·都作院监官,off_ssmqq1w3s150/军器丞·主簿·都作院监官,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s150,五监 (国子·少府·将作·军器·都水),,,将作丞·主簿·监官,off_ssmqq1w3s150/将作丞·主簿·监官,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s150,五监 (国子·少府·将作·军器·都水),,,都水丞·主簿·监丞 (导洛通汴·堤堰),off_ssmqq1w3s150/都水丞·主簿·监丞 (导洛通汴·堤堰),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s151,司天监·太史局 (天文历法),,,,off_ssmqq1w3s151,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s151,司天监·太史局 (天文历法),,,判司天监·提举太史局,off_ssmqq1w3s151/判司天监·提举太史局,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s151,司天监·太史局 (天文历法),,,太史令·灵台郎·保章正·挈壶正,off_ssmqq1w3s151/太史令·灵台郎·保章正·挈壶正,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s152,入内内侍省·内侍省 (内廷宦寺),,,,off_ssmqq1w3s152,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s152,入内内侍省·内侍省 (内廷宦寺),,,入内内侍省都都知,off_ssmqq1w3s152/入内内侍省都都知,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s152,入内内侍省·内侍省 (内廷宦寺),,,入内内侍省副都知·押班,off_ssmqq1w3s152/入内内侍省副都知·押班,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s152,入内内侍省·内侍省 (内廷宦寺),,,内侍省都知·押班 (前省),off_ssmqq1w3s152/内侍省都知·押班 (前省),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s152,入内内侍省·内侍省 (内廷宦寺),,,内东头·西头供奉官·黄门,off_ssmqq1w3s152/内东头·西头供奉官·黄门,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s153,詹事府·东宫官 (高宗无嗣·虚置),,,,off_ssmqq1w3s153,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s153,詹事府·东宫官 (高宗无嗣·虚置),,,太子詹事·少詹事,off_ssmqq1w3s153/太子詹事·少詹事,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s153,詹事府·东宫官 (高宗无嗣·虚置),,,太子宾客·左右庶子·谕德,off_ssmqq1w3s153/太子宾客·左右庶子·谕德,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s154,御营司 (建炎元年新设·总兵柄),,,,off_ssmqq1w3s154,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s154,御营司 (建炎元年新设·总兵柄),,,御营使,off_ssmqq1w3s154/御营使,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s154,御营司 (建炎元年新设·总兵柄),,,御营副使,off_ssmqq1w3s154/御营副使,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s154,御营司 (建炎元年新设·总兵柄),,,御营司参赞军事·提举一行事务,off_ssmqq1w3s154/御营司参赞军事·提举一行事务,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s154,御营司 (建炎元年新设·总兵柄),,,御营都统制,off_ssmqq1w3s154/御营都统制,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s154,御营司 (建炎元年新设·总兵柄),,,御营左军统制,off_ssmqq1w3s154/御营左军统制,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s154,御营司 (建炎元年新设·总兵柄),,,御营右军统制,off_ssmqq1w3s154/御营右军统制,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s154,御营司 (建炎元年新设·总兵柄),,,御营前军统制,off_ssmqq1w3s154/御营前军统制,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s154,御营司 (建炎元年新设·总兵柄),,,御营中军统制,off_ssmqq1w3s154/御营中军统制,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s154,御营司 (建炎元年新设·总兵柄),,,御营后军统制,off_ssmqq1w3s154/御营后军统制,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s155,三衙 (殿前·侍卫马军·步军司),,,,off_ssmqq1w3s155,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s155,三衙 (殿前·侍卫马军·步军司),,,殿前都指挥使·副都指挥使·都虞候,off_ssmqq1w3s155/殿前都指挥使·副都指挥使·都虞候,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s155,三衙 (殿前·侍卫马军·步军司),,,侍卫亲军马军都指挥使·副·都虞候,off_ssmqq1w3s155/侍卫亲军马军都指挥使·副·都虞候,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s155,三衙 (殿前·侍卫马军·步军司),,,侍卫亲军步军都指挥使·副·都虞候,off_ssmqq1w3s155/侍卫亲军步军都指挥使·副·都虞候,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s155,三衙 (殿前·侍卫马军·步军司),,,殿前司诸军都指挥使·都虞候·指挥使 (亲卫),off_ssmqq1w3s155/殿前司诸军都指挥使·都虞候·指挥使 (亲卫),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s155,三衙 (殿前·侍卫马军·步军司),,,马军司诸军都指挥使·都虞候·指挥使,off_ssmqq1w3s155/马军司诸军都指挥使·都虞候·指挥使,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s155,三衙 (殿前·侍卫马军·步军司),,,步军司诸军都指挥使·都虞候·指挥使,off_ssmqq1w3s155/步军司诸军都指挥使·都虞候·指挥使,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s156,皇城司·诸班直 (禁卫·亲从),,,,off_ssmqq1w3s156,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s156,皇城司·诸班直 (禁卫·亲从),,,勾当皇城司,off_ssmqq1w3s156/勾当皇城司,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s156,皇城司·诸班直 (禁卫·亲从),,,诸班直都虞候·亲从官,off_ssmqq1w3s156/诸班直都虞候·亲从官,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s157,东京留守司 (北疆·开封·孤悬),,,,off_ssmqq1w3s157,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s157,东京留守司 (北疆·开封·孤悬),,,东京留守兼开封尹,off_ssmqq1w3s157/东京留守兼开封尹,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s157,东京留守司 (北疆·开封·孤悬),,,东京留守司判官·参议官,off_ssmqq1w3s157/东京留守司判官·参议官,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s157,东京留守司 (北疆·开封·孤悬),,,留守司统制官·统领,off_ssmqq1w3s157/留守司统制官·统领,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s158,关陕宣抚·制置司 (西军),,,,off_ssmqq1w3s158,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s158,关陕宣抚·制置司 (西军),,,宣抚处置使 (川陕·待置),off_ssmqq1w3s158/宣抚处置使 (川陕·待置),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s158,关陕宣抚·制置司 (西军),,,泾原路统制官,off_ssmqq1w3s158/泾原路统制官,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s158,关陕宣抚·制置司 (西军),,,泾原路第十二将副将,off_ssmqq1w3s158/泾原路第十二将副将,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s158,关陕宣抚·制置司 (西军),,,西军诸路统制,off_ssmqq1w3s158/西军诸路统制,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s159,河北招抚司 (北疆·李纲罢后随废),,,,off_ssmqq1w3s159,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s159,河北招抚司 (北疆·李纲罢后随废),,,河北招抚使,off_ssmqq1w3s159/河北招抚使,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s159,河北招抚司 (北疆·李纲罢后随废),,,招抚司干办·准备差使,off_ssmqq1w3s159/招抚司干办·准备差使,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s15a,河东经制司 (北疆·李纲罢后随废),,,,off_ssmqq1w3s15a,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s15a,河东经制司 (北疆·李纲罢后随废),,,河东经制副使,off_ssmqq1w3s15a/河东经制副使,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s15b,诸路监司 (帅·漕·宪·仓),,,,off_ssmqq1w3s15b,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s15b,诸路监司 (帅·漕·宪·仓),,,转运使·副使·判官 (漕司),off_ssmqq1w3s15b/转运使·副使·判官 (漕司),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s15b,诸路监司 (帅·漕·宪·仓),,,提点刑狱公事 (宪司),off_ssmqq1w3s15b/提点刑狱公事 (宪司),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s15b,诸路监司 (帅·漕·宪·仓),,,提举常平·茶盐·市舶公事 (仓司),off_ssmqq1w3s15b/提举常平·茶盐·市舶公事 (仓司),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s15b,诸路监司 (帅·漕·宪·仓),,,走马承受·主管机宜·准备差遣 (监司幕职),off_ssmqq1w3s15b/走马承受·主管机宜·准备差遣 (监司幕职),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s15c,府州军监 (郡政·亲民),,,,off_ssmqq1w3s15c,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s15c,府州军监 (郡政·亲民),,,知府 (行在·要郡),off_ssmqq1w3s15c/知府 (行在·要郡),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s15c,府州军监 (郡政·亲民),,,知州·知军·知监,off_ssmqq1w3s15c/知州·知军·知监,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s15c,府州军监 (郡政·亲民),,,通判 (州·监州),off_ssmqq1w3s15c/通判 (州·监州),position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s15c,府州军监 (郡政·亲民),,,签判·州院司理·司法·司户参军,off_ssmqq1w3s15c/签判·州院司理·司法·司户参军,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s15d,县 (亲民·赤畿望紧),,,,off_ssmqq1w3s15d,department
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s15d,县 (亲民·赤畿望紧),,,知县·县令,off_ssmqq1w3s15d/知县·县令,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s15d,县 (亲民·赤畿望紧),,,县丞·主簿·县尉,off_ssmqq1w3s15d/县丞·主簿·县尉,position
+sc-jianyan1-1127-shaosong,player,off_ssmqq1w3s15d,县 (亲民·赤畿望紧),,,巡检·监镇·砦官 (县属差遣),off_ssmqq1w3s15d/巡检·监镇·砦官 (县属差遣),position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,,off_ss1127_circuit_governors,department
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,京东西路安抚使,off_ss1127_circuit_governors/京东西路安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,京东东路经略安抚使,off_ss1127_circuit_governors/京东东路经略安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,京西北路安抚使,off_ss1127_circuit_governors/京西北路安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,京西南路安抚使,off_ss1127_circuit_governors/京西南路安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,永兴军路经略安抚使,off_ss1127_circuit_governors/永兴军路经略安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,淮南东路安抚使,off_ss1127_circuit_governors/淮南东路安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,淮南西路安抚使,off_ss1127_circuit_governors/淮南西路安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,江南东路安抚使,off_ss1127_circuit_governors/江南东路安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,江南西路安抚使,off_ss1127_circuit_governors/江南西路安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,荆湖北路安抚使,off_ss1127_circuit_governors/荆湖北路安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,荆湖南路安抚使,off_ss1127_circuit_governors/荆湖南路安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,成都府路安抚使,off_ss1127_circuit_governors/成都府路安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,秦凤路经略安抚使,off_ss1127_circuit_governors/秦凤路经略安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,泾原路经略安抚使,off_ss1127_circuit_governors/泾原路经略安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,环庆路经略安抚使,off_ss1127_circuit_governors/环庆路经略安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,鄜延路经略安抚使,off_ss1127_circuit_governors/鄜延路经略安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,熙河兰湟路经略安抚使,off_ss1127_circuit_governors/熙河兰湟路经略安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,福建路安抚使,off_ss1127_circuit_governors/福建路安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,广南东路经略安抚使,off_ss1127_circuit_governors/广南东路经略安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,广南西路经略安抚使,off_ss1127_circuit_governors/广南西路经略安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,潼川府路安抚使,off_ss1127_circuit_governors/潼川府路安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,夔州路安抚使,off_ss1127_circuit_governors/夔州路安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,利州路安抚使,off_ss1127_circuit_governors/利州路安抚使,position
+sc-jianyan1-1127-shaosong,player,off_ss1127_circuit_governors,诸路帅司,,,知三泉县,off_ss1127_circuit_governors/知三泉县,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,,/（编制外）寺监杂职,department
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,皇太后,/（编制外）寺监杂职/皇太后,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,皇子,/（编制外）寺监杂职/皇子,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,皇帝（北狩）,/（编制外）寺监杂职/皇帝（北狩）,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,太上皇（北狩）,/（编制外）寺监杂职/太上皇（北狩）,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,皇太子,/（编制外）寺监杂职/皇太子,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,原修武郎·七月以非罪追押·北上途中,/（编制外）寺监杂职/原修武郎·七月以非罪追押·北上途中,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,御营前军统制·拱卫大夫,/（编制外）寺监杂职/御营前军统制·拱卫大夫,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,泾原路队将,/（编制外）寺监杂职/泾原路队将,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,（建炎初尚未授要职·后多次使金）,/（编制外）寺监杂职/（建炎初尚未授要职·后多次使金）,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,（建炎初未授要职·因女北狩·京中尚有宅）,/（编制外）寺监杂职/（建炎初未授要职·因女北狩·京中尚有宅）,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,（建炎初尚未授要职·女已生赵旉）,/（编制外）寺监杂职/（建炎初尚未授要职·女已生赵旉）,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,（北狩·失联）,/（编制外）寺监杂职/（北狩·失联）,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,（前入内内侍省·都知·靖康后游离）,/（编制外）寺监杂职/（前入内内侍省·都知·靖康后游离）,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,御营右军副都统制·武功大夫,/（编制外）寺监杂职/御营右军副都统制·武功大夫,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,御营右军副都统制·武翼郎,/（编制外）寺监杂职/御营右军副都统制·武翼郎,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,（义军·尚未归附朝廷·后归宗泽）,/（编制外）寺监杂职/（义军·尚未归附朝廷·后归宗泽）,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,（义军·后归宗泽）,/（编制外）寺监杂职/（义军·后归宗泽）,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,閤门宣赞舍人·知岷州·陇右都护,/（编制外）寺监杂职/閤门宣赞舍人·知岷州·陇右都护,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,建炎初秀州司录·后任议和副使,/（编制外）寺监杂职/建炎初秀州司录·后任议和副使,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,陕州守臣李弥大裨将·戍崤渑之间,/（编制外）寺监杂职/陕州守臣李弥大裨将·戍崤渑之间,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,（韩世忠侍妾·未受封）,/（编制外）寺监杂职/（韩世忠侍妾·未受封）,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,诸军裨将（尚未显名）,/（编制外）寺监杂职/诸军裨将（尚未显名）,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,汝颍义军首领,/（编制外）寺监杂职/汝颍义军首领,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,太学生/秘书省正字,/（编制外）寺监杂职/太学生/秘书省正字,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,责授昭化军节度副使·潭州安置,/（编制外）寺监杂职/责授昭化军节度副使·潭州安置,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,（伪楚故相·除名·高州安置）,/（编制外）寺监杂职/（伪楚故相·除名·高州安置）,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,中书舍人·崇政殿说书,/（编制外）寺监杂职/中书舍人·崇政殿说书,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,京东路忠义军统制,/（编制外）寺监杂职/京东路忠义军统制,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,御营副使·左军都统制,/（编制外）寺监杂职/御营副使·左军都统制,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,河北忠义五马山寨,/（编制外）寺监杂职/河北忠义五马山寨,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,信王,/（编制外）寺监杂职/信王,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,五马山寨首领,/（编制外）寺监杂职/五马山寨首领,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,麟府路兵马钤辖,/（编制外）寺监杂职/麟府路兵马钤辖,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,中书舍人·掌内制,/（编制外）寺监杂职/中书舍人·掌内制,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,知杭州（两浙帅臣）,/（编制外）寺监杂职/知杭州（两浙帅臣）,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,徐州武卫军军校,/（编制外）寺监杂职/徐州武卫军军校,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,水军统领,/（编制外）寺监杂职/水军统领,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,韩世忠部将,/（编制外）寺监杂职/韩世忠部将,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,韩世忠部将,/（编制外）寺监杂职/韩世忠部将,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,御营统制,/（编制外）寺监杂职/御营统制,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,京西忠义将,/（编制外）寺监杂职/京西忠义将,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,崇政殿说书(徵),/（编制外）寺监杂职/崇政殿说书(徵),position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,左正言,/（编制外）寺监杂职/左正言,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,(此时未第·将状元),/（编制外）寺监杂职/(此时未第·将状元),position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,秘书省正字,/（编制外）寺监杂职/秘书省正字,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,郎官,/（编制外）寺监杂职/郎官,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,都统制·宿将,/（编制外）寺监杂职/都统制·宿将,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,御营统制,/（编制外）寺监杂职/御营统制,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,御营将,/（编制外）寺监杂职/御营将,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,韩世忠部将,/（编制外）寺监杂职/韩世忠部将,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,张俊部将,/（编制外）寺监杂职/张俊部将,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,岳飞部将,/（编制外）寺监杂职/岳飞部将,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,岳飞部将,/（编制外）寺监杂职/岳飞部将,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,岳飞部将,/（编制外）寺监杂职/岳飞部将,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,统制,/（编制外）寺监杂职/统制,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,河东忠义将,/（编制外）寺监杂职/河东忠义将,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,李彦仙部将,/（编制外）寺监杂职/李彦仙部将,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,京西忠义,/（编制外）寺监杂职/京西忠义,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,统领,/（编制外）寺监杂职/统领,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,梁山泊水寨,/（编制外）寺监杂职/梁山泊水寨,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,京东忠义,/（编制外）寺监杂职/京东忠义,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,御医·近习,/（编制外）寺监杂职/御医·近习,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,入内内侍·近习,/（编制外）寺监杂职/入内内侍·近习,position
+sc-jianyan1-1127-shaosong,player,,（编制外）寺监杂职,,,内侍·奉使,/（编制外）寺监杂职/内侍·奉使,position
+sc-jianyan1-1127-shaosong,player,,（编制外）封疆督抚,,,,/（编制外）封疆督抚,department
+sc-jianyan1-1127-shaosong,player,,（编制外）封疆督抚,,,河北招抚司前军统领·武翼郎,/（编制外）封疆督抚/河北招抚司前军统领·武翼郎,position
+sc-jianyan1-1127-shaosong,player,,（编制外）封疆督抚,,,京西招抚·统制,/（编制外）封疆督抚/京西招抚·统制,position
+sc-jianyan1-1127-shaosong,player,,（编制外）封疆督抚,,,熙河经略·统制,/（编制外）封疆督抚/熙河经略·统制,position
+sc-jianyan1-1127-shaosong,player,,（编制外）藩臬监司,,,,/（编制外）藩臬监司,department
+sc-jianyan1-1127-shaosong,player,,（编制外）藩臬监司,,,寿春府知州·小林学士,/（编制外）藩臬监司/寿春府知州·小林学士,position
+sc-jianyan1-1127-shaosong,player,,（编制外）藩臬监司,,,北宋元符进士·建炎元年时德安府知府,/（编制外）藩臬监司/北宋元符进士·建炎元年时德安府知府,position
+sc-jianyan1-1127-shaosong,player,,（编制外）藩臬监司,,,中书舍人·后参政,/（编制外）藩臬监司/中书舍人·后参政,position
+sc-jianyan1-1127-shaosong,player,,（编制外）枢辅词臣,,,,/（编制外）枢辅词臣,department
+sc-jianyan1-1127-shaosong,player,,（编制外）枢辅词臣,,,（建炎初尚未授官·后破格起用为枢密院编修官）,/（编制外）枢辅词臣/（建炎初尚未授官·后破格起用为枢密院编修官）,position
+sc-jianyan1-1127-shaosong,player,,（编制外）枢辅词臣,,,枢密都承旨,/（编制外）枢辅词臣/枢密都承旨,position
+sc-jianyan1-1127-shaosong,player,,（编制外）枢辅词臣,,,同签书枢密院事,/（编制外）枢辅词臣/同签书枢密院事,position
+sc-jianyan1-1127-shaosong,player,,（编制外）台谏风宪,,,,/（编制外）台谏风宪,department
+sc-jianyan1-1127-shaosong,player,,（编制外）台谏风宪,,,御史·渐主和,/（编制外）台谏风宪/御史·渐主和,position
+sc-jianyan1-1127-shaosong,player,,（编制外）台谏风宪,,,前御史中丞（靖康二年随二帝北迁·拘于金营）,/（编制外）台谏风宪/前御史中丞（靖康二年随二帝北迁·拘于金营）,position
+sc-jianyan1-1127-shaosong,player,,（编制外）台谏风宪,,,试给事中,/（编制外）台谏风宪/试给事中,position
+sc-jianyan1-1127-shaosong,player,,（编制外）宿卫禁军,,,,/（编制外）宿卫禁军,department
+sc-jianyan1-1127-shaosong,player,,（编制外）宿卫禁军,,,御前班直统领·武义大夫·绰号'胡子押班',/（编制外）宿卫禁军/御前班直统领·武义大夫·绰号'胡子押班',position
+sc-jianyan1-1127-shaosong,player,,（编制外）宿卫禁军,,,殿前班直·副指挥,/（编制外）宿卫禁军/殿前班直·副指挥,position
+sc-jianyan1-1127-shaosong,player,,（编制外）勋戚加衔,,,,/（编制外）勋戚加衔,department
+sc-jianyan1-1127-shaosong,player,,（编制外）勋戚加衔,,,右朝请大夫·宗室,/（编制外）勋戚加衔/右朝请大夫·宗室,position
+sc-tang840-840,player,dept-266db2fcd4ad,中书门下·政事堂,,,,dept-266db2fcd4ad,department
+sc-tang840-840,player,dept-266db2fcd4ad,中书门下·政事堂,,office-28c73f86dab2,门下侍郎·同平章事,office-28c73f86dab2,position
+sc-tang840-840,player,dept-266db2fcd4ad,中书门下·政事堂,,office-dc3c20b34569,中书侍郎·同平章事,office-dc3c20b34569,position
+sc-tang840-840,player,dept-266db2fcd4ad,中书门下·政事堂,,office-ed7f55baf491,中书侍郎·同平章事,office-ed7f55baf491,position
+sc-tang840-840,player,dept-bd8bffe9ce47,尚书省,,,,dept-bd8bffe9ce47,department
+sc-tang840-840,player,dept-bd8bffe9ce47,尚书省,,office-72677ab1ee47,尚书左仆射,office-72677ab1ee47,position
+sc-tang840-840,player,dept-bd8bffe9ce47,尚书省,,office-59f4774c5adf,尚书右仆射,office-59f4774c5adf,position
+sc-tang840-840,player,dept-bd8bffe9ce47,尚书省,,office-fb14862302f5,尚书左丞,office-fb14862302f5,position
+sc-tang840-840,player,dept-bd8bffe9ce47,尚书省,,office-661f04df401a,尚书右丞,office-661f04df401a,position
+sc-tang840-840,player,dept-aae8d63a70f9,吏部,,,,dept-aae8d63a70f9,department
+sc-tang840-840,player,dept-aae8d63a70f9,吏部,,office-3d19c86386af,吏部尚书,office-3d19c86386af,position
+sc-tang840-840,player,dept-aae8d63a70f9,吏部,,office-8b2825ce0133,吏部侍郎,office-8b2825ce0133,position
+sc-tang840-840,player,dept-6a94834c4c60,吏部·吏部司,,,,dept-6a94834c4c60,department
+sc-tang840-840,player,dept-6a94834c4c60,吏部·吏部司,,office-723695dd7afa,吏部郎中,office-723695dd7afa,position
+sc-tang840-840,player,dept-6a94834c4c60,吏部·吏部司,,office-11289688b5bd,吏部员外郎,office-11289688b5bd,position
+sc-tang840-840,player,dept-1cbfe279c456,吏部·司封司,,,,dept-1cbfe279c456,department
+sc-tang840-840,player,dept-1cbfe279c456,吏部·司封司,,office-ba286bc663dc,司封郎中,office-ba286bc663dc,position
+sc-tang840-840,player,dept-1cbfe279c456,吏部·司封司,,office-f001b4378704,司封员外郎,office-f001b4378704,position
+sc-tang840-840,player,dept-151efba75a01,吏部·司勋司,,,,dept-151efba75a01,department
+sc-tang840-840,player,dept-151efba75a01,吏部·司勋司,,office-de6e8294564f,司勋郎中,office-de6e8294564f,position
+sc-tang840-840,player,dept-151efba75a01,吏部·司勋司,,office-1c28f34e4b78,司勋员外郎,office-1c28f34e4b78,position
+sc-tang840-840,player,dept-27251dbaf084,吏部·考功司,,,,dept-27251dbaf084,department
+sc-tang840-840,player,dept-27251dbaf084,吏部·考功司,,office-7775124c5682,考功郎中,office-7775124c5682,position
+sc-tang840-840,player,dept-27251dbaf084,吏部·考功司,,office-5293a92cef01,考功员外郎,office-5293a92cef01,position
+sc-tang840-840,player,dept-18182112a41c,户部,,,,dept-18182112a41c,department
+sc-tang840-840,player,dept-18182112a41c,户部,,office-2da9bdae1f01,户部尚书,office-2da9bdae1f01,position
+sc-tang840-840,player,dept-18182112a41c,户部,,office-e89790fddee5,户部侍郎,office-e89790fddee5,position
+sc-tang840-840,player,dept-0a9c439b7ec7,户部·户部司,,,,dept-0a9c439b7ec7,department
+sc-tang840-840,player,dept-0a9c439b7ec7,户部·户部司,,office-09a4fa7292ff,户部郎中,office-09a4fa7292ff,position
+sc-tang840-840,player,dept-0a9c439b7ec7,户部·户部司,,office-d73b855f7a54,户部员外郎,office-d73b855f7a54,position
+sc-tang840-840,player,dept-ede288148208,户部·度支司,,,,dept-ede288148208,department
+sc-tang840-840,player,dept-ede288148208,户部·度支司,,office-a19d414e2246,度支郎中,office-a19d414e2246,position
+sc-tang840-840,player,dept-ede288148208,户部·度支司,,office-2d0c3f3118ec,度支员外郎,office-2d0c3f3118ec,position
+sc-tang840-840,player,dept-e3b715111630,户部·金部司,,,,dept-e3b715111630,department
+sc-tang840-840,player,dept-e3b715111630,户部·金部司,,office-2344471c1522,金部郎中,office-2344471c1522,position
+sc-tang840-840,player,dept-e3b715111630,户部·金部司,,office-19bbf97d7740,金部员外郎,office-19bbf97d7740,position
+sc-tang840-840,player,dept-e832ec34da7b,户部·仓部司,,,,dept-e832ec34da7b,department
+sc-tang840-840,player,dept-e832ec34da7b,户部·仓部司,,office-4017f47a3d2e,仓部郎中,office-4017f47a3d2e,position
+sc-tang840-840,player,dept-e832ec34da7b,户部·仓部司,,office-2b1cfea8a391,仓部员外郎,office-2b1cfea8a391,position
+sc-tang840-840,player,dept-825a29b90493,礼部,,,,dept-825a29b90493,department
+sc-tang840-840,player,dept-825a29b90493,礼部,,office-6d06ffe1d63f,礼部尚书,office-6d06ffe1d63f,position
+sc-tang840-840,player,dept-825a29b90493,礼部,,office-03cfb2b2d449,礼部侍郎,office-03cfb2b2d449,position
+sc-tang840-840,player,dept-7455d833a840,礼部·礼部司,,,,dept-7455d833a840,department
+sc-tang840-840,player,dept-7455d833a840,礼部·礼部司,,office-13df8e1e5468,礼部郎中,office-13df8e1e5468,position
+sc-tang840-840,player,dept-7455d833a840,礼部·礼部司,,office-6ec18a9310f2,礼部员外郎,office-6ec18a9310f2,position
+sc-tang840-840,player,dept-b2be4091950d,礼部·祠部司,,,,dept-b2be4091950d,department
+sc-tang840-840,player,dept-b2be4091950d,礼部·祠部司,,office-ccec9ac4cff7,祠部郎中,office-ccec9ac4cff7,position
+sc-tang840-840,player,dept-b2be4091950d,礼部·祠部司,,office-2b0f4629e28a,祠部员外郎,office-2b0f4629e28a,position
+sc-tang840-840,player,dept-be29fad4e417,礼部·膳部司,,,,dept-be29fad4e417,department
+sc-tang840-840,player,dept-be29fad4e417,礼部·膳部司,,office-dd1c8f42561f,膳部郎中,office-dd1c8f42561f,position
+sc-tang840-840,player,dept-be29fad4e417,礼部·膳部司,,office-de1ce7b8380c,膳部员外郎,office-de1ce7b8380c,position
+sc-tang840-840,player,dept-26328d2d6fbc,礼部·主客司,,,,dept-26328d2d6fbc,department
+sc-tang840-840,player,dept-26328d2d6fbc,礼部·主客司,,office-f95bae40a164,主客郎中,office-f95bae40a164,position
+sc-tang840-840,player,dept-26328d2d6fbc,礼部·主客司,,office-58b9856ad480,主客员外郎,office-58b9856ad480,position
+sc-tang840-840,player,dept-deeba26bc6d9,兵部,,,,dept-deeba26bc6d9,department
+sc-tang840-840,player,dept-deeba26bc6d9,兵部,,office-179d1bbe0075,兵部尚书,office-179d1bbe0075,position
+sc-tang840-840,player,dept-deeba26bc6d9,兵部,,office-587f458cd946,兵部侍郎,office-587f458cd946,position
+sc-tang840-840,player,dept-d2c0004159a9,兵部·兵部司,,,,dept-d2c0004159a9,department
+sc-tang840-840,player,dept-d2c0004159a9,兵部·兵部司,,office-f3f7fc0dc79a,兵部郎中,office-f3f7fc0dc79a,position
+sc-tang840-840,player,dept-d2c0004159a9,兵部·兵部司,,office-fdf5a35b24a1,兵部员外郎,office-fdf5a35b24a1,position
+sc-tang840-840,player,dept-cff1814a370e,兵部·职方司,,,,dept-cff1814a370e,department
+sc-tang840-840,player,dept-cff1814a370e,兵部·职方司,,office-c20f1a41c739,职方郎中,office-c20f1a41c739,position
+sc-tang840-840,player,dept-cff1814a370e,兵部·职方司,,office-dca3eb68fe84,职方员外郎,office-dca3eb68fe84,position
+sc-tang840-840,player,dept-5ae866b539d2,兵部·驾部司,,,,dept-5ae866b539d2,department
+sc-tang840-840,player,dept-5ae866b539d2,兵部·驾部司,,office-bafbeca56a2a,驾部郎中,office-bafbeca56a2a,position
+sc-tang840-840,player,dept-5ae866b539d2,兵部·驾部司,,office-7a9141c2efe2,驾部员外郎,office-7a9141c2efe2,position
+sc-tang840-840,player,dept-39053c098db0,兵部·库部司,,,,dept-39053c098db0,department
+sc-tang840-840,player,dept-39053c098db0,兵部·库部司,,office-9a118021d04d,库部郎中,office-9a118021d04d,position
+sc-tang840-840,player,dept-39053c098db0,兵部·库部司,,office-dde9c79f2ade,库部员外郎,office-dde9c79f2ade,position
+sc-tang840-840,player,dept-dcbe77000e23,刑部,,,,dept-dcbe77000e23,department
+sc-tang840-840,player,dept-dcbe77000e23,刑部,,office-c36b42281664,刑部尚书,office-c36b42281664,position
+sc-tang840-840,player,dept-dcbe77000e23,刑部,,office-02406a5bdd0d,刑部侍郎,office-02406a5bdd0d,position
+sc-tang840-840,player,dept-e3493b279757,刑部·刑部司,,,,dept-e3493b279757,department
+sc-tang840-840,player,dept-e3493b279757,刑部·刑部司,,office-cb6750ff2c01,刑部郎中,office-cb6750ff2c01,position
+sc-tang840-840,player,dept-e3493b279757,刑部·刑部司,,office-5c241d8ae7aa,刑部员外郎,office-5c241d8ae7aa,position
+sc-tang840-840,player,dept-b110b6e7f325,刑部·都官司,,,,dept-b110b6e7f325,department
+sc-tang840-840,player,dept-b110b6e7f325,刑部·都官司,,office-f920a312d7b1,都官郎中,office-f920a312d7b1,position
+sc-tang840-840,player,dept-b110b6e7f325,刑部·都官司,,office-475381ae855b,都官员外郎,office-475381ae855b,position
+sc-tang840-840,player,dept-f79b269bd466,刑部·比部司,,,,dept-f79b269bd466,department
+sc-tang840-840,player,dept-f79b269bd466,刑部·比部司,,office-1c9a9eccb72d,比部郎中,office-1c9a9eccb72d,position
+sc-tang840-840,player,dept-f79b269bd466,刑部·比部司,,office-5dfc0aa869cb,比部员外郎,office-5dfc0aa869cb,position
+sc-tang840-840,player,dept-1f6207be5d28,刑部·司门司,,,,dept-1f6207be5d28,department
+sc-tang840-840,player,dept-1f6207be5d28,刑部·司门司,,office-29bec8ea13f1,司门郎中,office-29bec8ea13f1,position
+sc-tang840-840,player,dept-1f6207be5d28,刑部·司门司,,office-e7124f0bd580,司门员外郎,office-e7124f0bd580,position
+sc-tang840-840,player,dept-2a0aa0fcc549,工部,,,,dept-2a0aa0fcc549,department
+sc-tang840-840,player,dept-2a0aa0fcc549,工部,,office-2ad24fd84242,工部尚书,office-2ad24fd84242,position
+sc-tang840-840,player,dept-2a0aa0fcc549,工部,,office-a6465f78abd1,工部侍郎,office-a6465f78abd1,position
+sc-tang840-840,player,dept-61870455bcdd,工部·工部司,,,,dept-61870455bcdd,department
+sc-tang840-840,player,dept-61870455bcdd,工部·工部司,,office-683561703903,工部郎中,office-683561703903,position
+sc-tang840-840,player,dept-61870455bcdd,工部·工部司,,office-bb7a3275883c,工部员外郎,office-bb7a3275883c,position
+sc-tang840-840,player,dept-97b518a118cf,工部·屯田司,,,,dept-97b518a118cf,department
+sc-tang840-840,player,dept-97b518a118cf,工部·屯田司,,office-d2e6ffd99ca4,屯田郎中,office-d2e6ffd99ca4,position
+sc-tang840-840,player,dept-97b518a118cf,工部·屯田司,,office-3fd5c76c59fd,屯田员外郎,office-3fd5c76c59fd,position
+sc-tang840-840,player,dept-bd75fd5cd2a2,工部·虞部司,,,,dept-bd75fd5cd2a2,department
+sc-tang840-840,player,dept-bd75fd5cd2a2,工部·虞部司,,office-2e2750eed4a6,虞部郎中,office-2e2750eed4a6,position
+sc-tang840-840,player,dept-bd75fd5cd2a2,工部·虞部司,,office-bf996c59f02a,虞部员外郎,office-bf996c59f02a,position
+sc-tang840-840,player,dept-57cad53d392e,工部·水部司,,,,dept-57cad53d392e,department
+sc-tang840-840,player,dept-57cad53d392e,工部·水部司,,office-517e05e753ef,水部郎中,office-517e05e753ef,position
+sc-tang840-840,player,dept-57cad53d392e,工部·水部司,,office-a6cf2fac1b36,水部员外郎,office-a6cf2fac1b36,position
+sc-tang840-840,player,dept-b4148d70828b,中书门下·吏房,,,,dept-b4148d70828b,department
+sc-tang840-840,player,dept-b4148d70828b,中书门下·吏房,,office-6960aa2988cc,堂后主书·吏房,office-6960aa2988cc,position
+sc-tang840-840,player,dept-d5bb753ea98f,中书门下·枢机房,,,,dept-d5bb753ea98f,department
+sc-tang840-840,player,dept-d5bb753ea98f,中书门下·枢机房,,office-7bd1cdf2e910,堂后主书·枢机房,office-7bd1cdf2e910,position
+sc-tang840-840,player,dept-0e79a3c4f974,中书门下·兵房,,,,dept-0e79a3c4f974,department
+sc-tang840-840,player,dept-0e79a3c4f974,中书门下·兵房,,office-e412b219759a,堂后主书·兵房,office-e412b219759a,position
+sc-tang840-840,player,dept-15e0c5176581,中书门下·户房,,,,dept-15e0c5176581,department
+sc-tang840-840,player,dept-15e0c5176581,中书门下·户房,,office-22a503f5ee50,堂后主书·户房,office-22a503f5ee50,position
+sc-tang840-840,player,dept-105f981ea151,中书门下·刑礼房,,,,dept-105f981ea151,department
+sc-tang840-840,player,dept-105f981ea151,中书门下·刑礼房,,office-c63aa537a8ff,堂后主书·刑礼房,office-c63aa537a8ff,position
+sc-tang840-840,player,dept-7591b3b58219,门下省,,,,dept-7591b3b58219,department
+sc-tang840-840,player,dept-7591b3b58219,门下省,,office-74ec2d1b1b8f,给事中,office-74ec2d1b1b8f,position
+sc-tang840-840,player,dept-7591b3b58219,门下省,,office-0401daaa40cb,左补阙,office-0401daaa40cb,position
+sc-tang840-840,player,dept-7591b3b58219,门下省,,office-1dae51304963,左拾遗,office-1dae51304963,position
+sc-tang840-840,player,dept-d9d167abb52b,中书省,,,,dept-d9d167abb52b,department
+sc-tang840-840,player,dept-d9d167abb52b,中书省,,office-5cd5bfffe417,中书舍人,office-5cd5bfffe417,position
+sc-tang840-840,player,dept-d9d167abb52b,中书省,,office-f42b9839a601,右补阙,office-f42b9839a601,position
+sc-tang840-840,player,dept-d9d167abb52b,中书省,,office-60895244ad2f,右拾遗,office-60895244ad2f,position
+sc-tang840-840,player,dept-d9d167abb52b,中书省,,tang21-office-qiju-weimo,起居舍人·兼谏议大夫,tang21-office-qiju-weimo,position
+sc-tang840-840,player,dept-d9d167abb52b,中书省,,tang21-office-sheren-lihui,中书舍人,tang21-office-sheren-lihui,position
+sc-tang840-840,player,dept-cc97d0d74a1d,谏议官,,,,dept-cc97d0d74a1d,department
+sc-tang840-840,player,dept-cc97d0d74a1d,谏议官,,office-8d54466bb7ee,谏议大夫,office-8d54466bb7ee,position
+sc-tang840-840,player,dept-cc97d0d74a1d,谏议官,,office-9b145d02e7e6,左补阙·史馆修撰,office-9b145d02e7e6,position
+sc-tang840-840,player,dept-3bb04e230659,御史台,,,,dept-3bb04e230659,department
+sc-tang840-840,player,dept-3bb04e230659,御史台,,office-e1e2b22734a6,御史大夫,office-e1e2b22734a6,position
+sc-tang840-840,player,dept-3bb04e230659,御史台,,office-446e3333bdf0,御史中丞,office-446e3333bdf0,position
+sc-tang840-840,player,dept-3bb04e230659,御史台,,office-c51c2d6f27d8,监察御史,office-c51c2d6f27d8,position
+sc-tang840-840,player,dept-6ac976932282,翰林学士,,,,dept-6ac976932282,department
+sc-tang840-840,player,dept-6ac976932282,翰林学士,,office-87d64e702cb5,翰林学士承旨,office-87d64e702cb5,position
+sc-tang840-840,player,dept-6ac976932282,翰林学士,,office-61650036f187,中书舍人·翰林学士,office-61650036f187,position
+sc-tang840-840,player,dept-17fc00cef2ac,太常寺,,,,dept-17fc00cef2ac,department
+sc-tang840-840,player,dept-17fc00cef2ac,太常寺,,office-7fd8196ee4fc,太常卿,office-7fd8196ee4fc,position
+sc-tang840-840,player,dept-17fc00cef2ac,太常寺,,office-b41b484e1947,太常少卿,office-b41b484e1947,position
+sc-tang840-840,player,dept-a34f64631130,光禄寺,,,,dept-a34f64631130,department
+sc-tang840-840,player,dept-a34f64631130,光禄寺,,office-86b7d6ab811d,光禄卿,office-86b7d6ab811d,position
+sc-tang840-840,player,dept-a34f64631130,光禄寺,,office-c34fadd8f38c,光禄少卿,office-c34fadd8f38c,position
+sc-tang840-840,player,dept-756e46a69990,卫尉寺,,,,dept-756e46a69990,department
+sc-tang840-840,player,dept-756e46a69990,卫尉寺,,office-35c920337f13,卫尉卿,office-35c920337f13,position
+sc-tang840-840,player,dept-756e46a69990,卫尉寺,,office-485fec7c8076,卫尉少卿,office-485fec7c8076,position
+sc-tang840-840,player,dept-e08d58e37df1,宗正寺,,,,dept-e08d58e37df1,department
+sc-tang840-840,player,dept-e08d58e37df1,宗正寺,,office-e277902c5fb5,宗正卿,office-e277902c5fb5,position
+sc-tang840-840,player,dept-e08d58e37df1,宗正寺,,office-92c9eeb56b51,宗正少卿,office-92c9eeb56b51,position
+sc-tang840-840,player,dept-ebb1cd488a61,太仆寺,,,,dept-ebb1cd488a61,department
+sc-tang840-840,player,dept-ebb1cd488a61,太仆寺,,office-cad3bd76c11a,太仆卿,office-cad3bd76c11a,position
+sc-tang840-840,player,dept-ebb1cd488a61,太仆寺,,office-e0cc2278c964,太仆少卿,office-e0cc2278c964,position
+sc-tang840-840,player,dept-a4d0551e693c,大理寺,,,,dept-a4d0551e693c,department
+sc-tang840-840,player,dept-a4d0551e693c,大理寺,,office-3af37352b0a6,大理卿,office-3af37352b0a6,position
+sc-tang840-840,player,dept-a4d0551e693c,大理寺,,office-6d14705121bd,大理少卿,office-6d14705121bd,position
+sc-tang840-840,player,dept-9716d89f076a,鸿胪寺,,,,dept-9716d89f076a,department
+sc-tang840-840,player,dept-9716d89f076a,鸿胪寺,,office-91ab76273862,鸿胪卿,office-91ab76273862,position
+sc-tang840-840,player,dept-9716d89f076a,鸿胪寺,,office-ad550260170e,鸿胪少卿,office-ad550260170e,position
+sc-tang840-840,player,dept-67d6d4159845,司农寺,,,,dept-67d6d4159845,department
+sc-tang840-840,player,dept-67d6d4159845,司农寺,,office-bdb955de39d4,司农卿,office-bdb955de39d4,position
+sc-tang840-840,player,dept-67d6d4159845,司农寺,,office-540dcb122510,司农少卿,office-540dcb122510,position
+sc-tang840-840,player,dept-4614ff29ec05,太府寺,,,,dept-4614ff29ec05,department
+sc-tang840-840,player,dept-4614ff29ec05,太府寺,,office-af887739edb5,太府卿,office-af887739edb5,position
+sc-tang840-840,player,dept-4614ff29ec05,太府寺,,office-9b3f0baa8c38,太府少卿,office-9b3f0baa8c38,position
+sc-tang840-840,player,dept-987ec680f050,国子监,,,,dept-987ec680f050,department
+sc-tang840-840,player,dept-987ec680f050,国子监,,office-4d0510112127,国子祭酒,office-4d0510112127,position
+sc-tang840-840,player,dept-987ec680f050,国子监,,office-c4b2f32a082a,国子司业,office-c4b2f32a082a,position
+sc-tang840-840,player,dept-cf2d527ec529,少府监,,,,dept-cf2d527ec529,department
+sc-tang840-840,player,dept-cf2d527ec529,少府监,,office-f7f3f1a331b4,少府监,office-f7f3f1a331b4,position
+sc-tang840-840,player,dept-cf2d527ec529,少府监,,office-7869500dd1fc,少府少监,office-7869500dd1fc,position
+sc-tang840-840,player,dept-91a4fed8e677,将作监,,,,dept-91a4fed8e677,department
+sc-tang840-840,player,dept-91a4fed8e677,将作监,,office-0ce69f47090f,将作大监,office-0ce69f47090f,position
+sc-tang840-840,player,dept-91a4fed8e677,将作监,,office-aa2e6bc6560f,将作少监,office-aa2e6bc6560f,position
+sc-tang840-840,player,dept-7b12309f5ad8,军器监,,,,dept-7b12309f5ad8,department
+sc-tang840-840,player,dept-7b12309f5ad8,军器监,,office-e27195c97b67,军器监,office-e27195c97b67,position
+sc-tang840-840,player,dept-7b12309f5ad8,军器监,,office-89669fa44cbf,军器丞,office-89669fa44cbf,position
+sc-tang840-840,player,dept-7c53ad452508,都水监,,,,dept-7c53ad452508,department
+sc-tang840-840,player,dept-7c53ad452508,都水监,,office-a52b808fd474,都水使者,office-a52b808fd474,position
+sc-tang840-840,player,dept-7c53ad452508,都水监,,office-0f7e821a45c1,都水丞,office-0f7e821a45c1,position
+sc-tang840-840,player,dept-c3548b2f52f0,秘书省,,,,dept-c3548b2f52f0,department
+sc-tang840-840,player,dept-c3548b2f52f0,秘书省,,office-4a8ffbfc1ba3,秘书监,office-4a8ffbfc1ba3,position
+sc-tang840-840,player,dept-c3548b2f52f0,秘书省,,office-02cf5032bab7,秘书少监,office-02cf5032bab7,position
+sc-tang840-840,player,dept-11d9000645a0,殿中省,,,,dept-11d9000645a0,department
+sc-tang840-840,player,dept-11d9000645a0,殿中省,,office-f02797493b3c,殿中监,office-f02797493b3c,position
+sc-tang840-840,player,dept-11d9000645a0,殿中省,,office-bf71f96b23e1,殿中少监,office-bf71f96b23e1,position
+sc-tang840-840,player,dept-fe8239795573,内侍省,,,,dept-fe8239795573,department
+sc-tang840-840,player,dept-fe8239795573,内侍省,,office-e255c97f2411,内侍监,office-e255c97f2411,position
+sc-tang840-840,player,dept-fe8239795573,内侍省,,office-87be32b4263b,内侍少监,office-87be32b4263b,position
+sc-tang840-840,player,dept-d1480d250d3b,财计使职,,,,dept-d1480d250d3b,department
+sc-tang840-840,player,dept-d1480d250d3b,财计使职,,office-f763412340d0,盐铁转运使,office-f763412340d0,position
+sc-tang840-840,player,dept-d1480d250d3b,财计使职,,office-ed80126e2cce,判度支,office-ed80126e2cce,position
+sc-tang840-840,player,dept-d1480d250d3b,财计使职,,office-6b6ed4056a4d,盐铁推官,office-6b6ed4056a4d,position
+sc-tang840-840,player,dept-ee2a8e57c708,内廷机务,,,,dept-ee2a8e57c708,department
+sc-tang840-840,player,dept-ee2a8e57c708,内廷机务,,office-f8e7f2d96624,枢密使,office-f8e7f2d96624,position
+sc-tang840-840,player,dept-ee2a8e57c708,内廷机务,,office-d776486eb7b5,枢密使,office-d776486eb7b5,position
+sc-tang840-840,player,dept-d56288d91ba8,神策禁军,,,,dept-d56288d91ba8,department
+sc-tang840-840,player,dept-d56288d91ba8,神策禁军,,office-49da0157d46e,左神策军中尉,office-49da0157d46e,position
+sc-tang840-840,player,dept-d56288d91ba8,神策禁军,,office-14e88d6a3de9,右神策军中尉,office-14e88d6a3de9,position
+sc-tang840-840,player,dept-fea322350ff3,京兆府,,,,dept-fea322350ff3,department
+sc-tang840-840,player,dept-fea322350ff3,京兆府,,office-da6256132f6d,京兆尹,office-da6256132f6d,position
+sc-tang840-840,player,dept-fea322350ff3,京兆府,,office-d7eda0359592,京兆少尹,office-d7eda0359592,position
+sc-tang840-840,player,dept-ed505cabc9d3,河中节度使府,,,,dept-ed505cabc9d3,department
+sc-tang840-840,player,dept-ed505cabc9d3,河中节度使府,,office-43a6e9e38b0c,河中节度使,office-43a6e9e38b0c,position
+sc-tang840-840,player,dept-ed505cabc9d3,河中节度使府,,office-03b33789725e,河中节度判官,office-03b33789725e,position
+sc-tang840-840,player,dept-467fb44db2ec,金商防御使府,,,,dept-467fb44db2ec,department
+sc-tang840-840,player,dept-467fb44db2ec,金商防御使府,,office-e58619739d7e,金商都防御使,office-e58619739d7e,position
+sc-tang840-840,player,dept-467fb44db2ec,金商防御使府,,office-49bcb5d4f264,金商防御判官,office-49bcb5d4f264,position
+sc-tang840-840,player,dept-5a29da998e49,东都留守府,,,,dept-5a29da998e49,department
+sc-tang840-840,player,dept-5a29da998e49,东都留守府,,office-16a7c5873444,东都留守,office-16a7c5873444,position
+sc-tang840-840,player,dept-5a29da998e49,东都留守府,,office-eb8082283be7,东都留守判官,office-eb8082283be7,position
+sc-tang840-840,player,dept-297a7178ceaf,陕虢观察使院,,,,dept-297a7178ceaf,department
+sc-tang840-840,player,dept-297a7178ceaf,陕虢观察使院,,office-3f29bb5e895b,陕虢观察使,office-3f29bb5e895b,position
+sc-tang840-840,player,dept-297a7178ceaf,陕虢观察使院,,office-f328b60b73b1,陕虢观察判官,office-f328b60b73b1,position
+sc-tang840-840,player,dept-644c3963518e,河阳三城使府,,,,dept-644c3963518e,department
+sc-tang840-840,player,dept-644c3963518e,河阳三城使府,,office-38bc232007ae,河阳三城怀州节度使,office-38bc232007ae,position
+sc-tang840-840,player,dept-644c3963518e,河阳三城使府,,office-1948c77d39d5,河阳判官,office-1948c77d39d5,position
+sc-tang840-840,player,dept-a8e40ebdc1c3,河东节度使府,,,,dept-a8e40ebdc1c3,department
+sc-tang840-840,player,dept-a8e40ebdc1c3,河东节度使府,,office-ae02b4a39062,河东节度使,office-ae02b4a39062,position
+sc-tang840-840,player,dept-a8e40ebdc1c3,河东节度使府,,office-17782f18cf42,河东节度判官,office-17782f18cf42,position
+sc-tang840-840,player,dept-14d626e5d82c,振武节度使府,,,,dept-14d626e5d82c,department
+sc-tang840-840,player,dept-14d626e5d82c,振武节度使府,,office-c35c84c82ca1,振武节度使,office-c35c84c82ca1,position
+sc-tang840-840,player,dept-14d626e5d82c,振武节度使府,,office-8a120f3cd87e,振武节度判官,office-8a120f3cd87e,position
+sc-tang840-840,player,dept-03fb740583fc,天德军使府,,,,dept-03fb740583fc,department
+sc-tang840-840,player,dept-03fb740583fc,天德军使府,,office-7a81820776d4,天德军防御使,office-7a81820776d4,position
+sc-tang840-840,player,dept-03fb740583fc,天德军使府,,office-58ebd00e8404,天德军判官,office-58ebd00e8404,position
+sc-tang840-840,player,dept-f1041f981e73,朔方灵盐节度使府,,,,dept-f1041f981e73,department
+sc-tang840-840,player,dept-f1041f981e73,朔方灵盐节度使府,,office-7f42b112e381,朔方节度使,office-7f42b112e381,position
+sc-tang840-840,player,dept-f1041f981e73,朔方灵盐节度使府,,office-8d9b00b9451c,朔方节度判官,office-8d9b00b9451c,position
+sc-tang840-840,player,dept-7607e72f944e,夏绥银宥节度使府,,,,dept-7607e72f944e,department
+sc-tang840-840,player,dept-7607e72f944e,夏绥银宥节度使府,,office-2be50f4967bc,夏绥银宥节度使,office-2be50f4967bc,position
+sc-tang840-840,player,dept-7607e72f944e,夏绥银宥节度使府,,office-32e3b3b6aaf4,夏绥银宥节度判官,office-32e3b3b6aaf4,position
+sc-tang840-840,player,dept-ea75caa9ca54,鄜坊节度使府,,,,dept-ea75caa9ca54,department
+sc-tang840-840,player,dept-ea75caa9ca54,鄜坊节度使府,,office-d92517c45545,鄜坊节度使,office-d92517c45545,position
+sc-tang840-840,player,dept-ea75caa9ca54,鄜坊节度使府,,office-7ad9875dd7a5,鄜坊节度判官,office-7ad9875dd7a5,position
+sc-tang840-840,player,dept-346b6edcf1a7,同州防御使府,,,,dept-346b6edcf1a7,department
+sc-tang840-840,player,dept-346b6edcf1a7,同州防御使府,,office-905043b2b822,同州防御使,office-905043b2b822,position
+sc-tang840-840,player,dept-346b6edcf1a7,同州防御使府,,office-b4b4a1813def,同州防御判官,office-b4b4a1813def,position
+sc-tang840-840,player,dept-e233e3374fb1,邠宁节度使府,,,,dept-e233e3374fb1,department
+sc-tang840-840,player,dept-e233e3374fb1,邠宁节度使府,,office-70ecbe889eea,邠宁节度使,office-70ecbe889eea,position
+sc-tang840-840,player,dept-e233e3374fb1,邠宁节度使府,,office-1d6cf25137e3,邠宁节度判官,office-1d6cf25137e3,position
+sc-tang840-840,player,dept-935cbc963bdc,泾原节度使府,,,,dept-935cbc963bdc,department
+sc-tang840-840,player,dept-935cbc963bdc,泾原节度使府,,office-db523e56995f,泾原节度使,office-db523e56995f,position
+sc-tang840-840,player,dept-935cbc963bdc,泾原节度使府,,office-e1dad4b8b961,泾原节度判官,office-e1dad4b8b961,position
+sc-tang840-840,player,dept-190b13f4589c,凤翔节度使府,,,,dept-190b13f4589c,department
+sc-tang840-840,player,dept-190b13f4589c,凤翔节度使府,,office-b24b8d2ba45c,凤翔节度使,office-b24b8d2ba45c,position
+sc-tang840-840,player,dept-190b13f4589c,凤翔节度使府,,office-1c1318953d96,凤翔节度判官,office-1c1318953d96,position
+sc-tang840-840,player,dept-e9b7e2c496a6,义武军节度使府,,,,dept-e9b7e2c496a6,department
+sc-tang840-840,player,dept-e9b7e2c496a6,义武军节度使府,,office-a2acfaf512a4,义武军节度使,office-a2acfaf512a4,position
+sc-tang840-840,player,dept-e9b7e2c496a6,义武军节度使府,,office-d8e63881143e,义武军节度判官,office-d8e63881143e,position
+sc-tang840-840,player,dept-52995d57881a,义昌军节度使府,,,,dept-52995d57881a,department
+sc-tang840-840,player,dept-52995d57881a,义昌军节度使府,,office-6d39d2d76cfd,义昌军节度使,office-6d39d2d76cfd,position
+sc-tang840-840,player,dept-52995d57881a,义昌军节度使府,,office-373e7e17f7b1,义昌节度判官,office-373e7e17f7b1,position
+sc-tang840-840,player,dept-c8c1de19558c,平卢淄青节度使府,,,,dept-c8c1de19558c,department
+sc-tang840-840,player,dept-c8c1de19558c,平卢淄青节度使府,,office-7e77a80b9ac1,平卢淄青节度使,office-7e77a80b9ac1,position
+sc-tang840-840,player,dept-c8c1de19558c,平卢淄青节度使府,,office-9f8c54c9a311,平卢淄青节度判官,office-9f8c54c9a311,position
+sc-tang840-840,player,dept-dd390aefc4b3,天平军节度使府,,,,dept-dd390aefc4b3,department
+sc-tang840-840,player,dept-dd390aefc4b3,天平军节度使府,,office-b02b0d8a6917,天平军节度使,office-b02b0d8a6917,position
+sc-tang840-840,player,dept-dd390aefc4b3,天平军节度使府,,office-3d9d50b670dc,天平节度判官,office-3d9d50b670dc,position
+sc-tang840-840,player,dept-df1916c43420,兖海观察使院,,,,dept-df1916c43420,department
+sc-tang840-840,player,dept-df1916c43420,兖海观察使院,,office-312e8d380f4a,兖海观察使,office-312e8d380f4a,position
+sc-tang840-840,player,dept-df1916c43420,兖海观察使院,,office-f03a1044a341,兖海观察判官,office-f03a1044a341,position
+sc-tang840-840,player,dept-b068b63ef7d9,宣武军节度使府,,,,dept-b068b63ef7d9,department
+sc-tang840-840,player,dept-b068b63ef7d9,宣武军节度使府,,office-29d1f8b5927f,宣武军节度使,office-29d1f8b5927f,position
+sc-tang840-840,player,dept-b068b63ef7d9,宣武军节度使府,,office-0e3b834e9586,宣武节度判官,office-0e3b834e9586,position
+sc-tang840-840,player,dept-5d6decbe6896,义成军节度使府,,,,dept-5d6decbe6896,department
+sc-tang840-840,player,dept-5d6decbe6896,义成军节度使府,,office-7688d10ac1c5,义成军节度使,office-7688d10ac1c5,position
+sc-tang840-840,player,dept-5d6decbe6896,义成军节度使府,,office-5fde36f378f8,义成节度判官,office-5fde36f378f8,position
+sc-tang840-840,player,dept-247585065cd7,忠武军节度使府,,,,dept-247585065cd7,department
+sc-tang840-840,player,dept-247585065cd7,忠武军节度使府,,office-c64794204605,忠武军节度使,office-c64794204605,position
+sc-tang840-840,player,dept-247585065cd7,忠武军节度使府,,office-1a311455dabd,忠武节度判官,office-1a311455dabd,position
+sc-tang840-840,player,dept-7e08d95a169c,武宁军节度使府,,,,dept-7e08d95a169c,department
+sc-tang840-840,player,dept-7e08d95a169c,武宁军节度使府,,office-2647666b6682,武宁军节度使,office-2647666b6682,position
+sc-tang840-840,player,dept-7e08d95a169c,武宁军节度使府,,office-8db3fbadb5ae,武宁节度判官,office-8db3fbadb5ae,position
+sc-tang840-840,player,dept-4fa7f6cda8a0,淮南节度使府,,,,dept-4fa7f6cda8a0,department
+sc-tang840-840,player,dept-4fa7f6cda8a0,淮南节度使府,,office-7773d3bfb4a2,淮南节度使,office-7773d3bfb4a2,position
+sc-tang840-840,player,dept-4fa7f6cda8a0,淮南节度使府,,office-0a6ea3d57eae,淮南节度判官,office-0a6ea3d57eae,position
+sc-tang840-840,player,dept-c5d5fca15e74,鄂岳观察使院,,,,dept-c5d5fca15e74,department
+sc-tang840-840,player,dept-c5d5fca15e74,鄂岳观察使院,,office-2ce2cbd1b5fe,鄂岳观察使,office-2ce2cbd1b5fe,position
+sc-tang840-840,player,dept-c5d5fca15e74,鄂岳观察使院,,office-4946d6f60e41,鄂岳观察判官,office-4946d6f60e41,position
+sc-tang840-840,player,dept-0be0cdd68471,浙西观察使院,,,,dept-0be0cdd68471,department
+sc-tang840-840,player,dept-0be0cdd68471,浙西观察使院,,office-8acf63f0e028,浙西观察使,office-8acf63f0e028,position
+sc-tang840-840,player,dept-0be0cdd68471,浙西观察使院,,office-873c4830438b,浙西观察判官,office-873c4830438b,position
+sc-tang840-840,player,dept-3b08b890bafc,浙东观察使院,,,,dept-3b08b890bafc,department
+sc-tang840-840,player,dept-3b08b890bafc,浙东观察使院,,office-64a2e2cd4b76,浙东观察使,office-64a2e2cd4b76,position
+sc-tang840-840,player,dept-3b08b890bafc,浙东观察使院,,office-c699b9c22e0d,浙东观察判官,office-c699b9c22e0d,position
+sc-tang840-840,player,dept-7400e80cfca1,宣歙观察使院,,,,dept-7400e80cfca1,department
+sc-tang840-840,player,dept-7400e80cfca1,宣歙观察使院,,office-488d85dffd2b,宣歙观察使,office-488d85dffd2b,position
+sc-tang840-840,player,dept-7400e80cfca1,宣歙观察使院,,office-dbbc30c64740,宣歙观察判官,office-dbbc30c64740,position
+sc-tang840-840,player,dept-e7afb3161a7b,福建观察使院,,,,dept-e7afb3161a7b,department
+sc-tang840-840,player,dept-e7afb3161a7b,福建观察使院,,office-a247fc0015e1,福建观察使,office-a247fc0015e1,position
+sc-tang840-840,player,dept-e7afb3161a7b,福建观察使院,,office-a9a33e1b976d,福建观察判官,office-a9a33e1b976d,position
+sc-tang840-840,player,dept-faa661074983,江南西道观察使院,,,,dept-faa661074983,department
+sc-tang840-840,player,dept-faa661074983,江南西道观察使院,,office-86e149f4c791,江南西道观察使,office-86e149f4c791,position
+sc-tang840-840,player,dept-faa661074983,江南西道观察使院,,office-b523f0367197,江南西道观察判官,office-b523f0367197,position
+sc-tang840-840,player,dept-fa7a57f13042,湖南观察使院,,,,dept-fa7a57f13042,department
+sc-tang840-840,player,dept-fa7a57f13042,湖南观察使院,,office-ed39564175f9,湖南观察使,office-ed39564175f9,position
+sc-tang840-840,player,dept-fa7a57f13042,湖南观察使院,,office-16ec325a70ac,湖南观察判官,office-16ec325a70ac,position
+sc-tang840-840,player,dept-869e88a5cc81,荆南节度使府,,,,dept-869e88a5cc81,department
+sc-tang840-840,player,dept-869e88a5cc81,荆南节度使府,,office-17d0097a408e,荆南节度使,office-17d0097a408e,position
+sc-tang840-840,player,dept-869e88a5cc81,荆南节度使府,,office-873606e835b9,荆南节度判官,office-873606e835b9,position
+sc-tang840-840,player,dept-1a7200c6ba91,山南东道节度使府,,,,dept-1a7200c6ba91,department
+sc-tang840-840,player,dept-1a7200c6ba91,山南东道节度使府,,office-b6013ac20556,山南东道节度使,office-b6013ac20556,position
+sc-tang840-840,player,dept-1a7200c6ba91,山南东道节度使府,,office-4f83bc0b1434,山南东道节度判官,office-4f83bc0b1434,position
+sc-tang840-840,player,dept-548e5976590f,山南西道节度使府,,,,dept-548e5976590f,department
+sc-tang840-840,player,dept-548e5976590f,山南西道节度使府,,office-030ae206ece6,山南西道节度使,office-030ae206ece6,position
+sc-tang840-840,player,dept-548e5976590f,山南西道节度使府,,office-84a74aab568d,山南西道节度判官,office-84a74aab568d,position
+sc-tang840-840,player,dept-98e5b5e1f218,剑南西川节度使府,,,,dept-98e5b5e1f218,department
+sc-tang840-840,player,dept-98e5b5e1f218,剑南西川节度使府,,office-bd83625f1519,剑南西川节度使,office-bd83625f1519,position
+sc-tang840-840,player,dept-98e5b5e1f218,剑南西川节度使府,,office-0ec3f1251c71,剑南西川节度判官,office-0ec3f1251c71,position
+sc-tang840-840,player,dept-503c944a4ca1,剑南东川节度使府,,,,dept-503c944a4ca1,department
+sc-tang840-840,player,dept-503c944a4ca1,剑南东川节度使府,,office-fe60552637ce,剑南东川节度使,office-fe60552637ce,position
+sc-tang840-840,player,dept-503c944a4ca1,剑南东川节度使府,,office-4ba7216a4837,剑南东川节度判官,office-4ba7216a4837,position
+sc-tang840-840,player,dept-e0b24f2f63a1,黔中观察使院,,,,dept-e0b24f2f63a1,department
+sc-tang840-840,player,dept-e0b24f2f63a1,黔中观察使院,,office-c7364542b2cb,黔中观察使,office-c7364542b2cb,position
+sc-tang840-840,player,dept-e0b24f2f63a1,黔中观察使院,,office-63cd73a755c5,黔中观察判官,office-63cd73a755c5,position
+sc-tang840-840,player,dept-d465ebc40f92,岭南节度使府,,,,dept-d465ebc40f92,department
+sc-tang840-840,player,dept-d465ebc40f92,岭南节度使府,,office-338249c6ae25,岭南节度使,office-338249c6ae25,position
+sc-tang840-840,player,dept-d465ebc40f92,岭南节度使府,,office-fbcc799f2b3e,岭南节度判官,office-fbcc799f2b3e,position
+sc-tang840-840,player,dept-f43a842e2298,桂管经略使府,,,,dept-f43a842e2298,department
+sc-tang840-840,player,dept-f43a842e2298,桂管经略使府,,office-8b238422b503,桂管观察使,office-8b238422b503,position
+sc-tang840-840,player,dept-f43a842e2298,桂管经略使府,,office-f8036f32e6f3,桂管经略判官,office-f8036f32e6f3,position
+sc-tang840-840,player,dept-b0f854cd8d9d,容管经略使府,,,,dept-b0f854cd8d9d,department
+sc-tang840-840,player,dept-b0f854cd8d9d,容管经略使府,,office-a08d26ef9a17,容管经略使,office-a08d26ef9a17,position
+sc-tang840-840,player,dept-b0f854cd8d9d,容管经略使府,,office-621ee9a8b2a3,容管经略判官,office-621ee9a8b2a3,position
+sc-tang840-840,player,dept-2677665a66da,邕管经略使府,,,,dept-2677665a66da,department
+sc-tang840-840,player,dept-2677665a66da,邕管经略使府,,office-a33659c04d3e,邕管经略使,office-a33659c04d3e,position
+sc-tang840-840,player,dept-2677665a66da,邕管经略使府,,office-39b2115c1ac2,邕管经略判官,office-39b2115c1ac2,position
+sc-tang840-840,player,dept-05e276687268,安南都护府,,,,dept-05e276687268,department
+sc-tang840-840,player,dept-05e276687268,安南都护府,,office-9d034387b065,安南都护,office-9d034387b065,position
+sc-tang840-840,player,dept-05e276687268,安南都护府,,office-57516abf6d29,安南副都护,office-57516abf6d29,position
+sc-tang840-840,player,dept-1b72ec9cb5a8,东都分司,,,,dept-1b72ec9cb5a8,department
+sc-tang840-840,player,dept-1b72ec9cb5a8,东都分司,,office-0b5d38c20cd6,太子少傅·分司东都,office-0b5d38c20cd6,position
+sc-tang840-840,player,dept-1b72ec9cb5a8,东都分司,,office-c0d7468ee180,太子宾客·分司东都,office-c0d7468ee180,position
+sc-tang840-840,player,dept-1b72ec9cb5a8,东都分司,,office-18d2d779002d,太子宾客·分司东都,office-18d2d779002d,position
+sc-tang840-840,player,dept-f370c13ada6d,华州刺史府,,,,dept-f370c13ada6d,department
+sc-tang840-840,player,dept-f370c13ada6d,华州刺史府,,office-fb04643807e2,镇国军防御使,office-fb04643807e2,position
+sc-tang840-840,唐·魏博镇,dept-baf26e58f37f,魏博节度使府,,,,dept-baf26e58f37f,department
+sc-tang840-840,唐·魏博镇,dept-baf26e58f37f,魏博节度使府,,office-4fbc37fa0e19,魏博节度使,office-4fbc37fa0e19,position
+sc-tang840-840,唐·魏博镇,dept-baf26e58f37f,魏博节度使府,,office-v14-43fab1c7a95d,军府书吏,office-v14-43fab1c7a95d,position
+sc-tang840-840,唐·魏博镇,dept-baf26e58f37f,魏博节度使府,,office-v14-3a265bf1fe12,魏博营将,office-v14-3a265bf1fe12,position
+sc-tang840-840,唐·成德镇,dept-dd46fdf1c2d1,成德节度使府,,,,dept-dd46fdf1c2d1,department
+sc-tang840-840,唐·成德镇,dept-dd46fdf1c2d1,成德节度使府,,office-8dcc116fbe63,成德节度使,office-8dcc116fbe63,position
+sc-tang840-840,唐·成德镇,dept-dd46fdf1c2d1,成德节度使府,,office-v14-6bd063acc8af,军府书吏,office-v14-6bd063acc8af,position
+sc-tang840-840,唐·成德镇,dept-dd46fdf1c2d1,成德节度使府,,office-v14-c7c5ae6bda8b,成德营将,office-v14-c7c5ae6bda8b,position
+sc-tang840-840,唐·卢龙镇,dept-346babe1d72e,卢龙节度使府,,,,dept-346babe1d72e,department
+sc-tang840-840,唐·卢龙镇,dept-346babe1d72e,卢龙节度使府,,office-e6522913b731,卢龙节度使,office-e6522913b731,position
+sc-tang840-840,唐·卢龙镇,dept-346babe1d72e,卢龙节度使府,,office-v14-1c3aa6669e39,牙府书吏,office-v14-1c3aa6669e39,position
+sc-tang840-840,唐·卢龙镇,dept-346babe1d72e,卢龙节度使府,,office-v14-797954872239,边军将,office-v14-797954872239,position
+sc-tang840-840,唐·昭义镇,dept-5be7d20144f1,昭义节度使府,,,,dept-5be7d20144f1,department
+sc-tang840-840,唐·昭义镇,dept-5be7d20144f1,昭义节度使府,,office-7f0aa80414b6,昭义节度使,office-7f0aa80414b6,position
+sc-tang840-840,唐·昭义镇,dept-5be7d20144f1,昭义节度使府,,office-v14-fdeb473e96ca,军府书吏,office-v14-fdeb473e96ca,position
+sc-tang840-840,唐·昭义镇,dept-5be7d20144f1,昭义节度使府,,office-v14-44b1a412ca14,昭义校尉,office-v14-44b1a412ca14,position
+sc-tang840-840,吐蕃,dept-v14-560818ae0eb4,逻些王庭,,,,dept-v14-560818ae0eb4,department
+sc-tang840-840,吐蕃,dept-v14-560818ae0eb4,逻些王庭,,office-v14-8dc51a5bc1b5,王庭译吏,office-v14-8dc51a5bc1b5,position
+sc-tang840-840,吐蕃,dept-v14-560818ae0eb4,逻些王庭,,office-v14-29ed422790c6,宿卫将校,office-v14-29ed422790c6,position
+sc-tang840-840,南诏,dept-v14-859196a6b1d9,南诏王廷,,,,dept-v14-859196a6b1d9,department
+sc-tang840-840,南诏,dept-v14-859196a6b1d9,南诏王廷,,office-v14-27745d46464b,王城书吏,office-v14-27745d46464b,position
+sc-tang840-840,南诏,dept-v14-859196a6b1d9,南诏王廷,,office-v14-a730b3dd7375,王城军将,office-v14-a730b3dd7375,position
+sc-tang840-840,南诏,dept-governor-859196a6b1d9,君长,,,,dept-governor-859196a6b1d9,department
+sc-tang840-840,南诏,dept-governor-859196a6b1d9,君长,,office-governor-859196a6b1d9,南诏王,office-governor-859196a6b1d9,position
+sc-tang840-840,回鹘,dept-v14-be45c9dd6914,回鹘牙帐,,,,dept-v14-be45c9dd6914,department
+sc-tang840-840,回鹘,dept-v14-be45c9dd6914,回鹘牙帐,,office-v14-6bf19c646072,牙帐书吏,office-v14-6bf19c646072,position
+sc-tang840-840,回鹘,dept-v14-be45c9dd6914,回鹘牙帐,,office-v14-4f37816c0bdf,亲军队领,office-v14-4f37816c0bdf,position
+sc-tang840-840,回鹘,dept-governor-be45c9dd6914,君长,,,,dept-governor-be45c9dd6914,department
+sc-tang840-840,回鹘,dept-governor-be45c9dd6914,君长,,office-governor-be45c9dd6914,回鹘可汗,office-governor-be45c9dd6914,position
+sc-tang840-840,黠戛斯,dept-v14-816598583132,黠戛斯汗庭军众,,,,dept-v14-816598583132,department
+sc-tang840-840,黠戛斯,dept-v14-816598583132,黠戛斯汗庭军众,,office-v14-210e05096755,军将,office-v14-210e05096755,position
+sc-tang840-840,黠戛斯,dept-governor-816598583132,君长,,,,dept-governor-816598583132,department
+sc-tang840-840,黠戛斯,dept-governor-816598583132,君长,,office-governor-816598583132,黠戛斯可汗,office-governor-816598583132,position
+sc-tang840-840,渤海,dept-v14-a3040a232b36,中台省与王城宿卫,,,,dept-v14-a3040a232b36,department
+sc-tang840-840,渤海,dept-v14-a3040a232b36,中台省与王城宿卫,,office-v14-90a2380f881a,中台书吏,office-v14-90a2380f881a,position
+sc-tang840-840,渤海,dept-v14-a3040a232b36,中台省与王城宿卫,,office-v14-3834505bcb8b,王城军将,office-v14-3834505bcb8b,position
+sc-tang840-840,渤海,dept-governor-a3040a232b36,君长,,,,dept-governor-a3040a232b36,department
+sc-tang840-840,渤海,dept-governor-a3040a232b36,君长,,office-governor-a3040a232b36,渤海王,office-governor-a3040a232b36,position
+sc-tang840-840,新罗,dept-v14-adcaf8165da9,王京官署与宿卫,,,,dept-v14-adcaf8165da9,department
+sc-tang840-840,新罗,dept-v14-adcaf8165da9,王京官署与宿卫,,office-v14-c8c2deeae4bd,王京书吏,office-v14-c8c2deeae4bd,position
+sc-tang840-840,新罗,dept-v14-adcaf8165da9,王京官署与宿卫,,office-v14-ac9843cf1625,王城军将,office-v14-ac9843cf1625,position
+sc-tang840-840,新罗,dept-governor-adcaf8165da9,君长,,,,dept-governor-adcaf8165da9,department
+sc-tang840-840,新罗,dept-governor-adcaf8165da9,君长,,office-governor-adcaf8165da9,新罗王,office-governor-adcaf8165da9,position
+sc-tang840-840,日本,dept-v14-cf2abf0c5be3,太政官,,,,dept-v14-cf2abf0c5be3,department
+sc-tang840-840,日本,dept-v14-cf2abf0c5be3,太政官,,office-v14-4e65167d7ded,左大臣,office-v14-4e65167d7ded,position
+sc-tang840-840,日本,dept-v14-cf2abf0c5be3,太政官,,office-v14-7a1defd7c957,右大臣,office-v14-7a1defd7c957,position
+sc-tang840-840,日本,dept-v14-cf2abf0c5be3,太政官,,office-v14-46d3d1f0a8b4,大纳言,office-v14-46d3d1f0a8b4,position
+sc-tang840-840,环王,dept-governor-d989b7231f2e,君长,,,,dept-governor-d989b7231f2e,department
+sc-tang840-840,环王,dept-governor-d989b7231f2e,君长,,office-governor-d989b7231f2e,环王国王,office-governor-d989b7231f2e,position
+sc-tang840-840,骠国,dept-governor-9e829daafa29,君长,,,,dept-governor-9e829daafa29,department
+sc-tang840-840,骠国,dept-governor-9e829daafa29,君长,,office-governor-9e829daafa29,骠国王,office-governor-9e829daafa29,position
+sc-tang840-840,湄公河上游诸部,dept-governor-cc1a06db0ba4,君长,,,,dept-governor-cc1a06db0ba4,department
+sc-tang840-840,湄公河上游诸部,dept-governor-cc1a06db0ba4,君长,,office-governor-cc1a06db0ba4,哈里奔猜王,office-governor-cc1a06db0ba4,position
+sc-tang840-840,迦摩缕波,dept-v14-d9f4c25ff878,迦摩缕波王廷,,,,dept-v14-d9f4c25ff878,department
+sc-tang840-840,迦摩缕波,dept-v14-d9f4c25ff878,迦摩缕波王廷,,office-v14-92affb308c89,王廷书吏,office-v14-92affb308c89,position
+sc-tang840-840,迦摩缕波,dept-v14-d9f4c25ff878,迦摩缕波王廷,,office-v14-737bade7a582,河渡军将,office-v14-737bade7a582,position
+sc-tang840-840,迦摩缕波,dept-governor-d9f4c25ff878,君长,,,,dept-governor-d9f4c25ff878,department
+sc-tang840-840,迦摩缕波,dept-governor-d9f4c25ff878,君长,,office-governor-d9f4c25ff878,迦摩缕波王,office-governor-d9f4c25ff878,position
+sc-tang840-840,迦湿弥罗,dept-v14-8fa0aee2f5a1,迦湿弥罗王廷,,,,dept-v14-8fa0aee2f5a1,department
+sc-tang840-840,迦湿弥罗,dept-v14-8fa0aee2f5a1,迦湿弥罗王廷,,office-v14-a6a97284e410,王廷书吏,office-v14-a6a97284e410,position
+sc-tang840-840,迦湿弥罗,dept-v14-8fa0aee2f5a1,迦湿弥罗王廷,,office-v14-cd413af5a999,山口守将,office-v14-cd413af5a999,position
+sc-tang840-840,迦湿弥罗,dept-governor-8fa0aee2f5a1,君长,,,,dept-governor-8fa0aee2f5a1,department
+sc-tang840-840,迦湿弥罗,dept-governor-8fa0aee2f5a1,君长,,office-governor-8fa0aee2f5a1,迦湿弥罗王,office-governor-8fa0aee2f5a1,position
+sc-tang840-840,泥婆罗,dept-v14-4e219c15faf6,谷地守备,,,,dept-v14-4e219c15faf6,department
+sc-tang840-840,泥婆罗,dept-v14-4e219c15faf6,谷地守备,,office-v14-75f98e9e7922,谷地守将,office-v14-75f98e9e7922,position
+sc-tang840-840,泥婆罗,dept-governor-4e219c15faf6,君长,,,,dept-governor-4e219c15faf6,department
+sc-tang840-840,泥婆罗,dept-governor-4e219c15faf6,君长,,office-governor-4e219c15faf6,泥婆罗王,office-governor-4e219c15faf6,position
+sc-tang840-840,真腊,dept-v14-47ee4380d107,真腊王廷,,,,dept-v14-47ee4380d107,department
+sc-tang840-840,真腊,dept-v14-47ee4380d107,真腊王廷,,office-v14-209235c2cc5a,王廷侍从,office-v14-209235c2cc5a,position
+sc-tang840-840,真腊,dept-v14-47ee4380d107,真腊王廷,,office-v14-915d1437c131,王城守将,office-v14-915d1437c131,position
+sc-tang840-840,真腊,dept-governor-47ee4380d107,君长,,,,dept-governor-47ee4380d107,department
+sc-tang840-840,真腊,dept-governor-47ee4380d107,君长,,office-governor-47ee4380d107,真腊王,office-governor-47ee4380d107,position
+sc-tang840-840,瞿折罗·波罗底诃罗,dept-v15-2edd3af41daf,曲女城王廷,,,,dept-v15-2edd3af41daf,department
+sc-tang840-840,瞿折罗·波罗底诃罗,dept-v15-2edd3af41daf,曲女城王廷,,office-v15-136365567a5e,军役书记,office-v15-136365567a5e,position
+sc-tang840-840,瞿折罗·波罗底诃罗,dept-v15-2edd3af41daf,曲女城王廷,,office-v15-8bc07b67693e,骑队统领,office-v15-8bc07b67693e,position
+sc-tang840-840,瞿折罗·波罗底诃罗,dept-governor-2edd3af41daf,君长,,,,dept-governor-2edd3af41daf,department
+sc-tang840-840,瞿折罗·波罗底诃罗,dept-governor-2edd3af41daf,君长,,office-governor-2edd3af41daf,瞿折罗王,office-governor-2edd3af41daf,position
+sc-tang840-840,波罗王朝,dept-v15-f643ad59b709,波罗王廷与河仓,,,,dept-v15-f643ad59b709,department
+sc-tang840-840,波罗王朝,dept-v15-f643ad59b709,波罗王廷与河仓,,office-v15-b1013a7af0ed,王廷文书吏,office-v15-b1013a7af0ed,position
+sc-tang840-840,波罗王朝,dept-v15-f643ad59b709,波罗王廷与河仓,,office-v15-9810f6eb33b5,河运军将,office-v15-9810f6eb33b5,position
+sc-tang840-840,波罗王朝,dept-governor-f643ad59b709,君长,,,,dept-governor-f643ad59b709,department
+sc-tang840-840,波罗王朝,dept-governor-f643ad59b709,君长,,office-governor-f643ad59b709,波罗王,office-governor-f643ad59b709,position
+sc-tianqi7-1627,player,off_mp9rsc2hpada6,内阁,,,,off_mp9rsc2hpada6,department
+sc-tianqi7-1627,player,off_mp9rsc2hpada6,内阁,,,首辅·建极殿大学士,off_mp9rsc2hpada6/首辅·建极殿大学士,position
+sc-tianqi7-1627,player,off_mp9rsc2hpada6,内阁,,,次辅·文华殿大学士,off_mp9rsc2hpada6/次辅·文华殿大学士,position
+sc-tianqi7-1627,player,off_mp9rsc2hpada6,内阁,,,武英殿大学士,off_mp9rsc2hpada6/武英殿大学士,position
+sc-tianqi7-1627,player,off_mp9rsc2hpada6,内阁,,,东阁大学士,off_mp9rsc2hpada6/东阁大学士,position
+sc-tianqi7-1627,player,off_mp9rsc2hpada6,内阁,,,文渊阁大学士(缺),off_mp9rsc2hpada6/文渊阁大学士(缺),position
+sc-tianqi7-1627,player,off_mp9rsc2h0an0g,吏部,,,,off_mp9rsc2h0an0g,department
+sc-tianqi7-1627,player,off_mp9rsc2h0an0g,吏部,,,吏部尚书,off_mp9rsc2h0an0g/吏部尚书,position
+sc-tianqi7-1627,player,off_mp9rsc2h0an0g,吏部,,,左侍郎,off_mp9rsc2h0an0g/左侍郎,position
+sc-tianqi7-1627,player,off_mp9rsc2h0an0g,吏部,,,右侍郎,off_mp9rsc2h0an0g/右侍郎,position
+sc-tianqi7-1627,player,off_mp9rsc2htu0pl,户部,,,,off_mp9rsc2htu0pl,department
+sc-tianqi7-1627,player,off_mp9rsc2htu0pl,户部,,,户部尚书,off_mp9rsc2htu0pl/户部尚书,position
+sc-tianqi7-1627,player,off_mp9rsc2htu0pl,户部,,,左侍郎,off_mp9rsc2htu0pl/左侍郎,position
+sc-tianqi7-1627,player,off_mp9rsc2htu0pl,户部,,,右侍郎·总督仓场,off_mp9rsc2htu0pl/右侍郎·总督仓场,position
+sc-tianqi7-1627,player,off_mp9rsc2h2bh6d,礼部,,,,off_mp9rsc2h2bh6d,department
+sc-tianqi7-1627,player,off_mp9rsc2h2bh6d,礼部,,,礼部尚书,off_mp9rsc2h2bh6d/礼部尚书,position
+sc-tianqi7-1627,player,off_mp9rsc2h2bh6d,礼部,,,左侍郎,off_mp9rsc2h2bh6d/左侍郎,position
+sc-tianqi7-1627,player,off_mp9rsc2h2bh6d,礼部,,,右侍郎,off_mp9rsc2h2bh6d/右侍郎,position
+sc-tianqi7-1627,player,off_mp9rsc2huptou,兵部,,,,off_mp9rsc2huptou,department
+sc-tianqi7-1627,player,off_mp9rsc2huptou,兵部,,,兵部尚书,off_mp9rsc2huptou/兵部尚书,position
+sc-tianqi7-1627,player,off_mp9rsc2huptou,兵部,,,左侍郎,off_mp9rsc2huptou/左侍郎,position
+sc-tianqi7-1627,player,off_mp9rsc2huptou,兵部,,,武选司主事,off_mp9rsc2huptou/武选司主事,position
+sc-tianqi7-1627,player,off_mp9rsc2huptou,兵部,,,职方司主事,off_mp9rsc2huptou/职方司主事,position
+sc-tianqi7-1627,player,off_mp9rsc2h9f3b6,刑部,,,,off_mp9rsc2h9f3b6,department
+sc-tianqi7-1627,player,off_mp9rsc2h9f3b6,刑部,,,刑部尚书,off_mp9rsc2h9f3b6/刑部尚书,position
+sc-tianqi7-1627,player,off_mp9rsc2h2f24d,工部,,,,off_mp9rsc2h2f24d,department
+sc-tianqi7-1627,player,off_mp9rsc2h2f24d,工部,,,工部尚书,off_mp9rsc2h2f24d/工部尚书,position
+sc-tianqi7-1627,player,off_mp9rsc2h4wour,都察院,,,,off_mp9rsc2h4wour,department
+sc-tianqi7-1627,player,off_mp9rsc2h4wour,都察院,,,左都御史,off_mp9rsc2h4wour/左都御史,position
+sc-tianqi7-1627,player,off_mp9rsc2h4wour,都察院,,,右都御史,off_mp9rsc2h4wour/右都御史,position
+sc-tianqi7-1627,player,off_mp9rsc2h4wour,都察院,,,左副都御史,off_mp9rsc2h4wour/左副都御史,position
+sc-tianqi7-1627,player,off_mp9rsc2h4wour,都察院,,,右副都御史,off_mp9rsc2h4wour/右副都御史,position
+sc-tianqi7-1627,player,off_mp9rsc2h4wour,都察院,,,十三道监察御史,off_mp9rsc2h4wour/十三道监察御史,position
+sc-tianqi7-1627,player,off_mp9rsc2h811bp,大理寺,,,,off_mp9rsc2h811bp,department
+sc-tianqi7-1627,player,off_mp9rsc2h811bp,大理寺,,,大理寺卿,off_mp9rsc2h811bp/大理寺卿,position
+sc-tianqi7-1627,player,off_mp9rsc2hyxaxm,通政使司,,,,off_mp9rsc2hyxaxm,department
+sc-tianqi7-1627,player,off_mp9rsc2hyxaxm,通政使司,,,通政使,off_mp9rsc2hyxaxm/通政使,position
+sc-tianqi7-1627,player,off_mp9rsc2h1h3ed,司礼监,,,,off_mp9rsc2h1h3ed,department
+sc-tianqi7-1627,player,off_mp9rsc2h1h3ed,司礼监,,,司礼监掌印太监,off_mp9rsc2h1h3ed/司礼监掌印太监,position
+sc-tianqi7-1627,player,off_mp9rsc2h1h3ed,司礼监,,,秉笔太监·提督东厂·上公,off_mp9rsc2h1h3ed/秉笔太监·提督东厂·上公,position
+sc-tianqi7-1627,player,off_mp9rsc2h1h3ed,司礼监,,,秉笔太监·东厂掌刑,off_mp9rsc2h1h3ed/秉笔太监·东厂掌刑,position
+sc-tianqi7-1627,player,off_mp9rsc2h1h3ed,司礼监,,,秉笔太监,off_mp9rsc2h1h3ed/秉笔太监,position
+sc-tianqi7-1627,player,off_mp9rsc2h1h3ed,司礼监,,,随堂太监,off_mp9rsc2h1h3ed/随堂太监,position
+sc-tianqi7-1627,player,off_mp9rsc2hnytbg,锦衣卫,,,,off_mp9rsc2hnytbg,department
+sc-tianqi7-1627,player,off_mp9rsc2hnytbg,锦衣卫,,,指挥使,off_mp9rsc2hnytbg/指挥使,position
+sc-tianqi7-1627,player,off_mp9rsc2hnytbg,锦衣卫,,,北镇抚使·专理诏狱,off_mp9rsc2hnytbg/北镇抚使·专理诏狱,position
+sc-tianqi7-1627,player,off_mp9rsc2hfwecg,五军都督府,,,,off_mp9rsc2hfwecg,department
+sc-tianqi7-1627,player,off_mp9rsc2hfwecg,五军都督府,,,中军都督,off_mp9rsc2hfwecg/中军都督,position
+sc-tianqi7-1627,player,off_mp9rsc2hfwecg,五军都督府,,,左军都督·山海关总兵,off_mp9rsc2hfwecg/左军都督·山海关总兵,position
+sc-tianqi7-1627,player,off_mp9rsc2hfwecg,五军都督府,,,右军都督·宁远总兵,off_mp9rsc2hfwecg/右军都督·宁远总兵,position
+sc-tianqi7-1627,player,off_mp9rsc2hfwecg,五军都督府,,,前军都督·东江总兵,off_mp9rsc2hfwecg/前军都督·东江总兵,position
+sc-tianqi7-1627,player,off_mp9rsc2hfwecg,五军都督府,,,后军都督,off_mp9rsc2hfwecg/后军都督,position
+sc-tianqi7-1627,player,off_mp9rsc2hfwecg,五军都督府,,,宁远副总兵,off_mp9rsc2hfwecg/宁远副总兵,position
+sc-tianqi7-1627,player,off_mp9rsc2hsgqgp,翰林院·詹事府,,,,off_mp9rsc2hsgqgp,department
+sc-tianqi7-1627,player,off_mp9rsc2hsgqgp,翰林院·詹事府,,,翰林院掌院学士,off_mp9rsc2hsgqgp/翰林院掌院学士,position
+sc-tianqi7-1627,player,off_mp9rsc2hsgqgp,翰林院·詹事府,,,翰林院侍读学士,off_mp9rsc2hsgqgp/翰林院侍读学士,position
+sc-tianqi7-1627,player,off_mp9rsc2hsgqgp,翰林院·詹事府,,,詹事府詹事,off_mp9rsc2hsgqgp/詹事府詹事,position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,,off_mp9rsc2h2pnuo,department
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,辽东经略,off_mp9rsc2h2pnuo/辽东经略,position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,三边总督,off_mp9rsc2h2pnuo/三边总督,position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,陕西巡抚,off_mp9rsc2h2pnuo/陕西巡抚,position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,应天巡抚(南直隶),off_mp9rsc2h2pnuo/应天巡抚(南直隶),position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,顺天巡抚(北直隶),off_mp9rsc2h2pnuo/顺天巡抚(北直隶),position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,浙江巡抚,off_mp9rsc2h2pnuo/浙江巡抚,position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,大名府知府,off_mp9rsc2h2pnuo/大名府知府,position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,福建巡抚,off_mp9rsc2h2pnuo/福建巡抚,position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,广西巡抚,off_mp9rsc2h2pnuo/广西巡抚,position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,江西巡抚,off_mp9rsc2h2pnuo/江西巡抚,position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,湖广巡抚,off_mp9rsc2h2pnuo/湖广巡抚,position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,河南巡抚,off_mp9rsc2h2pnuo/河南巡抚,position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,山西巡抚,off_mp9rsc2h2pnuo/山西巡抚,position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,四川巡抚,off_mp9rsc2h2pnuo/四川巡抚,position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,总督贵州军务,off_mp9rsc2h2pnuo/总督贵州军务,position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,云南巡抚,off_mp9rsc2h2pnuo/云南巡抚,position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,山东巡抚,off_mp9rsc2h2pnuo/山东巡抚,position
+sc-tianqi7-1627,player,off_mp9rsc2h2pnuo,地方督抚,,,两广总督兼广东巡抚,off_mp9rsc2h2pnuo/两广总督兼广东巡抚,position
+sc-tianqi7-1627,player,off_mp9rsc2hfkwvn,太常寺,,,,off_mp9rsc2hfkwvn,department
+sc-tianqi7-1627,player,off_mp9rsc2hfkwvn,太常寺,,,太常寺卿,off_mp9rsc2hfkwvn/太常寺卿,position
+sc-tianqi7-1627,player,off_mp9rsc2hct3f0,三公·三孤·三少,,,,off_mp9rsc2hct3f0,department
+sc-tianqi7-1627,player,off_mp9rsc2hct3f0,三公·三孤·三少,,,太师(虚职),off_mp9rsc2hct3f0/太师(虚职),position
+sc-tianqi7-1627,player,off_mp9rsc2hct3f0,三公·三孤·三少,,,太傅(虚职),off_mp9rsc2hct3f0/太傅(虚职),position
+sc-tianqi7-1627,player,off_mp9rsc2hct3f0,三公·三孤·三少,,,太保(虚职),off_mp9rsc2hct3f0/太保(虚职),position
+sc-tianqi7-1627,player,off_mp9rsc2hct3f0,三公·三孤·三少,,,少师(加衔),off_mp9rsc2hct3f0/少师(加衔),position
+sc-tianqi7-1627,player,off_mp9rsc2hct3f0,三公·三孤·三少,,,少傅(加衔),off_mp9rsc2hct3f0/少傅(加衔),position
+sc-tianqi7-1627,player,off_mp9rsc2hct3f0,三公·三孤·三少,,,少保(加衔),off_mp9rsc2hct3f0/少保(加衔),position
+sc-tianqi7-1627,player,off_mp9rsc2hdmf8j,御马监,,,,off_mp9rsc2hdmf8j,department
+sc-tianqi7-1627,player,off_mp9rsc2hdmf8j,御马监,,,提督太监·御马监,off_mp9rsc2hdmf8j/提督太监·御马监,position
+sc-tianqi7-1627,player,off_mp9rsc2hdmf8j,御马监,,,掌印太监,off_mp9rsc2hdmf8j/掌印太监,position
+sc-tianqi7-1627,player,off_mp9rsc2hr5qh6,内官监·其余诸监,,,,off_mp9rsc2hr5qh6,department
+sc-tianqi7-1627,player,off_mp9rsc2hr5qh6,内官监·其余诸监,,,内官监掌印,off_mp9rsc2hr5qh6/内官监掌印,position
+sc-tianqi7-1627,player,off_mp9rsc2hr5qh6,内官监·其余诸监,,,神宫监掌印,off_mp9rsc2hr5qh6/神宫监掌印,position
+sc-tianqi7-1627,player,off_mp9rsc2hr5qh6,内官监·其余诸监,,,尚衣监掌印,off_mp9rsc2hr5qh6/尚衣监掌印,position
+sc-tianqi7-1627,player,off_mp9rsc2hr5qh6,内官监·其余诸监,,,尚膳监掌印,off_mp9rsc2hr5qh6/尚膳监掌印,position
+sc-tianqi7-1627,player,off_mp9rsc2hr5qh6,内官监·其余诸监,,,内承运库掌库,off_mp9rsc2hr5qh6/内承运库掌库,position
+sc-tianqi7-1627,player,off_mp9rsc2hyjpgm,布政使司（两京十三省）,,,,off_mp9rsc2hyjpgm,department
+sc-tianqi7-1627,player,off_mp9rsc2hyjpgm,布政使司（两京十三省）,,,浙江左布政使,off_mp9rsc2hyjpgm/浙江左布政使,position
+sc-tianqi7-1627,player,off_mp9rsc2hyjpgm,布政使司（两京十三省）,,,江西左布政使,off_mp9rsc2hyjpgm/江西左布政使,position
+sc-tianqi7-1627,player,off_mp9rsc2hyjpgm,布政使司（两京十三省）,,,湖广左布政使,off_mp9rsc2hyjpgm/湖广左布政使,position
+sc-tianqi7-1627,player,off_mp9rsc2hyjpgm,布政使司（两京十三省）,,,福建左布政使,off_mp9rsc2hyjpgm/福建左布政使,position
+sc-tianqi7-1627,player,off_mp9rsc2hyjpgm,布政使司（两京十三省）,,,山东左布政使,off_mp9rsc2hyjpgm/山东左布政使,position
+sc-tianqi7-1627,player,off_mp9rsc2hyjpgm,布政使司（两京十三省）,,,山西左布政使,off_mp9rsc2hyjpgm/山西左布政使,position
+sc-tianqi7-1627,player,off_mp9rsc2hyjpgm,布政使司（两京十三省）,,,河南左布政使,off_mp9rsc2hyjpgm/河南左布政使,position
+sc-tianqi7-1627,player,off_mp9rsc2hyjpgm,布政使司（两京十三省）,,,陕西左布政使,off_mp9rsc2hyjpgm/陕西左布政使,position
+sc-tianqi7-1627,player,off_mp9rsc2hyjpgm,布政使司（两京十三省）,,,四川左布政使,off_mp9rsc2hyjpgm/四川左布政使,position
+sc-tianqi7-1627,player,off_mp9rsc2hyjpgm,布政使司（两京十三省）,,,广东左布政使,off_mp9rsc2hyjpgm/广东左布政使,position
+sc-tianqi7-1627,player,off_mp9rsc2hyjpgm,布政使司（两京十三省）,,,广西左布政使,off_mp9rsc2hyjpgm/广西左布政使,position
+sc-tianqi7-1627,player,off_mp9rsc2hyjpgm,布政使司（两京十三省）,,,云南左布政使,off_mp9rsc2hyjpgm/云南左布政使,position
+sc-tianqi7-1627,player,off_mp9rsc2hyjpgm,布政使司（两京十三省）,,,贵州左布政使,off_mp9rsc2hyjpgm/贵州左布政使,position
+sc-tianqi7-1627,player,off_mp9rsc2hhu7k7,按察使司（十三省）,,,,off_mp9rsc2hhu7k7,department
+sc-tianqi7-1627,player,off_mp9rsc2hhu7k7,按察使司（十三省）,,,各省按察使,off_mp9rsc2hhu7k7/各省按察使,position
+sc-tianqi7-1627,player,off_mp9rsc2h2gajk,都指挥使司（省级卫所）,,,,off_mp9rsc2h2gajk,department
+sc-tianqi7-1627,player,off_mp9rsc2h2gajk,都指挥使司（省级卫所）,,,各省都指挥使,off_mp9rsc2h2gajk/各省都指挥使,position
+sc-tianqi7-1627,player,off_mp9rsc2hen2jn,九边总兵,,,,off_mp9rsc2hen2jn,department
+sc-tianqi7-1627,player,off_mp9rsc2hen2jn,九边总兵,,,辽东总兵,off_mp9rsc2hen2jn/辽东总兵,position
+sc-tianqi7-1627,player,off_mp9rsc2hen2jn,九边总兵,,,蓟州总兵,off_mp9rsc2hen2jn/蓟州总兵,position
+sc-tianqi7-1627,player,off_mp9rsc2hen2jn,九边总兵,,,宣府总兵,off_mp9rsc2hen2jn/宣府总兵,position
+sc-tianqi7-1627,player,off_mp9rsc2hen2jn,九边总兵,,,大同总兵,off_mp9rsc2hen2jn/大同总兵,position
+sc-tianqi7-1627,player,off_mp9rsc2hen2jn,九边总兵,,,山西总兵,off_mp9rsc2hen2jn/山西总兵,position
+sc-tianqi7-1627,player,off_mp9rsc2hen2jn,九边总兵,,,延绥总兵,off_mp9rsc2hen2jn/延绥总兵,position
+sc-tianqi7-1627,player,off_mp9rsc2hen2jn,九边总兵,,,宁夏总兵,off_mp9rsc2hen2jn/宁夏总兵,position
+sc-tianqi7-1627,player,off_mp9rsc2hen2jn,九边总兵,,,甘肃总兵,off_mp9rsc2hen2jn/甘肃总兵,position
+sc-tianqi7-1627,player,off_mp9rsc2hen2jn,九边总兵,,,固原总兵,off_mp9rsc2hen2jn/固原总兵,position
+sc-tianqi7-1627,player,off_mp9rsc2hyhsio,光禄寺,,,,off_mp9rsc2hyhsio,department
+sc-tianqi7-1627,player,off_mp9rsc2hyhsio,光禄寺,,,光禄寺卿,off_mp9rsc2hyhsio/光禄寺卿,position
+sc-tianqi7-1627,player,off_mp9rsc2hyhsio,光禄寺,,,光禄寺少卿,off_mp9rsc2hyhsio/光禄寺少卿,position
+sc-tianqi7-1627,player,off_mp9rsc2hyhsio,光禄寺,,,光禄寺寺丞,off_mp9rsc2hyhsio/光禄寺寺丞,position
+sc-tianqi7-1627,player,off_mp9rsc2h8ulj1,太仆寺,,,,off_mp9rsc2h8ulj1,department
+sc-tianqi7-1627,player,off_mp9rsc2h8ulj1,太仆寺,,,太仆寺卿,off_mp9rsc2h8ulj1/太仆寺卿,position
+sc-tianqi7-1627,player,off_mp9rsc2h8ulj1,太仆寺,,,太仆寺少卿,off_mp9rsc2h8ulj1/太仆寺少卿,position
+sc-tianqi7-1627,player,off_mp9rsc2h6ayyy,鸿胪寺,,,,off_mp9rsc2h6ayyy,department
+sc-tianqi7-1627,player,off_mp9rsc2h6ayyy,鸿胪寺,,,鸿胪寺卿,off_mp9rsc2h6ayyy/鸿胪寺卿,position
+sc-tianqi7-1627,player,off_mp9rsc2h6ayyy,鸿胪寺,,,鸿胪寺少卿,off_mp9rsc2h6ayyy/鸿胪寺少卿,position
+sc-tianqi7-1627,player,off_mp9rsc2h6ayyy,鸿胪寺,,,鸿胪寺寺丞,off_mp9rsc2h6ayyy/鸿胪寺寺丞,position
+sc-tianqi7-1627,player,off_mp9rsc2h1fc82,国子监,,,,off_mp9rsc2h1fc82,department
+sc-tianqi7-1627,player,off_mp9rsc2h1fc82,国子监,,,国子监祭酒,off_mp9rsc2h1fc82/国子监祭酒,position
+sc-tianqi7-1627,player,off_mp9rsc2h1fc82,国子监,,,国子监司业,off_mp9rsc2h1fc82/国子监司业,position
+sc-tianqi7-1627,player,off_mp9rsc2h1fc82,国子监,,,国子监博士,off_mp9rsc2h1fc82/国子监博士,position
+sc-tianqi7-1627,player,off_mp9rsc2h1fc82,国子监,,,国子监助教,off_mp9rsc2h1fc82/国子监助教,position
+sc-tianqi7-1627,player,off_mp9rsc2h1fc82,国子监,,,国子监学正,off_mp9rsc2h1fc82/国子监学正,position
+sc-tianqi7-1627,player,off_mp9rsc2h5r5h0,翰林院,,,,off_mp9rsc2h5r5h0,department
+sc-tianqi7-1627,player,off_mp9rsc2h5r5h0,翰林院,,,翰林院学士,off_mp9rsc2h5r5h0/翰林院学士,position
+sc-tianqi7-1627,player,off_mp9rsc2h5r5h0,翰林院,,,翰林院侍读学士,off_mp9rsc2h5r5h0/翰林院侍读学士,position
+sc-tianqi7-1627,player,off_mp9rsc2h5r5h0,翰林院,,,翰林院侍讲学士,off_mp9rsc2h5r5h0/翰林院侍讲学士,position
+sc-tianqi7-1627,player,off_mp9rsc2h5r5h0,翰林院,,,翰林院修撰,off_mp9rsc2h5r5h0/翰林院修撰,position
+sc-tianqi7-1627,player,off_mp9rsc2h5r5h0,翰林院,,,翰林院编修,off_mp9rsc2h5r5h0/翰林院编修,position
+sc-tianqi7-1627,player,off_mp9rsc2h5r5h0,翰林院,,,翰林院检讨,off_mp9rsc2h5r5h0/翰林院检讨,position
+sc-tianqi7-1627,player,off_mp9rsc2h5r5h0,翰林院,,,翰林院庶吉士,off_mp9rsc2h5r5h0/翰林院庶吉士,position
+sc-tianqi7-1627,player,off_mp9rsc2ht3c2i,詹事府,,,,off_mp9rsc2ht3c2i,department
+sc-tianqi7-1627,player,off_mp9rsc2ht3c2i,詹事府,,,詹事府詹事,off_mp9rsc2ht3c2i/詹事府詹事,position
+sc-tianqi7-1627,player,off_mp9rsc2ht3c2i,詹事府,,,詹事府少詹事,off_mp9rsc2ht3c2i/詹事府少詹事,position
+sc-tianqi7-1627,player,off_mp9rsc2ht3c2i,詹事府,,,左春坊大学士,off_mp9rsc2ht3c2i/左春坊大学士,position
+sc-tianqi7-1627,player,off_mp9rsc2ht3c2i,詹事府,,,右春坊大学士,off_mp9rsc2ht3c2i/右春坊大学士,position
+sc-tianqi7-1627,player,off_mp9rsc2ht3c2i,詹事府,,,司经局洗马,off_mp9rsc2ht3c2i/司经局洗马,position
+sc-tianqi7-1627,player,off_mp9rsc2hgbui6,钦天监,,,,off_mp9rsc2hgbui6,department
+sc-tianqi7-1627,player,off_mp9rsc2hgbui6,钦天监,,,钦天监监正,off_mp9rsc2hgbui6/钦天监监正,position
+sc-tianqi7-1627,player,off_mp9rsc2hgbui6,钦天监,,,钦天监监副,off_mp9rsc2hgbui6/钦天监监副,position
+sc-tianqi7-1627,player,off_mp9rsc2hgbui6,钦天监,,,钦天监五官正,off_mp9rsc2hgbui6/钦天监五官正,position
+sc-tianqi7-1627,player,off_mp9rsc2hgbui6,钦天监,,,钦天监博士,off_mp9rsc2hgbui6/钦天监博士,position
+sc-tianqi7-1627,player,off_mp9rsc2hb9csi,太医院,,,,off_mp9rsc2hb9csi,department
+sc-tianqi7-1627,player,off_mp9rsc2hb9csi,太医院,,,太医院使,off_mp9rsc2hb9csi/太医院使,position
+sc-tianqi7-1627,player,off_mp9rsc2hb9csi,太医院,,,太医院判,off_mp9rsc2hb9csi/太医院判,position
+sc-tianqi7-1627,player,off_mp9rsc2hb9csi,太医院,,,太医院御医,off_mp9rsc2hb9csi/太医院御医,position
+sc-tianqi7-1627,player,off_mp9rsc2hb9csi,太医院,,,太医院吏目,off_mp9rsc2hb9csi/太医院吏目,position
+sc-tianqi7-1627,player,off_mp9rsc2hn9xjb,上林苑监,,,,off_mp9rsc2hn9xjb,department
+sc-tianqi7-1627,player,off_mp9rsc2hn9xjb,上林苑监,,,上林苑监正,off_mp9rsc2hn9xjb/上林苑监正,position
+sc-tianqi7-1627,player,off_mp9rsc2hn9xjb,上林苑监,,,上林苑监副,off_mp9rsc2hn9xjb/上林苑监副,position
+sc-tianqi7-1627,player,off_mp9rsc2hi3drm,宗人府,,,,off_mp9rsc2hi3drm,department
+sc-tianqi7-1627,player,off_mp9rsc2hi3drm,宗人府,,,宗人府宗人令,off_mp9rsc2hi3drm/宗人府宗人令,position
+sc-tianqi7-1627,player,off_mp9rsc2hi3drm,宗人府,,,宗人府左宗正,off_mp9rsc2hi3drm/宗人府左宗正,position
+sc-tianqi7-1627,player,off_mp9rsc2hi3drm,宗人府,,,宗人府右宗正,off_mp9rsc2hi3drm/宗人府右宗正,position
+sc-tianqi7-1627,player,off_mp9rsc2hi3drm,宗人府,,,宗人府经历,off_mp9rsc2hi3drm/宗人府经历,position
+sc-tianqi7-1627,player,off_mp9rsc2ie9pey,六科给事中,,,,off_mp9rsc2ie9pey,department
+sc-tianqi7-1627,player,off_mp9rsc2ie9pey,六科给事中,,,吏科都给事中,off_mp9rsc2ie9pey/吏科都给事中,position
+sc-tianqi7-1627,player,off_mp9rsc2ie9pey,六科给事中,,,户科都给事中,off_mp9rsc2ie9pey/户科都给事中,position
+sc-tianqi7-1627,player,off_mp9rsc2ie9pey,六科给事中,,,礼科都给事中,off_mp9rsc2ie9pey/礼科都给事中,position
+sc-tianqi7-1627,player,off_mp9rsc2ie9pey,六科给事中,,,兵科都给事中,off_mp9rsc2ie9pey/兵科都给事中,position
+sc-tianqi7-1627,player,off_mp9rsc2ie9pey,六科给事中,,,刑科都给事中,off_mp9rsc2ie9pey/刑科都给事中,position
+sc-tianqi7-1627,player,off_mp9rsc2ie9pey,六科给事中,,,工科都给事中,off_mp9rsc2ie9pey/工科都给事中,position
+sc-tianqi7-1627,player,off_mp9rsc2ie9pey,六科给事中,,,六科给事中,off_mp9rsc2ie9pey/六科给事中,position
+sc-tianqi7-1627,player,off_mp9rsc2iypsvo,尚宝司,,,,off_mp9rsc2iypsvo,department
+sc-tianqi7-1627,player,off_mp9rsc2iypsvo,尚宝司,,,尚宝司卿,off_mp9rsc2iypsvo/尚宝司卿,position
+sc-tianqi7-1627,player,off_mp9rsc2iypsvo,尚宝司,,,尚宝司少卿,off_mp9rsc2iypsvo/尚宝司少卿,position
+sc-tianqi7-1627,player,off_mp9rsc2ik1gks,顺天府,,,,off_mp9rsc2ik1gks,department
+sc-tianqi7-1627,player,off_mp9rsc2ik1gks,顺天府,,,顺天府尹,off_mp9rsc2ik1gks/顺天府尹,position
+sc-tianqi7-1627,player,off_mp9rsc2ik1gks,顺天府,,,顺天府丞,off_mp9rsc2ik1gks/顺天府丞,position
+sc-tianqi7-1627,player,off_mp9rsc2ik1gks,顺天府,,,顺天府治中,off_mp9rsc2ik1gks/顺天府治中,position
+sc-tianqi7-1627,player,off_mp9rsc2ik1gks,顺天府,,,顺天府通判,off_mp9rsc2ik1gks/顺天府通判,position
+sc-tianqi7-1627,player,off_mp9rsc2iczg7w,应天府,,,,off_mp9rsc2iczg7w,department
+sc-tianqi7-1627,player,off_mp9rsc2iczg7w,应天府,,,应天府尹,off_mp9rsc2iczg7w/应天府尹,position
+sc-tianqi7-1627,player,off_mp9rsc2iczg7w,应天府,,,应天府丞,off_mp9rsc2iczg7w/应天府丞,position
+sc-tianqi7-1627,player,,（编制外）封疆督抚,,,,/（编制外）封疆督抚,department
+sc-tianqi7-1627,player,,（编制外）封疆督抚,,,蓟辽总督·兵部尚书,/（编制外）封疆督抚/蓟辽总督·兵部尚书,position
+sc-tianqi7-1627,player,,（编制外）封疆督抚,,,三边总督·兼兵部尚书·太子少保,/（编制外）封疆督抚/三边总督·兼兵部尚书·太子少保,position
+sc-tianqi7-1627,player,,（编制外）封疆督抚,,,辽东巡抚（已丁忧归乡）,/（编制外）封疆督抚/辽东巡抚（已丁忧归乡）,position
+sc-tianqi7-1627,player,,（编制外）封疆督抚,,,兵部尚书·总督云贵川湖广军务,/（编制外）封疆督抚/兵部尚书·总督云贵川湖广军务,position
+sc-tianqi7-1627,player,,（编制外）封疆督抚,,,浙江巡抚·右副都御史,/（编制外）封疆督抚/浙江巡抚·右副都御史,position
+sc-tianqi7-1627,player,,（编制外）封疆督抚,,,河南巡抚·右副都御史,/（编制外）封疆督抚/河南巡抚·右副都御史,position
+sc-tianqi7-1627,player,,（编制外）封疆督抚,,,总督贵州军务·兵部尚书,/（编制外）封疆督抚/总督贵州军务·兵部尚书,position
+sc-tianqi7-1627,player,,（编制外）封疆督抚,,,云南巡抚·右副都御史,/（编制外）封疆督抚/云南巡抚·右副都御史,position
+sc-tianqi7-1627,player,,（编制外）封疆督抚,,,山东巡抚·兵部尚书,/（编制外）封疆督抚/山东巡抚·兵部尚书,position
+sc-tianqi7-1627,player,,（编制外）部院属官,,,,/（编制外）部院属官,department
+sc-tianqi7-1627,player,,（编制外）部院属官,,,南京户部尚书,/（编制外）部院属官/南京户部尚书,position
+sc-tianqi7-1627,player,,（编制外）部院属官,,,南京兵部尚书,/（编制外）部院属官/南京兵部尚书,position
+sc-tianqi7-1627,player,,（编制外）部院属官,,,户部主事,/（编制外）部院属官/户部主事,position
+sc-tianqi7-1627,player,,（编制外）部院属官,,,南京户部福建清吏司郎中,/（编制外）部院属官/南京户部福建清吏司郎中,position
+sc-tianqi7-1627,player,,（编制外）边镇将帅,,,,/（编制外）边镇将帅,department
+sc-tianqi7-1627,player,,（编制外）边镇将帅,,,山西边镇参将,/（编制外）边镇将帅/山西边镇参将,position
+sc-tianqi7-1627,player,,（编制外）边镇将帅,,,石柱宣抚使(正三品袭)·勤王总兵官,/（编制外）边镇将帅/石柱宣抚使(正三品袭)·勤王总兵官,position
+sc-tianqi7-1627,player,,（编制外）寺监杂职,,,,/（编制外）寺监杂职,department
+sc-tianqi7-1627,player,,（编制外）寺监杂职,,,曹文诏部将,/（编制外）寺监杂职/曹文诏部将,position
+sc-tianqi7-1627,player,,（编制外）寺监杂职,,,乾清宫近侍,/（编制外）寺监杂职/乾清宫近侍,position
+sc-tianqi7-1627,player,,（编制外）寺监杂职,,,地方府守,/（编制外）寺监杂职/地方府守,position
+sc-tianqi7-1627,player,,（编制外）寺监杂职,,,宁远游击子弟,/（编制外）寺监杂职/宁远游击子弟,position
+sc-tianqi7-1627,player,,（编制外）寺监杂职,,,分巡宁前兵备道,/（编制外）寺监杂职/分巡宁前兵备道,position
+sc-tianqi7-1627,player,,（编制外）藩臬监司,,,,/（编制外）藩臬监司,department
+sc-tianqi7-1627,player,,（编制外）藩臬监司,,,陕西参政,/（编制外）藩臬监司/陕西参政,position
+sc-tianqi7-1627,player,,（编制外）藩臬监司,,,大名知府,/（编制外）藩臬监司/大名知府,position
+sc-tianqi7-1627,player,,（编制外）藩臬监司,,,原任山东右布政使,/（编制外）藩臬监司/原任山东右布政使,position

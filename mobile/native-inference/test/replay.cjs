@@ -7,7 +7,7 @@ const { chromium, devices } = require('playwright');
 const [web,apk,offset,cp,lib,out,profile] = process.argv.slice(2);
 assert.ok(['empty','saved'].includes(profile));
 const variant=process.argv[9]||'normal';
-assert.ok(['reload','normal','fault','dialogue','court','court-mock','r2','r2-mock','w07','w07-mock','w08','w08-mock'].includes(variant));
+assert.ok(['reload','normal','fault','dialogue','court','court-mock','r2','r2-mock','w07','w07-mock','w08','w08-mock','w10-mock'].includes(variant));
 const reload=variant==='reload';
 function checkEgress(){
   if(process.env.REQUIRE_ZERO_EGRESS!=='1') return;
@@ -173,7 +173,7 @@ const server = http.createServer((req, res) => {
       checkEgress();
       return;
     }
-    if (variant.startsWith('w08')) await page.evaluate(()=>window.TM_Changelog?.markRead());
+    if (variant.startsWith('w08') || variant==='w10-mock') await page.evaluate(()=>window.TM_Changelog?.markRead());
     await page.locator('#btn-new-game').click();
     await page.locator('.scn-page-title', { hasText: '选 择 剧 本' }).first().waitFor();
     await page.getByText(/天启七年/).first().waitFor();
@@ -181,14 +181,26 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => { if (window.TM_Changelog) TM_Changelog.markRead(); });
     page.on('dialog', dialog => dialog.accept());
     stage='newGame';
-    await page.evaluate(() => { startGame('sc-tianqi7-1627'); });
+    const sid=variant==='w10-mock'?process.argv[10]:'sc-tianqi7-1627';
+    await page.evaluate(id=>startGame(id),sid);
     await page.locator('#tm-op-enter').click({timeout: 60000}).catch(()=>{});
-    await waitForGame(() => GM.running && GM.sid === 'sc-tianqi7-1627');
+    await waitForGame(() => GM.running && GM.sid);
+    assert.equal(await page.evaluate(()=>GM.sid),sid);
     await page.locator('#tm-firstturn-guide button').filter({hasText:'开始临朝'}).click({timeout:2000}).catch(()=>{});
     const start = await page.evaluate(() => ({ turn: GM.turn, cloudKeyConfigured: !!P.ai?.key }));
     report.start={...start,ms:Date.now()-started};
     assert.equal(start.cloudKeyConfigured,profile==='saved');
     write();
+    if (variant==='w10-mock') {
+      await page.locator('button.map-scale[data-map-scale="prefecture"]').first().dispatchEvent('click',{timeout:10000});
+      await page.waitForSelector('.tmf-region[data-region-id]',{state:'attached',timeout:120000});
+      report.audit=await page.evaluate(require('./audit-map.cjs'));
+      report.network=await page.evaluate(()=>TMNetwork.counts());
+      report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
+      checkEgress();
+      report.completed=true;
+      return;
+    }
     if (!variant.startsWith('w07') && variant!=='fault') {
       await page.evaluate(async()=>{
         if (TM.eventMemorials) {
