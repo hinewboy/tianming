@@ -1,6 +1,7 @@
 """Run alternating browser sessions, resuming only verified offline saves."""
 import json, os, subprocess, sys, shutil, time, gzip
 from pathlib import Path
+from replay_guard import retryable,archive
 web,old,base=map(Path,sys.argv[1:])
 script=Path(__file__).with_name('replay.cjs')
 def write(path,data):
@@ -70,6 +71,16 @@ for _ in range(100):
         if kind in failed:continue
         try:step(kind)
         except Exception as exc:
+            if isinstance(exc,subprocess.CalledProcessError):
+                try:
+                    attempt=retryable(base/kind)
+                    if attempt:
+                        archive(base/kind,attempt)
+                        print(kind,'recorded interruption after',attempt[2],flush=True)
+                        continue
+                except (OSError,EOFError,ValueError,IndexError,KeyError,TypeError):
+                    pass
             failed.add(kind)
             with (base/kind/'run.log').open('a') as f:print(type(exc).__name__,file=f)
-if failed:sys.exit(1)
+if failed or not all(json.loads((base/k/'empty.progress.json').read_text()).get('completed')
+                     for k in ('fresh','legacy-retry')):sys.exit(1)

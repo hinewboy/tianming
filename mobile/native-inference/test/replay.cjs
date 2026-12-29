@@ -45,9 +45,12 @@ const server = http.createServer((req, res) => {
   const origin = 'http://127.0.0.1:' + server.address().port;
   const lean=process.env.CAMPAIGN_LEAN==='1';
   if(lean)assert.ok(['reload','campaign-mock'].includes(variant));
-  const browser = await chromium.launch(lean?{args:['--disable-gpu','--disable-smooth-scrolling']}:{});
+  const options={...devices['Pixel 7'],...(lean?{deviceScaleFactor:1,reducedMotion:'reduce'}:{}),serviceWorkers:'block'};
+  // Isolated, disk-backed IndexedDB for campaigns. Playwright removes this
+  // temporary profile on close. Never use a player's browser profile.
+  const browser=lean?await chromium.launchPersistentContext('',{...options,args:['--disable-gpu','--disable-smooth-scrolling']}):await chromium.launch();
   try {
-    const context = await browser.newContext({...devices['Pixel 7'],...(lean?{deviceScaleFactor:1,reducedMotion:'reduce'}:{}),serviceWorkers:'block'});
+    const context=lean?browser:await browser.newContext(options);
     let stage='boot';
     await context.exposeFunction('runJNI', async ({mode,limit,budgetMs,prompt,context=2048,thinking=64}) => {
       const startedAt=stage;
@@ -138,6 +141,19 @@ const server = http.createServer((req, res) => {
         });
       }
       assert.ok(Number.isInteger(steps)&&steps>0);
+      report.storage=await page.evaluate(async()=>{
+        const {usage,quota}=await navigator.storage.estimate();
+        return {usage,quota};
+      });
+      let turnError;
+      page.on('console',msg=>{
+        if(/QuotaExceededError|SAVE_[A-Z_]+|IndexedDB.*失败/.test(msg.text())){
+          report.storage.error=msg.text().match(/QuotaExceededError|SAVE_[A-Z_]+|IndexedDB.*失败/)[0].slice(0,80);
+        }
+        if(msg.type()==='error' && msg.text().startsWith('endTurn error:')){
+          turnError=msg.text().slice(0,900);
+        }
+      });
       report.requestedTurns=steps;
       report.interrupted=!!process.env.INTERRUPT_OFFLINE;
       report.turns=[];
@@ -175,7 +191,12 @@ const server = http.createServer((req, res) => {
           await page.evaluate(()=>_postTurnCourtChoose(false));
           const deadline=Date.now()+600000;
           while(!await page.evaluate(t=>GM.turn>t&&!GM.busy&&!GM._endTurnCommitPending,before)){
+            if(turnError)throw Error(turnError);
             if(Date.now()>deadline)throw Error('Turn stalled after '+before);
+            if(Date.now()-startedTurn>5000 && await page.evaluate(t=>GM.turn===t&&!GM.busy&&!GM._endTurnCommitPending&&!GM._endTurnBusy,before)){
+              const modal=await page.evaluate(()=>document.querySelector('#gm-overlay')?.innerText?.slice(0,150));
+              throw Error('Turn returned idle without committing after '+before+' '+(modal||''));
+            }
             if(Date.now()-startedTurn>15000 && Date.now()-(report.waiting?.at||0)>15000){
               report.waiting=await page.evaluate(()=>({at:Date.now(),turn:GM.turn,busy:!!GM.busy,commit:!!GM._endTurnCommitPending,
                 dialogs:Array.from(document.querySelectorAll('dialog[open],[role="dialog"],.modal,.overlay')).filter(x=>x.getClientRects().length).map(x=>x.id||x.className).slice(-8),
@@ -200,7 +221,9 @@ const server = http.createServer((req, res) => {
             report.result.cpu=[...samples].sort((a,b)=>b[1]-a[1]).slice(0,12);
           }
           delete report.waiting;
-          report.turns.push({...report.result,ms:Date.now()-startedTurn});
+          const elapsed=Date.now()-startedTurn;
+          const storageBytes=await page.evaluate(async()=>(await navigator.storage.estimate()).usage);
+          report.turns.push({...report.result,ms:elapsed,storageBytes});
           report.network=await page.evaluate(()=>TMNetwork.counts());
           report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
           write();
