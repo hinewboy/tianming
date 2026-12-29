@@ -1,10 +1,10 @@
 {
-  "name": "tianming-1.3.5.3-r8-w24-fix2-arm64.apk",
+  "name": "tianming-1.3.5.3-r8-w24-fix3-arm64.apk",
   "bytes": 4180284834,
-  "sha256": "acb0965d057c933ce5281ea9c70c1c5d84843ab8b072fecd61eb2a9e57b8b304",
+  "sha256": "e926ac9d19f03043ba6d397c5027f9301e412d828d092eed2eb5b730124310c2",
   "offset": 1589498880,
   "model": "27caeb0e4b999d92ce0a9fdbdd1a7ba5112908d9de125645883732274be2ea77",
   "baselinePaths": 1462,
-  "overlays": 48,
+  "overlays": 49,
   "certificate": "c79b91b17744a929ae2b88cf66b8e4359135b181e4e1313cadd18b7b04e8a326"
 }

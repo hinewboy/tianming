@@ -1827,6 +1827,10 @@
     if (Array.isArray(G.chars)) {
       G.chars = G.chars.filter(function(c) {
         if (c && c.isPlayer) return true;
+        // Roster-created revolt leaders can have place-name prefixes such as
+        // Ying Tian. They were never inferred from free text.
+        if (c && c.id && c._revoltEntity === true && c._origin === 'revolt-leader' &&
+            c.sourceRevoltId != null && String(c.sourceRevoltId).trim()) return true;
         if (c && c.id && typeof c.name === 'string' && authoredKeys.has(JSON.stringify([String(c.id), c.name.trim()]))) return true;
         if (c && _isBad(c.name)) { removed.chars.push(c.name); return false; }
         return true;

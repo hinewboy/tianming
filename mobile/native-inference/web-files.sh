@@ -1,5 +1,6 @@
 # Shared by the APK packager and browser overlay tests.
 web_files=(
+  tm-char-autogen.js
   tm-relations.js tm-revolt-entity.js
   tm-game-loop.js
   tm-court-records.js
