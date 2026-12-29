@@ -1,0 +1,302 @@
+{
+  "profile": "empty",
+  "online": true,
+  "external": {},
+  "model": [],
+  "errors": [],
+  "restore": {
+    "turn": 2,
+    "sid": "sc-tianqi7-1627",
+    "history": 1,
+    "actors": 217,
+    "dialogue": true
+  },
+  "turns": [
+    {
+      "turn": 3,
+      "last": 3,
+      "events": 0,
+      "entries": 0,
+      "ms": 67847
+    },
+    {
+      "turn": 4,
+      "last": 4,
+      "events": 0,
+      "entries": 0,
+      "ms": 141905
+    },
+    {
+      "turn": 5,
+      "last": 5,
+      "events": 1,
+      "entries": 0,
+      "ms": 140606
+    },
+    {
+      "turn": 6,
+      "last": 6,
+      "events": 1,
+      "entries": 0,
+      "ms": 132010
+    },
+    {
+      "turn": 7,
+      "last": 7,
+      "events": 1,
+      "entries": 0,
+      "ms": 134035
+    },
+    {
+      "turn": 8,
+      "last": 8,
+      "events": 1,
+      "entries": 0,
+      "ms": 130385
+    },
+    {
+      "turn": 9,
+      "last": 9,
+      "events": 1,
+      "entries": 0,
+      "ms": 135053
+    },
+    {
+      "turn": 10,
+      "last": 10,
+      "events": 1,
+      "entries": 0,
+      "ms": 136810
+    },
+    {
+      "turn": 11,
+      "last": 11,
+      "events": 2,
+      "entries": 0,
+      "ms": 141015
+    },
+    {
+      "turn": 12,
+      "last": 12,
+      "events": 2,
+      "entries": 0,
+      "ms": 142129
+    },
+    {
+      "turn": 13,
+      "last": 13,
+      "events": 2,
+      "entries": 0,
+      "ms": 147986
+    },
+    {
+      "turn": 14,
+      "last": 14,
+      "events": 3,
+      "entries": 0,
+      "ms": 147701
+    },
+    {
+      "turn": 15,
+      "last": 15,
+      "events": 3,
+      "entries": 0,
+      "ms": 149295
+    },
+    {
+      "turn": 16,
+      "last": 16,
+      "events": 3,
+      "entries": 0,
+      "ms": 150782
+    },
+    {
+      "turn": 17,
+      "last": 17,
+      "events": 3,
+      "entries": 0,
+      "ms": 155250
+    },
+    {
+      "turn": 18,
+      "last": 18,
+      "events": 3,
+      "entries": 0,
+      "ms": 157175
+    },
+    {
+      "turn": 19,
+      "last": 19,
+      "events": 3,
+      "entries": 0,
+      "ms": 157219
+    },
+    {
+      "turn": 20,
+      "last": 20,
+      "events": 4,
+      "entries": 0,
+      "ms": 161664
+    },
+    {
+      "turn": 21,
+      "last": 21,
+      "events": 4,
+      "entries": 0,
+      "ms": 164472
+    },
+    {
+      "turn": 22,
+      "last": 22,
+      "events": 4,
+      "entries": 0,
+      "ms": 173749
+    },
+    {
+      "turn": 23,
+      "last": 23,
+      "events": 5,
+      "entries": 0,
+      "ms": 170261
+    },
+    {
+      "turn": 24,
+      "last": 24,
+      "events": 5,
+      "entries": 0,
+      "ms": 175916
+    },
+    {
+      "turn": 25,
+      "last": 25,
+      "events": 5,
+      "entries": 0,
+      "ms": 180884
+    },
+    {
+      "turn": 26,
+      "last": 26,
+      "events": 5,
+      "entries": 0,
+      "ms": 167587
+    },
+    {
+      "turn": 27,
+      "last": 27,
+      "events": 5,
+      "entries": 0,
+      "ms": 181236
+    },
+    {
+      "turn": 28,
+      "last": 28,
+      "events": 5,
+      "entries": 0,
+      "ms": 172788
+    },
+    {
+      "turn": 29,
+      "last": 29,
+      "events": 6,
+      "entries": 0,
+      "ms": 184229
+    },
+    {
+      "turn": 30,
+      "last": 30,
+      "events": 6,
+      "entries": 0,
+      "ms": 183480
+    },
+    {
+      "turn": 31,
+      "last": 31,
+      "events": 6,
+      "entries": 0,
+      "ms": 188725
+    },
+    {
+      "turn": 32,
+      "last": 32,
+      "events": 7,
+      "entries": 0,
+      "ms": 188131
+    },
+    {
+      "turn": 33,
+      "last": 33,
+      "events": 7,
+      "entries": 0,
+      "ms": 190709
+    },
+    {
+      "turn": 34,
+      "last": 34,
+      "events": 7,
+      "entries": 0,
+      "ms": 191082
+    },
+    {
+      "turn": 35,
+      "last": 35,
+      "events": 6,
+      "entries": 0,
+      "ms": 195288
+    },
+    {
+      "turn": 36,
+      "last": 36,
+      "events": 6,
+      "entries": 0,
+      "ms": 198353
+    },
+    {
+      "turn": 37,
+      "last": 37,
+      "events": 6,
+      "entries": 0,
+      "ms": 205304
+    },
+    {
+      "turn": 38,
+      "last": 38,
+      "events": 6,
+      "entries": 0,
+      "ms": 199961
+    },
+    {
+      "turn": 39,
+      "last": 39,
+      "events": 6,
+      "entries": 0,
+      "ms": 206009
+    },
+    {
+      "turn": 40,
+      "last": 40,
+      "events": 6,
+      "entries": 0,
+      "ms": 204109
+    },
+    {
+      "turn": 41,
+      "last": 41,
+      "events": 5,
+      "entries": 0,
+      "ms": 211429
+    },
+    {
+      "turn": 42,
+      "last": 42,
+      "events": 5,
+      "entries": 0,
+      "ms": 215809
+    }
+  ],
+  "result": {
+    "turn": 42,
+    "last": 42,
+    "events": 5,
+    "entries": 0
+  }
+}

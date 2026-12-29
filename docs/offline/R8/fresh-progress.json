@@ -1,0 +1,197 @@
+{
+  "profile": "empty",
+  "online": true,
+  "external": {},
+  "model": [
+    {
+      "stage": "newGame",
+      "mode": 2,
+      "limit": 1,
+      "mock": true
+    },
+    {
+      "stage": "newGame",
+      "mode": 1,
+      "limit": 84,
+      "mock": true
+    }
+  ],
+  "errors": [],
+  "start": {
+    "turn": 1,
+    "cloudKeyConfigured": false,
+    "ms": 16413
+  },
+  "campaign": {
+    "titles": [
+      "◆ 灾赈与军饷",
+      "关宁军务",
+      "人事与内廷",
+      "账册与纪事"
+    ],
+    "regions": 193,
+    "privacy": {
+      "exam": 1,
+      "privateSaved": true,
+      "publicLeak": false,
+      "outsider": false
+    }
+  },
+  "requestedTurns": 100,
+  "interrupted": true,
+  "turns": [
+    {
+      "turn": 2,
+      "last": 2,
+      "events": 1,
+      "entries": 0,
+      "ms": 25635
+    },
+    {
+      "turn": 3,
+      "last": 3,
+      "events": 1,
+      "entries": 0,
+      "ms": 34995
+    },
+    {
+      "turn": 4,
+      "last": 4,
+      "events": 1,
+      "entries": 0,
+      "ms": 76384
+    },
+    {
+      "turn": 5,
+      "last": 5,
+      "events": 2,
+      "entries": 0,
+      "ms": 113480
+    },
+    {
+      "turn": 6,
+      "last": 6,
+      "events": 2,
+      "entries": 0,
+      "ms": 114893
+    },
+    {
+      "turn": 7,
+      "last": 7,
+      "events": 2,
+      "entries": 0,
+      "ms": 119429
+    },
+    {
+      "turn": 8,
+      "last": 8,
+      "events": 2,
+      "entries": 0,
+      "ms": 120869
+    },
+    {
+      "turn": 9,
+      "last": 9,
+      "events": 2,
+      "entries": 0,
+      "ms": 125294
+    },
+    {
+      "turn": 10,
+      "last": 10,
+      "events": 2,
+      "entries": 0,
+      "ms": 130166
+    },
+    {
+      "turn": 11,
+      "last": 11,
+      "events": 3,
+      "entries": 0,
+      "ms": 130766
+    },
+    {
+      "turn": 12,
+      "last": 12,
+      "events": 3,
+      "entries": 0,
+      "ms": 133083
+    },
+    {
+      "turn": 13,
+      "last": 13,
+      "events": 3,
+      "entries": 0,
+      "ms": 131547
+    },
+    {
+      "turn": 14,
+      "last": 14,
+      "events": 4,
+      "entries": 0,
+      "ms": 129663
+    },
+    {
+      "turn": 15,
+      "last": 15,
+      "events": 4,
+      "entries": 0,
+      "ms": 133822
+    },
+    {
+      "turn": 16,
+      "last": 16,
+      "events": 4,
+      "entries": 0,
+      "ms": 142295
+    },
+    {
+      "turn": 17,
+      "last": 17,
+      "events": 4,
+      "entries": 0,
+      "ms": 141482
+    },
+    {
+      "turn": 18,
+      "last": 18,
+      "events": 4,
+      "entries": 0,
+      "ms": 140709
+    },
+    {
+      "turn": 19,
+      "last": 19,
+      "events": 4,
+      "entries": 0,
+      "ms": 142706
+    },
+    {
+      "turn": 20,
+      "last": 20,
+      "events": 5,
+      "entries": 0,
+      "ms": 140175
+    },
+    {
+      "turn": 21,
+      "last": 21,
+      "events": 5,
+      "entries": 0,
+      "ms": 142796
+    }
+  ],
+  "result": {
+    "turn": 21,
+    "last": 21,
+    "events": 5,
+    "entries": 0
+  },
+  "network": {
+    "fetch": 0,
+    "xhr": 0,
+    "native": 0,
+    "blocked": 0
+  },
+  "nativeAttempts": 0
+}

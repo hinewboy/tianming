@@ -1,0 +1,6 @@
+{"context":4096,"thinking":256,"limit":384,"budgetMs":120000,"mode":3,"ordinary":0,"name":"极致"}
+{"context":3072,"thinking":128,"limit":256,"budgetMs":90000,"mode":3,"ordinary":0,"name":"高级"}
+{"context":1024,"thinking":0,"limit":96,"budgetMs":40000,"mode":1,"ordinary":0,"name":"低档"}
+{"context":768,"thinking":0,"limit":64,"budgetMs":30000,"mode":1,"ordinary":0,"name":"保守"}
+{"context":2048,"thinking":64,"limit":160,"budgetMs":60000,"mode":3,"ordinary":0,"name":"中等"}
+{"calls":1,"cancels":1,"resumed":true}

@@ -75,7 +75,7 @@ const server = http.createServer((req, res) => {
       report.nativeSites[k]=(report.nativeSites[k]||0)+1;
     });
     await context.addInitScript(({saved,online}) => {
-      Object.defineProperty(navigator,'onLine',{value:online});
+      Object.defineProperty(navigator,'onLine',{value:online,configurable:true});
       if(saved) localStorage.setItem('tm_api',JSON.stringify({key:'synthetic-offline',url:'https://w01.invalid/v1',model:'offline-test'}));
       window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',
         isPluginAvailable:n=>n==='LocalInference',Plugins:{
@@ -125,6 +125,49 @@ const server = http.createServer((req, res) => {
       assert.equal(await mode.textContent(),'纯离线');
       assert.equal(await page.locator('.home-tools > button').count(),5);
     }
+    async function playTurns(steps){
+      if(process.env.INTERRUPT_OFFLINE){
+        await page.evaluate(()=>{
+          Object.defineProperty(navigator,'onLine',{value:false});
+          window.dispatchEvent(new Event('offline'));
+          Capacitor.Plugins.LocalInference.complete=async()=>{throw Error('unavailable');};
+        });
+      }
+      assert.ok(Number.isInteger(steps)&&steps>0);
+      report.requestedTurns=steps;
+      report.interrupted=!!process.env.INTERRUPT_OFFLINE;
+      report.turns=[];
+      for(let i=0;i<steps;i++){
+        const startedTurn=Date.now();
+        const watchdog=setTimeout(()=>{
+          report.timeoutAfterTurns=i;
+          write();
+          browser.close().catch(()=>{});
+        },600000);
+        try {
+          const before=await page.evaluate(()=>GM.turn);
+          await page.evaluate(()=>{window.endTurn();});
+          await page.evaluate(()=>_postTurnCourtChoose(false));
+          const deadline=Date.now()+600000;
+          while(!await page.evaluate(t=>GM.turn>t&&!GM.busy&&!GM._endTurnCommitPending,before)){
+            if(Date.now()>deadline)throw Error('Turn stalled after '+before);
+            await page.waitForTimeout(500);
+          }
+          report.result=await page.evaluate(()=>{
+            const s=GM.campaignBook;
+            return {turn:GM.turn,last:s?.lastrelief,events:s?.events.length,entries:s?.ledger.length};
+          });
+          report.turns.push({...report.result,ms:Date.now()-startedTurn});
+          report.network=await page.evaluate(()=>TMNetwork.counts());
+          report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
+          write();
+          checkEgress();
+          assert.deepEqual(report.errors,[]);
+          assert.equal(report.result.turn,before+1);
+          assert.equal(report.result.last,before+1);
+        } finally {clearTimeout(watchdog);}
+      }
+    }
     if(reload) {
       stage='reload';
       const archive=fs.readFileSync(path.join(out,profile+'.save.json.gz'));
@@ -155,7 +198,8 @@ const server = http.createServer((req, res) => {
       assert.equal(report.restore.turn,2);
       assert.equal(report.restore.sid,'sc-tianqi7-1627');
       assert.ok(report.restore.dialogue && report.restore.history>0 && report.restore.actors>0);
-      if (switching && profile==='saved') {
+      if(process.env.CAMPAIGN_TURNS)await playTurns(Number(process.env.CAMPAIGN_TURNS));
+      else if (switching && profile==='saved') {
         await page.evaluate(()=>{window.endTurn();});
         await page.evaluate(()=>_postTurnCourtChoose(false));
         const until=Date.now()+120000;
@@ -226,23 +270,7 @@ const server = http.createServer((req, res) => {
         return {titles,regions:TM.Campaign.places(GM).length,privacy};
       });
       write();
-      const steps=Number(process.env.CAMPAIGN_TURNS||1);
-      for(let i=0;i<steps;i++){
-        const before=await page.evaluate(()=>GM.turn);
-        await page.evaluate(()=>{window.endTurn();});
-        await page.evaluate(()=>_postTurnCourtChoose(false));
-        const deadline=Date.now()+180000;
-        while(!await page.evaluate(t=>GM.turn>t&&!GM.busy&&!GM._endTurnCommitPending,before)){
-          if(Date.now()>deadline)throw Error('Turn stalled after '+before);
-          await page.waitForTimeout(500);
-        }
-        report.result=await page.evaluate(()=>{
-          const s=GM.campaignBook;
-          return {turn:GM.turn,last:s?.lastrelief,events:s?.events.length,entries:s?.ledger.length};
-        });
-        write();
-        assert.equal(report.result.last,before+1);
-      }
+      await playTurns(Number(process.env.CAMPAIGN_TURNS||1));
       report.network=await page.evaluate(()=>TMNetwork.counts());
       report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
       checkEgress();

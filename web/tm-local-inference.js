@@ -75,6 +75,11 @@
   }
   function cancelAll() { cancel(false); }
   if (root.addEventListener) root.addEventListener('pagehide', cancelAll);
+  if (root.document && root.document.addEventListener) {
+    root.document.addEventListener('visibilitychange', function () {
+      if (root.document.hidden) cancelAll();
+    });
+  }
 
   function available() {
     var cap = root.Capacitor;
@@ -315,7 +320,7 @@
   }
 
   async function complete(system, question, limit, timeout, mode, onText, speaker, config, signal, purpose) {
-    if (!available() || (signal && signal.aborted)) return '';
+    if (!available() || (root.document && root.document.hidden) || (signal && signal.aborted)) return '';
     var world = root.GM, turn = world && world.turn, generation = root._tmLoadGen;
     function current() {
       return !(signal && signal.aborted) && root.GM === world && (!world || world.turn === turn) && root._tmLoadGen === generation;
