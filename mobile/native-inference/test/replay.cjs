@@ -43,9 +43,11 @@ const server = http.createServer((req, res) => {
 (async () => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + server.address().port;
-  const browser = await chromium.launch();
+  const lean=process.env.CAMPAIGN_LEAN==='1';
+  if(lean)assert.ok(['reload','campaign-mock'].includes(variant));
+  const browser = await chromium.launch(lean?{args:['--disable-gpu','--disable-smooth-scrolling']}:{});
   try {
-    const context = await browser.newContext({...devices['Pixel 7'],serviceWorkers:'block'});
+    const context = await browser.newContext({...devices['Pixel 7'],...(lean?{deviceScaleFactor:1,reducedMotion:'reduce'}:{}),serviceWorkers:'block'});
     let stage='boot';
     await context.exposeFunction('runJNI', async ({mode,limit,budgetMs,prompt,context=2048,thinking=64}) => {
       const startedAt=stage;
@@ -139,6 +141,26 @@ const server = http.createServer((req, res) => {
       report.requestedTurns=steps;
       report.interrupted=!!process.env.INTERRUPT_OFFLINE;
       report.turns=[];
+      report.lean=lean;
+      const target=path.join(out,'checkpoint.gz');
+      if(checkpoint)await page.exposeFunction('saveTestChunk',chunk=>{
+        fs.appendFileSync(target+'.part',Buffer.from(chunk,'base64'));
+      });
+      let profiler;
+      if(lean){
+        await page.evaluate(()=>window.TM_Changelog?.markRead());
+        const cdp=await context.newCDPSession(page);
+        if(process.env.CAMPAIGN_PROFILE){
+          profiler=cdp;
+          await cdp.send('Profiler.enable');
+          await cdp.send('Profiler.setSamplingInterval',{interval:10000});
+        }
+        await cdp.send('DOM.enable');
+        await cdp.send('CSS.enable');
+        const {frameTree}=await cdp.send('Page.getFrameTree');
+        const {styleSheetId}=await cdp.send('CSS.createStyleSheet',{frameId:frameTree.frame.id});
+        await cdp.send('CSS.setStyleSheetText',{styleSheetId,text:'*,*::before,*::after{backdrop-filter:none!important;filter:none!important;box-shadow:none!important;text-shadow:none!important;scroll-behavior:auto!important}'});
+      }
       for(let i=0;i<steps;i++){
         const startedTurn=Date.now();
         const watchdog=setTimeout(()=>{
@@ -147,18 +169,37 @@ const server = http.createServer((req, res) => {
           browser.close().catch(()=>{});
         },600000);
         try {
+          if(profiler)await profiler.send('Profiler.start');
           const before=await page.evaluate(()=>GM.turn);
           await page.evaluate(()=>{window.endTurn();});
           await page.evaluate(()=>_postTurnCourtChoose(false));
           const deadline=Date.now()+600000;
           while(!await page.evaluate(t=>GM.turn>t&&!GM.busy&&!GM._endTurnCommitPending,before)){
             if(Date.now()>deadline)throw Error('Turn stalled after '+before);
+            if(Date.now()-startedTurn>15000 && Date.now()-(report.waiting?.at||0)>15000){
+              report.waiting=await page.evaluate(()=>({at:Date.now(),turn:GM.turn,busy:!!GM.busy,commit:!!GM._endTurnCommitPending,
+                dialogs:Array.from(document.querySelectorAll('dialog[open],[role="dialog"],.modal,.overlay')).filter(x=>x.getClientRects().length).map(x=>x.id||x.className).slice(-8),
+                top:document.elementsFromPoint(innerWidth/2,innerHeight/2).slice(0,6).map(e=>e.id||e.className||e.tagName)
+              }));
+              write();
+            }
             await page.waitForTimeout(500);
           }
           report.result=await page.evaluate(()=>{
             const s=GM.campaignBook;
             return {turn:GM.turn,last:s?.lastrelief,events:s?.events.length,entries:s?.ledger.length};
           });
+          if(profiler){
+            const {profile:cpu}=await profiler.send('Profiler.stop');
+            const samples=new Map();
+            for(const node of cpu.nodes){
+              const {url,functionName,lineNumber}=node.callFrame;
+              const key=url.split('/').pop().split('?')[0]+':'+(lineNumber+1)+' '+functionName;
+              samples.set(key,(samples.get(key)||0)+node.hitCount);
+            }
+            report.result.cpu=[...samples].sort((a,b)=>b[1]-a[1]).slice(0,12);
+          }
+          delete report.waiting;
           report.turns.push({...report.result,ms:Date.now()-startedTurn});
           report.network=await page.evaluate(()=>TMNetwork.counts());
           report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
@@ -167,12 +208,8 @@ const server = http.createServer((req, res) => {
           assert.deepEqual(report.errors,[]);
           assert.equal(report.result.turn,before+1);
           assert.equal(report.result.last,before+1);
-          if(checkpoint && i===steps-1){
-            const target=path.join(out,'checkpoint.gz');
+          if(checkpoint){
             fs.writeFileSync(target+'.part','',{mode:0o600});
-            await page.exposeFunction('saveTestChunk',chunk=>{
-              fs.appendFileSync(target+'.part',Buffer.from(chunk,'base64'));
-            });
             report.checkpoint=await page.evaluate(async()=>{
               const save=_buildSaveState({detach:true});
               if(save.P.ai?.key || !save.GM.campaignBook)throw Error('unexpected snapshot');
@@ -185,7 +222,16 @@ const server = http.createServer((req, res) => {
               return {turn:save.GM.turn,entries:save.GM.campaignBook.ledger.length,balance:save.GM.guoku.balance,grain:save.GM.guoku.grain};
             });
             assert.equal(report.checkpoint.turn,before+1);
-            fs.renameSync(target+'.part',target);
+            report.network=await page.evaluate(()=>TMNetwork.counts());
+            report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
+            checkEgress();
+            assert.deepEqual(report.errors,[]);
+            const file='turn-'+report.checkpoint.turn+'.gz';
+            fs.renameSync(target+'.part',path.join(out,file));
+            const marker=path.join(out,'verified.json');
+            fs.writeFileSync(marker+'.part',JSON.stringify({turns:report.turns,checkpoint:report.checkpoint,file}));
+            fs.renameSync(marker+'.part',marker);
+            if(i===steps-1)fs.copyFileSync(path.join(out,file),target);
           }
         } finally {clearTimeout(watchdog);}
       }

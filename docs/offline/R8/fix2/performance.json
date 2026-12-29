@@ -1,0 +1,94 @@
+{
+  "isolated": {
+    "before": {
+      "turn": 8,
+      "count": 8,
+      "clones": 6594,
+      "ms": 7569,
+      "checksum": "2712145e022f592687ef65cb3c45506b421ac049e1a45e43ac857c2db77d22e6"
+    },
+    "after": {
+      "turn": 8,
+      "count": 8,
+      "clones": 45,
+      "ms": 853,
+      "checksum": "2712145e022f592687ef65cb3c45506b421ac049e1a45e43ac857c2db77d22e6"
+    }
+  },
+  "browser": {
+    "before": {
+      "ms": 175585,
+      "checkpoint": {
+        "turn": 8,
+        "entries": 0,
+        "balance": 260457,
+        "grain": 12970693.333333338
+      },
+      "cpu": [
+        [
+          "tm-utils.js:1307 deepClone",
+          7038
+        ],
+        [
+          ":0 (garbage collector)",
+          4847
+        ],
+        [
+          "tm-relations.js:680 _tmFactionClone",
+          710
+        ],
+        [
+          "tm-relations.js:699 ",
+          419
+        ],
+        [
+          ":0 ",
+          364
+        ]
+      ],
+      "network": {
+        "fetch": 0,
+        "xhr": 0,
+        "native": 0,
+        "blocked": 0
+      }
+    },
+    "after": {
+      "ms": 46748,
+      "checkpoint": {
+        "turn": 8,
+        "entries": 0,
+        "balance": 260457,
+        "grain": 12970693.333333338
+      },
+      "cpu": [
+        [
+          "tm-utils.js:1307 deepClone",
+          757
+        ],
+        [
+          ":0 (garbage collector)",
+          672
+        ],
+        [
+          ":0 (program)",
+          393
+        ],
+        [
+          ":0 ",
+          303
+        ],
+        [
+          "tm-storage.js:301 ",
+          203
+        ]
+      ],
+      "network": {
+        "fetch": 0,
+        "xhr": 0,
+        "native": 0,
+        "blocked": 0
+      }
+    }
+  }
+}

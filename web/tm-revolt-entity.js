@@ -149,7 +149,7 @@
 
   // 覆灭/受抚：民变被剿/瓦解→军散·势力除档·渠帅溃散流亡；受抚(批三·AI 谈判成局)→遣散罢兵·
   // 渠帅得授讨来的官职或归顺·真人首领复原籍。皆不碰 alive(避开死亡系统)。
-  function _teardown(G, fac, src) {
+  function _teardown(G, fac, src, mapBatch) {
     var rid = fac.sourceRevoltId;
     var pac = (src && src._pacified) || null;
     var army = _findBySource(G.armies, rid);
@@ -199,6 +199,7 @@
     }
     var removed = factions.removeFaction(fac.id, {
       world: G,
+      revoltMapBatch: mapBatch,
       reason: pac ? 'revolt_pacified' : 'revolt_defeated',
       terminateWars: true,
       removeDiplomacy: true,
@@ -331,12 +332,13 @@ function _applyBreachOutcome(G, r, o) {
       if ((r.level || 0) >= 5) { try { _tickBreach(G, r); } catch (_eB) {} }  // 破京链三拍(批二刀1)
     });
     // ② 覆灭清账：源民变已被剿/瓦解/出档（级5改朝除外·实体留在场·终局屏归爬梯 _gameOver）
+    var mapBatch = new WeakMap();
     G.facs.slice().forEach(function (fac) {
       if (!fac || !fac._revoltEntity) return;
       var src = byId[fac.sourceRevoltId];
       if (src && src.status === 'ongoing') return;
       if (src && (src.level || 0) >= 5 && src.status !== 'pacified') return;  // 级5留场·但受抚仍清账(批三)
-      try { _teardown(G, fac, src); } catch (_eD) {}
+      try { _teardown(G, fac, src, mapBatch); } catch (_eD) {}
     });
   }
 

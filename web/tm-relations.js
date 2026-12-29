@@ -683,9 +683,9 @@ function _tmFactionClone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-function _tmFactionClearMapRefs(root, matcher, replacement) {
+function _tmFactionClearMapRefs(root, matcher, replacement, batch, undo) {
   if (!root || typeof root !== 'object') return root;
-  var copy = _tmFactionClone(root);
+
   var nameFields = {
     faction:1, sourceFaction:1, targetFaction:1, attackerFaction:1, defenderFaction:1,
     owner:1, ownerFaction:1, controller:1, occupiedBy:1, occupier:1
@@ -694,20 +694,37 @@ function _tmFactionClearMapRefs(root, matcher, replacement) {
     factionId:1, sourceFactionId:1, targetFactionId:1, attackerFactionId:1,
     defenderFactionId:1, ownerFactionId:1, controllerFactionId:1, occupierId:1
   };
-  function visit(value) {
-    if (!value || typeof value !== 'object') return;
-    Object.keys(value).forEach(function(key) {
-      var child = value[key];
-      if ((nameFields[key] || idFields[key]) && matcher.scalar(child)) {
-        if (replacement) value[key] = idFields[key] ? replacement.id : replacement.name;
-        else delete value[key];
-        if (key === 'occupiedBy') delete value._occupiedTurn;
-        return;
-      }
-      if (child && typeof child === 'object') visit(child);
-    });
+  // A single synchronous revolt cleanup only removes map references.
+  // Detach each root once. The index lives for that loop only, never on GM.
+  var refs = batch && batch.get(root);
+  var copy = refs ? root : _tmFactionClone(root);
+  if (!refs) {
+    refs = [];
+    var seen = new WeakSet();
+    function collect(value) {
+      if (!value || typeof value !== 'object' || seen.has(value)) return;
+      seen.add(value);
+      Object.keys(value).forEach(function(key) {
+        if (nameFields[key] || idFields[key]) refs.push([value, key]);
+        if (value[key] && typeof value[key] === 'object') collect(value[key]);
+      });
+    }
+    collect(copy);
+    if (batch) batch.set(copy, refs);
   }
-  visit(copy);
+  refs.forEach(function(pair) {
+    var value = pair[0], key = pair[1];
+    if (!matcher.scalar(value[key])) return;
+    if (copy === root && batch) {
+      undo.push([value, key, value[key]]);
+      if (key === 'occupiedBy' && Object.prototype.hasOwnProperty.call(value, '_occupiedTurn')) {
+        undo.push([value, '_occupiedTurn', value._occupiedTurn]);
+      }
+    }
+    if (replacement) value[key] = idFields[key] ? replacement.id : replacement.name;
+    else delete value[key];
+    if (key === 'occupiedBy') delete value._occupiedTurn;
+  });
   return copy;
 }
 
@@ -738,6 +755,26 @@ function removeFaction(factionRef, options) {
   var replacement = options.transferTo ? _tmFactionResolve(G, options.transferTo) : null;
   if (options.transferTo && !replacement) return { ok: false, reason: 'transfer-faction-not-found' };
   var replacementRef = replacement ? { id: _tmFactionStableId(replacement), name: _tmFactionName(replacement) } : null;
+  // During synchronous revolt cleanup armies are filtered, and the
+  // standard membership provider only edits matched characters and stamps
+  // a faction. Unknown providers retain the complete rollback snapshot.
+  var members = (G.chars || []).filter(function(ch) {
+    return ch && (matcher.scalar(ch.factionId) || matcher.scalar(ch.faction));
+  });
+  var batch = options.revoltMapBatch && faction._revoltEntity && !replacementRef &&
+    options.removeArmies !== false && (!members.length ||
+    (typeof TM !== 'undefined' && TM.FactionMembership === _tmFactionMembershipProvider))
+    ? options.revoltMapBatch : null;
+  var undo = [];
+  function factionState(f) {
+    if (!batch || !f) return _tmFactionClone(f);
+    // The only nested writes here replace arrays on aiStrategy.
+    var snapshot = Object.assign({}, f);
+    if (f.aiStrategy && typeof f.aiStrategy === 'object') {
+      snapshot.aiStrategy = Object.assign({}, f.aiStrategy);
+    }
+    return snapshot;
+  }
   var before = {
     facs: G.facs.slice(), activeWars: G.activeWars, activeSieges: G.activeSieges,
     armies: G.armies, treaties: G.treaties, factionRelations: G.factionRelations,
@@ -748,9 +785,9 @@ function removeFaction(factionRef, options) {
     mapData: G.mapData, map: G.map, regions: G.regions, cities: G.cities,
     adminHierarchy: G.adminHierarchy, provinceStats: G.provinceStats,
     provinceToFaction: G._provinceToFaction,
-    factionStates: G.facs.map(function(f) { return { faction: f, state: _tmFactionClone(f) }; }),
-    charStates: (G.chars || []).map(function(ch) { return { char: ch, state: _tmFactionClone(ch) }; }),
-    armyStates: (G.armies || []).map(function(army) { return { army: army, state: _tmFactionClone(army) }; })
+    factionStates: G.facs.map(function(f) { return { faction: f, state: factionState(f) }; }),
+    charStates: (batch ? members : (G.chars || [])).map(function(ch) { return { char: ch, state: _tmFactionClone(ch) }; }),
+    armyStates: batch ? [] : (G.armies || []).map(function(army) { return { army: army, state: _tmFactionClone(army) }; })
   };
   try {
     var membership = _tmFactionMembershipProvider;
@@ -850,7 +887,7 @@ function removeFaction(factionRef, options) {
       G._warTruces = truceCopy;
     }
     ['mapData', 'map', 'regions', 'cities', 'adminHierarchy', 'provinceStats'].forEach(function(field) {
-      if (G[field] && typeof G[field] === 'object') G[field] = _tmFactionClearMapRefs(G[field], matcher, replacementRef);
+      if (G[field] && typeof G[field] === 'object') G[field] = _tmFactionClearMapRefs(G[field], matcher, replacementRef, batch, undo);
     });
     if (G._provinceToFaction && typeof G._provinceToFaction === 'object') {
       var provinceOwners = _tmFactionClone(G._provinceToFaction);
@@ -871,6 +908,10 @@ function removeFaction(factionRef, options) {
       armiesRemoved: removedArmies.length
     };
   } catch (error) {
+    for (var i = undo.length - 1; i >= 0; i--) {
+      var change = undo[i];
+      change[0][change[1]] = change[2];
+    }
     G.facs = before.facs;
     G.activeWars = before.activeWars; G.activeSieges = before.activeSieges;
     G.armies = before.armies; G.treaties = before.treaties;
