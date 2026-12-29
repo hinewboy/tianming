@@ -1,0 +1,10 @@
+{
+  "name": "tianming-1.3.5.3-r5-w15-arm64.apk",
+  "bytes": 4180284681,
+  "sha256": "241dbc7cf3f29f1828eeebbb7caa26ff8b589aee6b0fac16855fb81d1ad1ab4c",
+  "offset": 1589498880,
+  "model": "27caeb0e4b999d92ce0a9fdbdd1a7ba5112908d9de125645883732274be2ea77",
+  "baselinePaths": 1462,
+  "overlays": 43,
+  "certificate": "c79b91b17744a929ae2b88cf66b8e4359135b181e4e1313cadd18b7b04e8a326"
+}

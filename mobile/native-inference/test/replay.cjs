@@ -7,7 +7,7 @@ const { chromium, devices } = require('playwright');
 const [web,apk,offset,cp,lib,out,profile] = process.argv.slice(2);
 assert.ok(['empty','saved'].includes(profile));
 const variant=process.argv[9]||'normal';
-assert.ok(['reload','normal','fault','dialogue','court','court-mock','r2','r2-mock','w07','w07-mock','w08','w08-mock','w10-mock','w11-mock','w12-mock'].includes(variant));
+assert.ok(['reload','normal','fault','dialogue','court','court-mock','r2','r2-mock','w07','w07-mock','w08','w08-mock','w10-mock','w11-mock','w12-mock','campaign-mock'].includes(variant));
 const reload=variant==='reload';
 function checkEgress(){
   if(process.env.REQUIRE_ZERO_EGRESS!=='1') return;
@@ -173,7 +173,7 @@ const server = http.createServer((req, res) => {
       checkEgress();
       return;
     }
-    if (variant.startsWith('w08') || ['w10-mock','w11-mock','w12-mock'].includes(variant)) await page.evaluate(()=>window.TM_Changelog?.markRead());
+    if (variant.startsWith('w08') || ['w10-mock','w11-mock','w12-mock','campaign-mock'].includes(variant)) await page.evaluate(()=>window.TM_Changelog?.markRead());
     await page.locator('#btn-new-game').click();
     await page.locator('.scn-page-title', { hasText: '选 择 剧 本' }).first().waitFor();
     await page.getByText(/天启七年/).first().waitFor();
@@ -181,7 +181,7 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => { if (window.TM_Changelog) TM_Changelog.markRead(); });
     page.on('dialog', dialog => dialog.accept());
     stage='newGame';
-    const sid=['w10-mock','w11-mock','w12-mock'].includes(variant)?process.argv[10]:'sc-tianqi7-1627';
+    const sid=['w10-mock','w11-mock','w12-mock','campaign-mock'].includes(variant)?process.argv[10]:'sc-tianqi7-1627';
     await page.evaluate(id=>startGame(id),sid);
     await page.locator('#tm-op-enter').click({timeout: 60000}).catch(()=>{});
     await waitForGame(() => GM.running && GM.sid);
@@ -191,6 +191,45 @@ const server = http.createServer((req, res) => {
     report.start={...start,ms:Date.now()-started};
     assert.equal(start.cloudKeyConfigured,profile==='saved');
     write();
+    if(variant==='campaign-mock'){
+      report.campaign=await page.evaluate(async()=>{
+        renderMemorials(true);
+        document.querySelector('#campaign-open').click();
+        const book=document.querySelector('#campaign-book');
+        const tabs=Array.from(book.querySelectorAll('nav button'));
+        const titles=tabs.map(b=>b.textContent);
+        for(const b of titles){
+          Array.from(book.querySelectorAll('nav button')).find(x=>x.textContent.replace('◆ ','')===b.replace('◆ ','')).click();
+          await Promise.resolve();
+        }
+        book.close();
+        return {titles,regions:TM.Campaign.places(GM).length};
+      });
+      write();
+      const steps=Number(process.env.CAMPAIGN_TURNS||1);
+      for(let i=0;i<steps;i++){
+        const before=await page.evaluate(()=>GM.turn);
+        await page.evaluate(()=>{window.endTurn();});
+        await page.evaluate(()=>_postTurnCourtChoose(false));
+        const deadline=Date.now()+180000;
+        while(!await page.evaluate(t=>GM.turn>t&&!GM.busy&&!GM._endTurnCommitPending,before)){
+          if(Date.now()>deadline)throw Error('Turn stalled after '+before);
+          await page.waitForTimeout(500);
+        }
+        report.result=await page.evaluate(()=>{
+          const s=GM.campaignBook;
+          return {turn:GM.turn,last:s?.lastrelief,events:s?.events.length,entries:s?.ledger.length};
+        });
+        write();
+        assert.equal(report.result.last,before+1);
+      }
+      report.network=await page.evaluate(()=>TMNetwork.counts());
+      report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
+      checkEgress();
+      assert.deepEqual(report.errors,[]);
+      report.completed=true;
+      return;
+    }
     if (variant==='w12-mock' || variant==='w11-mock') {
       const split=variant==='w12-mock' && process.env.W12_SPLIT;
       if(variant==='w12-mock' && split!=='staffing'){

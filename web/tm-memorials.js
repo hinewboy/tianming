@@ -721,6 +721,7 @@ function renderMemorials(force){
   if(!force && typeof _gtTabVisible==='function' && !_gtTabVisible('gt-memorial')) return;
   var _isYanyi = P.conf && P.conf.gameMode === 'yanyi';
 
+  window.TM?.Campaign?.mount(el);
   // 在途奏疏提示（保留）
   var _transitMems = (GM._pendingMemorialDeliveries||[]).filter(function(m) { return m && m.status === 'in_transit' && !_memMarkIllegalPresenter(m, 'transit'); });
   var _transitHtml = '';

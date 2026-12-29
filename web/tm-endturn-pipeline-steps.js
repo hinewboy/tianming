@@ -571,6 +571,8 @@
             await Promise.resolve(window.TMArmory.runTurn(GM, {}));
           }
         } catch (e) { _rethrowCriticalFinalizeFailure('armory-production', e, ctx); }
+        try { window.TM?.Campaign?.tick(GM); }
+        catch (e) { _rethrowCriticalFinalizeFailure('campaign-book', e, ctx); }
         ctx.input._systemsRan = true;
         return ctx;
       },
