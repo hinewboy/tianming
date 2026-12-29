@@ -200,6 +200,8 @@ const server = http.createServer((req, res) => {
         const raw=await fetch('/w01-archive');
         const save=await new Response(raw.body.pipeThrough(new DecompressionStream('gzip'))).json();
         if(save.P.ai?.key) throw Error('Unexpected credentials');
+        const treasury=({guoku})=>[guoku.balance,guoku.grain];
+        const beforeLoad=treasury(save.GM);
         let late, pending, plugin, original;
         if (switching) {
           plugin=Capacitor.Plugins.LocalInference;
@@ -214,9 +216,10 @@ const server = http.createServer((req, res) => {
           late({mode:1,text:'0|旧回答。'});
           if (await pending) throw Error('Late dialogue survived load');
         }
-        return {turn:GM.turn,sid:GM.sid,history:GM.shijiHistory.length,actors:GM.chars.length,
+        return {beforeLoad,afterLoad:treasury(GM),turn:GM.turn,sid:GM.sid,history:GM.shijiHistory.length,actors:GM.chars.length,
           dialogue:Object.values(GM.wenduiHistory).flat().some(x=>x.source==='local-model')};
       },switching);
+      assert.deepEqual(report.restore.afterLoad,report.restore.beforeLoad,'Loading must not collect taxes or fixed expenses');
       const resume=process.env.CAMPAIGN_RESUME;
       if(resume){
         const expected=JSON.parse(resume);

@@ -1,0 +1,35 @@
+{
+  "checkpoint": {
+    "turn": 6,
+    "entries": 0,
+    "balance": 270045,
+    "grain": 12979091.66666667
+  },
+  "originalReload": {
+    "balance": 0.0,
+    "grain": 12483690.200913245
+  },
+  "verifiedBy": "CAMPAIGN_RESUME deepStrictEqual on turn, entries, balance and grain",
+  "fixedReplay": {
+    "profile": "empty",
+    "online": false,
+    "external": {},
+    "model": [],
+    "errors": [],
+    "restore": {
+      "turn": 6,
+      "sid": "sc-tianqi7-1627",
+      "history": 5,
+      "actors": 382,
+      "dialogue": false
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0,
+    "completed": true
+  }
+}

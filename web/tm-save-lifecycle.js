@@ -2063,7 +2063,7 @@ async function _fullLoadGameApplyImpl(data, loadOptions, _loadTxn){
     _$("save-btn").classList.add("show");
 
     window.TM?.LocalOffices?.normalize(GM);
-    enterGame();
+    enterGame({restoringSave:true});
     renderGameState();
     renderOfficeTree();
     renderBiannian();

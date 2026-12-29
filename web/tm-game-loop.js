@@ -15,7 +15,7 @@
 // ============================================================
 
 // 进入游戏
-function enterGame(){
+function enterGame(options){
   var _startupHealth = {
     startedAt: Date.now(),
     turn: GM && GM.turn,
@@ -329,19 +329,19 @@ function enterGame(){
           '·player.divisions 长度=' + (GM.adminHierarchy.player && GM.adminHierarchy.player.divisions ? GM.adminHierarchy.player.divisions.length : '(无 player.divisions)')) : '(空)');
     }
     // Loading native balances is not a new fiscal period. Legacy starts retain their budget snapshot path.
-    var nativeBalances = window.TM && TM.NativeWorld && TM.NativeWorld.enabled(GM);
+    var preserveBalances = (options && options.restoringSave === true) || (window.TM && TM.NativeWorld && TM.NativeWorld.enabled(GM));
     var _entryBudget = null;
-    var _openingFiscal = !nativeBalances && typeof GuokuEngine !== 'undefined' && GuokuEngine.openingFiscalPending && GuokuEngine.openingFiscalPending(GM);
-    if (!nativeBalances && !_openingFiscal && typeof CascadeTax !== 'undefined' && typeof CascadeTax.previewBudget === 'function') {
+    var _openingFiscal = !preserveBalances && typeof GuokuEngine !== 'undefined' && GuokuEngine.openingFiscalPending && GuokuEngine.openingFiscalPending(GM);
+    if (!preserveBalances && !_openingFiscal && typeof CascadeTax !== 'undefined' && typeof CascadeTax.previewBudget === 'function') {
       _entryBudget = CascadeTax.previewBudget({game:GM,faction:'player',turnDays:typeof _getDaysPerTurn === 'function' ? _getDaysPerTurn() : 30});
     }
     if (_entryBudget && typeof CascadeTax.applyBudgetSnapshot === 'function') {
       CascadeTax.applyBudgetSnapshot({game:GM,faction:'player',budget:_entryBudget,turnDays:_entryBudget.period.days});
-    } else if (!nativeBalances && !_openingFiscal && typeof CascadeTax !== 'undefined' && typeof CascadeTax.collect === 'function') {
+    } else if (!preserveBalances && !_openingFiscal && typeof CascadeTax !== 'undefined' && typeof CascadeTax.collect === 'function') {
       try { CascadeTax.collect(); } catch(_ctInitE) { _tmStartupIssue('CascadeTax 首轮征税失败', _ctInitE, true); }
     }
     // 固定支出：俸禄+军饷+宫廷（endTurn 本来每回合跑·此处补首回合）
-    if (!nativeBalances && !_openingFiscal && !_entryBudget && typeof FixedExpense !== 'undefined' && typeof FixedExpense.collect === 'function') {
+    if (!preserveBalances && !_openingFiscal && !_entryBudget && typeof FixedExpense !== 'undefined' && typeof FixedExpense.collect === 'function') {
       try {
         var _feR = FixedExpense.collect();
         if (GM.turn === 1) console.log('[enterGame-T1] FixedExpense 首回合结算:', _feR && _feR.turnExpense);
