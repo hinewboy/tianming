@@ -1,0 +1,86 @@
+[
+  {
+    "sid": "sc-jianyan1-1127-shaosong",
+    "regions": 277,
+    "checks": {
+      "preview": true,
+      "appoint": true,
+      "full": true,
+      "shrinkBlocked": true,
+      "replace": true,
+      "concurrent": true,
+      "transfer": true,
+      "dead": true,
+      "plan": true,
+      "shrink": true,
+      "repeat": true,
+      "roster": true,
+      "reload": true,
+      "stale": true,
+      "deceasedVacancy": true
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0
+  },
+  {
+    "sid": "sc-tang840-840",
+    "regions": 249,
+    "checks": {
+      "preview": true,
+      "appoint": true,
+      "full": true,
+      "shrinkBlocked": true,
+      "replace": true,
+      "concurrent": true,
+      "transfer": true,
+      "dead": true,
+      "plan": true,
+      "shrink": true,
+      "repeat": true,
+      "roster": true,
+      "reload": true,
+      "stale": true,
+      "deceasedVacancy": true
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0
+  },
+  {
+    "sid": "sc-tianqi7-1627",
+    "regions": 195,
+    "checks": {
+      "preview": true,
+      "appoint": true,
+      "full": true,
+      "shrinkBlocked": true,
+      "replace": true,
+      "concurrent": true,
+      "transfer": true,
+      "dead": true,
+      "plan": true,
+      "shrink": true,
+      "repeat": true,
+      "roster": true,
+      "reload": true,
+      "stale": true,
+      "deceasedVacancy": true
+    },
+    "network": {
+      "fetch": 0,
+      "xhr": 0,
+      "native": 0,
+      "blocked": 0
+    },
+    "nativeAttempts": 0
+  }
+]

@@ -631,6 +631,10 @@
         var regAct = hit('[data-bk-region-act]');
         if (regAct) { regionAction(pop.dataset.regionId || '', regAct.dataset.bkRegionAct || ''); return; }
         // 改隶（S6）：开合候选面板；选定一道即录入诏书建议并收起
+        if (hit('[data-local-office]')) {
+          window.TM.LocalOffices.open(pop.dataset.regionId);
+          return;
+        }
         var rsOpen = hit('[data-bk-reassign-open]');
         if (rsOpen) {
           if (rsOpen.dataset.bkReassignOpen === 'circuit') toggleReassignPanel(pop, circuitReassignPanel(findCircuit(pop.dataset.circuitKey || '')));
@@ -1428,7 +1432,8 @@
     }).join('') : '';
     // 改隶（S6）：本方州县在地方账本旁给「改隶」，点开候选省道
     var reassignBtn = regionActs && reassignApi() ? '<button type="button" class="bk-act" data-bk-reassign-open="region">改 隶</button>' : '';
-    var moreBtns = ledgerBtn + reassignBtn;
+    var staffing = window.TM && TM.LocalOffices ? '<button type="button" class="bk-act" data-local-office>任免编制</button>' : '';
+    var moreBtns = staffing + ledgerBtn + reassignBtn;
     var foot = (regionActs || moreBtns) ? '<div class="bk-foot' + (regionActs ? ' bk-foot-region' : '') + '">' +
       (regionActs ? '<div class="bk-foot-acts">' + regionActs + '</div>' : '') +
       (regionActs && moreBtns ? '<div class="bk-foot-more">' + moreBtns + '</div>' : moreBtns) +

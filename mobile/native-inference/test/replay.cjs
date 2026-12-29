@@ -7,7 +7,7 @@ const { chromium, devices } = require('playwright');
 const [web,apk,offset,cp,lib,out,profile] = process.argv.slice(2);
 assert.ok(['empty','saved'].includes(profile));
 const variant=process.argv[9]||'normal';
-assert.ok(['reload','normal','fault','dialogue','court','court-mock','r2','r2-mock','w07','w07-mock','w08','w08-mock','w10-mock'].includes(variant));
+assert.ok(['reload','normal','fault','dialogue','court','court-mock','r2','r2-mock','w07','w07-mock','w08','w08-mock','w10-mock','w11-mock'].includes(variant));
 const reload=variant==='reload';
 function checkEgress(){
   if(process.env.REQUIRE_ZERO_EGRESS!=='1') return;
@@ -173,7 +173,7 @@ const server = http.createServer((req, res) => {
       checkEgress();
       return;
     }
-    if (variant.startsWith('w08') || variant==='w10-mock') await page.evaluate(()=>window.TM_Changelog?.markRead());
+    if (variant.startsWith('w08') || ['w10-mock','w11-mock'].includes(variant)) await page.evaluate(()=>window.TM_Changelog?.markRead());
     await page.locator('#btn-new-game').click();
     await page.locator('.scn-page-title', { hasText: '选 择 剧 本' }).first().waitFor();
     await page.getByText(/天启七年/).first().waitFor();
@@ -181,7 +181,7 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => { if (window.TM_Changelog) TM_Changelog.markRead(); });
     page.on('dialog', dialog => dialog.accept());
     stage='newGame';
-    const sid=variant==='w10-mock'?process.argv[10]:'sc-tianqi7-1627';
+    const sid=['w10-mock','w11-mock'].includes(variant)?process.argv[10]:'sc-tianqi7-1627';
     await page.evaluate(id=>startGame(id),sid);
     await page.locator('#tm-op-enter').click({timeout: 60000}).catch(()=>{});
     await waitForGame(() => GM.running && GM.sid);
@@ -191,6 +191,17 @@ const server = http.createServer((req, res) => {
     report.start={...start,ms:Date.now()-started};
     assert.equal(start.cloudKeyConfigured,profile==='saved');
     write();
+    if (variant==='w11-mock') {
+      report.staffing=await page.evaluate(require('./staffing.cjs'));
+      write();
+      for(const [key,value] of Object.entries(report.staffing.checks))assert.ok(value,key);
+      report.network=await page.evaluate(()=>TMNetwork.counts());
+      report.nativeAttempts=await page.evaluate(()=>window.nativeAttempts||0);
+      checkEgress();
+      assert.deepEqual(report.errors,[]);
+      report.completed=true;
+      return;
+    }
     if (variant==='w10-mock') {
       await page.locator('button.map-scale[data-map-scale="prefecture"]').first().dispatchEvent('click',{timeout:10000});
       await page.waitForSelector('.tmf-region[data-region-id]',{state:'attached',timeout:120000});

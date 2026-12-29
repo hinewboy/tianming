@@ -440,6 +440,9 @@ function _offOpenPicker(pathArr, deptName, posName, currentHolder) {
       }
     } catch(_){}
   }
+  if (pos && (pos.localGovernor || pos.localStaffing) && window.TM && TM.LocalOffices) {
+    return TM.LocalOffices.open(pos.mapRegionId, pos);
+  }
   pos = pos || { name: posName, desc: '', duties: '', rank: '' };
   var capital = GM._capital || '京城';
   var dutyText = (pos.desc||'') + (pos.duties||'') + deptName + posName;

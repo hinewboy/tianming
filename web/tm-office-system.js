@@ -1866,6 +1866,7 @@ function _offSyncHoldersFromChars(opts) {
     for (var si = 0; si < slots.length; si++) {
       if (slots[si].fill.length >= slots[si].cap) continue;
       // Authored unknown holders are not vacancies for fuzzy auto-appointment.
+      if (slots[si].pos.localStaffing) continue;
       if (slots[si].pos.occupancyStatus === 'unrecorded') continue;
       var s = _offTitleSlotScore(claims[ci].title, slots[si].dept, slots[si].posName, false);
       if (s >= 40) pairs.push({ ci: ci, si: si, s: s });
@@ -1902,6 +1903,8 @@ function _offSyncHoldersFromChars(opts) {
   // ── 应用:把 fill 写回职位的 holder/actualHolders(保结构/编制/元数据) ──
   slots.forEach(function(sl){
     var p = sl.pos, filledClaims = sl.fill;
+    // Explicit local seats include concurrent appointments absent from title strings.
+    if (p.localStaffing) return;
     if(p.occupancyStatus==='unrecorded'&&!filledClaims.length){_offMigratePosition(p);return;}
     if(p.occupancyStatus&&filledClaims.length){p.occupancyStatus='occupied';p.unrecordedCount=Math.max(0,(p.establishedCount||p.headCount||1)-filledClaims.length);}
     var named = filledClaims.map(function(claim) { return claim.name; });
